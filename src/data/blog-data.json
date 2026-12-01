@@ -1,5 +1,114 @@
 [
   {
+    "slug": "single-page-vs-multi-page-websites",
+    "title": "Single Page vs Multi-Page Websites: Which Is Right?",
+    "description": "One long scroll or many separate pages? How to choose between a single-page site and a multi-page site for your Hong Kong business.",
+    "category": "Web",
+    "tags": [
+      "web design",
+      "information architecture",
+      "website"
+    ],
+    "content": [
+      {
+        "type": "h2",
+        "text": "Two different experiences"
+      },
+      {
+        "type": "p",
+        "text": "A single-page site puts everything on one scrolling page. A multi-page site splits content across separate addresses. Neither is inherently better; each suits a different kind of business."
+      },
+      {
+        "type": "h2",
+        "text": "When a single page works"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "You have one core offer, like a service, an event or an app",
+          "You want one clear call to action, like \"book\" or \"contact\"",
+          "Your content is short enough to hold on one page without overwhelming visitors",
+          "Mobile users are your main audience, because one scroll beats ten taps"
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "When multi-page is the right call"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "You have several distinct audiences or service lines that need their own story",
+          "You publish content like blog posts, guides or FAQs that need their own addresses",
+          "SEO matters, because each page is a chance to rank for a different search",
+          "You expect the site to grow and want a structure that scales"
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "The honest answer"
+      },
+      {
+        "type": "p",
+        "text": "Most growing businesses end up somewhere in the middle, often starting as a single page and splitting into sections as content grows. Plan for growth when you choose. If you are deciding on the structure for your site, the we2Tech team can recommend the right approach."
+      }
+    ],
+    "date": "2026-12-01",
+    "readingTime": "1 min read"
+  },
+  {
+    "slug": "how-to-set-up-online-payments-on-your-hong-kong-website",
+    "title": "How to Set Up Online Payments on Your Hong Kong Website",
+    "description": "A guide to taking payments in Hong Kong — card gateways, PayMe, FPS, AlipayHK and Octopus, and what to check before you choose.",
+    "category": "Web",
+    "tags": [
+      "payments",
+      "eCommerce",
+      "Hong Kong"
+    ],
+    "content": [
+      {
+        "type": "h2",
+        "text": "The payment landscape in Hong Kong"
+      },
+      {
+        "type": "p",
+        "text": "Hong Kong customers expect to pay the way they live: cards, FPS, PayMe, AlipayHK and sometimes Octopus. The right choice depends on your business type, average order size and whether you sell online or in person."
+      },
+      {
+        "type": "h2",
+        "text": "The main options"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "Card gateways like Stripe or Adyen, with one-off and recurring billing built in",
+          "FPS, the fast payment system that lets customers pay by QR or phone number",
+          "E-wallets like PayMe, AlipayHK and WeChat Pay, which are very common for smaller purchases",
+          "Octopus, relevant for retail, transport-adjacent and low-value purchases"
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "What to check before choosing"
+      },
+      {
+        "type": "p",
+        "text": "Compare transaction fees, settlement speed, whether the provider supports your currency and card types, and how refunds and disputes are handled. Confirm the payment flow works smoothly on mobile, because that is where most of your customers are."
+      },
+      {
+        "type": "h2",
+        "text": "Integration is part of the cost"
+      },
+      {
+        "type": "p",
+        "text": "Payments are not a plugin you simply turn on. Each provider needs integration, testing and compliance setup, and supporting several of them adds work. Build the payment decision into your project budget from the start. The we2Tech team has set up payments for Hong Kong businesses and can recommend the right mix."
+      }
+    ],
+    "date": "2026-12-01",
+    "readingTime": "1 min read"
+  },
+  {
     "slug": "what-is-a-headless-cms-and-does-my-business-need-one",
     "title": "What Is a Headless CMS and Does My Business Need One?",
     "description": "Headless CMS is a common buzzword in web development. A plain-language explanation of what it is, when it helps, and when a normal CMS is fine.",
