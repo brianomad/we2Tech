@@ -33,7 +33,7 @@ npm run build
 npm run serve
 ```
 
-> **Important:** this project runs an old toolchain (Next 9.5.3 / webpack 4) on a modern Node. The build script already sets `NODE_OPTIONS=--openssl-legacy-provider`, which is required. Use a Node version compatible with that flag if your local build fails (e.g. Node 16–20).
+> **Important:** this project runs an old toolchain (Next 9.5.3 / webpack 4) on a modern Node. The build script already sets `NODE_OPTIONS=--openssl-legacy-provider`, which is required (webpack 4 uses MD4). Vercel requires **Node 26.x** (declared in `package.json` `engines`); Vercel rejects older/discontinued versions before the build starts.
 
 If you start the server manually, e.g. for local verification:
 
