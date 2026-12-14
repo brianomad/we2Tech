@@ -12,6 +12,7 @@ import { useLocale, localizedPath, stripLocalePrefix } from '../../locales';
 import LanguageSwitcher from '../language-switcher';
 import { getServicesCopy } from '../../locales/services-copy';
 import { extraServices, EXTRA_SERVICE_SLUGS } from '../../data/extra-services';
+import { ServiceIcon } from './service-icons';
 
 import MobileDrawer from './mobile-drawer';
 
@@ -81,6 +82,9 @@ export default function Header({ className }) {
             <a
               className={currentBase === '/services' ? 'active' : undefined}
               onClick={() => setServicesOpen(false)}>
+              <Box as="span" sx={styles.dropdownIcon}>
+                <ServiceIcon slug="all" />
+              </Box>
               {getServicesCopy(locale).allServices}
             </a>
           </Link>
@@ -91,6 +95,9 @@ export default function Header({ className }) {
                 <a
                   className={isActive ? 'active' : undefined}
                   onClick={() => setServicesOpen(false)}>
+                  <Box as="span" sx={styles.dropdownIcon}>
+                    <ServiceIcon slug={path.replace('/services/', '')} />
+                  </Box>
                   {t(`serviceNames.${i}`)}
                 </a>
               </Link>
@@ -104,6 +111,9 @@ export default function Header({ className }) {
                 <a
                   className={currentBase === path ? 'active' : undefined}
                   onClick={() => setServicesOpen(false)}>
+                  <Box as="span" sx={styles.dropdownIcon}>
+                    <ServiceIcon slug={slug} />
+                  </Box>
                   {entry.name}
                 </a>
               </Link>
@@ -230,6 +240,15 @@ const styles = {
   caretOpen: {
     transform: 'rotate(180deg)',
   },
+  dropdownIcon: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '18px',
+    flexShrink: 0,
+    color: 'teal',
+    fontSize: '14px',
+  },
   dropdown: {
     position: 'absolute',
     top: '100%',
@@ -244,7 +263,9 @@ const styles = {
     py: 2,
     zIndex: 999,
     a: {
-      display: 'block',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '10px',
       color: 'heading',
       px: 4,
       py: 2,

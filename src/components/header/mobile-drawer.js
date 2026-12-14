@@ -11,6 +11,7 @@ import menuItems from './header.data';
 import { useLocale, localizedPath, stripLocalePrefix } from '../../locales';
 import { getServicesCopy } from '../../locales/services-copy';
 import { extraServices, EXTRA_SERVICE_SLUGS } from '../../data/extra-services';
+import { ServiceIcon } from './service-icons';
 
 const serviceSlugs = [
   '/services/mobile-app-development',
@@ -90,6 +91,9 @@ const MobileDrawer = () => {
             <a
               className={currentBase === '/services' ? 'active' : undefined}
               onClick={() => dispatch({ type: 'TOGGLE' })}>
+              <Box as="span" sx={styles.submenuIcon}>
+                <ServiceIcon slug="all" />
+              </Box>
               {getServicesCopy(locale).allServices}
             </a>
           </Link>
@@ -98,6 +102,9 @@ const MobileDrawer = () => {
               <a
                 className={currentBase === path ? 'active' : undefined}
                 onClick={() => dispatch({ type: 'TOGGLE' })}>
+                <Box as="span" sx={styles.submenuIcon}>
+                  <ServiceIcon slug={path.replace('/services/', '')} />
+                </Box>
                 {t(`serviceNames.${i}`)}
               </a>
             </Link>
@@ -110,6 +117,9 @@ const MobileDrawer = () => {
                 <a
                   className={currentBase === path ? 'active' : undefined}
                   onClick={() => dispatch({ type: 'TOGGLE' })}>
+                  <Box as="span" sx={styles.submenuIcon}>
+                    <ServiceIcon slug={slug} />
+                  </Box>
                   {entry.name}
                 </a>
               </Link>
@@ -246,7 +256,9 @@ const styles = {
 
   submenu: {
     a: {
-      display: 'block',
+      display: 'flex',
+      alignItems: 'center',
+      gap: '10px',
       fontSize: '15px',
       fontWeight: '400',
       color: 'rgba(255,255,255,0.85)',
@@ -265,6 +277,15 @@ const styles = {
     },
   },
 
+  submenuIcon: {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: '18px',
+    flexShrink: 0,
+    color: 'rgba(255,255,255,0.72)',
+    fontSize: '14px',
+  },
   menuFooter: {
     width: '100%',
     display: 'flex',
