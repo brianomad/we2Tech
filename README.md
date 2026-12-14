@@ -144,6 +144,14 @@ venue is the worst possible failure. Add them to
 
 Past events are pruned automatically.
 
+### Hand-written translations
+
+`manual-translations/<locale>/*.json` holds human translations keyed by slug.
+Apply them with `npm run translations:apply`, which verifies that each
+translation mirrors the English block structure exactly before writing
+`blog-data-zh.json` / `blog-data-zh-cn.json`. This is the no-API path: the bot's
+`translate.js` is only used when `BLOG_BOT_ENABLED=1`.
+
 ### Environment variables
 
 | Env var                 | Purpose                                                   | Default       |
