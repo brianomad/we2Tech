@@ -64,8 +64,27 @@ async function chatJSON({ system, user, temperature = 0.4, maxTokens = 2000 }) {
       });
 
       if (res.status === 429 || res.status >= 500) {
+        const detail = await res.text();
+        let code = '';
+        try {
+          const parsed = JSON.parse(detail);
+          code = (parsed.error && parsed.error.code) || '';
+        } catch (err) {
+          // Non-JSON error body; fall through with the raw text.
+        }
+        lastError = new Error(
+          `OpenAI HTTP ${res.status}${code ? ` (${code})` : ''}: ${detail.slice(
+            0,
+            300
+          )}`
+        );
+
+        // Retrying will not fix an exhausted quota or a billing problem.
+        if (code === 'insufficient_quota' || code === 'billing_hard_limit_reached') {
+          throw lastError;
+        }
+
         const retryAfter = Number(res.headers.get('retry-after')) || attempt * 2;
-        lastError = new Error(`OpenAI HTTP ${res.status}`);
         await sleep(retryAfter * 1000);
         continue;
       }
