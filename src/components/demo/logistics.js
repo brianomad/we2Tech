@@ -8,8 +8,8 @@ import { Skeleton } from './chrome';
 import { brandFor } from './demo-meta';
 import { contentFor } from './case-content';
 
-export default function LogisticsDemo({ t, locale, item }) {
-  const d = contentFor(t, locale, item, 'logistics');
+export default function LogisticsDemo({ t, locale, item, demoCopy }) {
+  const d = contentFor(t, locale, item, 'logistics', demoCopy);
   const shipments = d.shipments;
   const steps = [d.pickedUp, d.inTransit, d.outForDelivery, d.delivered];
   const [active, setActive] = useState(0);

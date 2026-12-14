@@ -1,4 +1,4 @@
-import { caseContent, categoryForCaseId, defaultCategory } from '../../data/case-demo-content';
+import { categoryForCaseId, defaultCategory } from '../../data/case-demo-index';
 
 const KEY_TO_TAG = {
   booking: 'Booking',
@@ -22,10 +22,14 @@ export function categoryFor(item) {
   return categoryForCaseId[item.id] || defaultCategory;
 }
 
-export function contentFor(t, locale, item, key) {
+/**
+ * Per-case demo copy is passed in from getStaticProps (`demoCopy`) so the
+ * browser never downloads copy for the other 199 cases.
+ */
+export function contentFor(t, locale, item, key, demoCopy) {
   const tag = KEY_TO_TAG[key] || key;
-  const byTag = item && item.id != null ? caseContent[item.id] : undefined;
-  const override = byTag && byTag[tag] ? byTag[tag][locale] || {} : {};
+  const byTag = demoCopy || {};
+  const override = byTag[tag] ? byTag[tag][locale] || {} : {};
   const base = t(`caseDemo.${key}`) || {};
   return { ...base, ...override };
 }

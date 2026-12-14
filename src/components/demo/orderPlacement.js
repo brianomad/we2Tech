@@ -10,8 +10,8 @@ const ITEM_IMAGES = ['latte', 'matcha', 'croissant', 'tuna', 'juice'];
 import { brandFor } from './demo-meta';
 import { contentFor } from './case-content';
 
-export default function OrderPlacementDemo({ t, locale, item }) {
-  const d = contentFor(t, locale, item, 'order');
+export default function OrderPlacementDemo({ t, locale, item, demoCopy }) {
+  const d = contentFor(t, locale, item, 'order', demoCopy);
   const brand = brandFor(item, 'Daily Grind');
   const items = d.items;
   const [cart, setCart] = useState({});

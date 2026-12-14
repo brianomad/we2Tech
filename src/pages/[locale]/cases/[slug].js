@@ -11,7 +11,7 @@ import { useLocale } from '../../../locales';
 const byLocale = { zh: zhCases, 'zh-cn': zhCnCases };
 const tagNamesByLocale = { zh: zhTagNames, 'zh-cn': zhCnTagNames };
 
-export default function LocaleCaseDemo({ item, tagNames }) {
+export default function LocaleCaseDemo({ item, tagNames, demoCopy }) {
   const { locale, t } = useLocale();
   const slug = caseSlug(item);
   return (
@@ -30,7 +30,7 @@ export default function LocaleCaseDemo({ item, tagNames }) {
           { name: t('nav.cases'), path: '/cases' },
           { name: item.title, path: `/cases/${slug}` },
         ]} />
-      <CaseDemo item={item} locale={locale} t={t} tagNames={tagNames} />
+      <CaseDemo item={item} locale={locale} t={t} tagNames={tagNames} demoCopy={demoCopy} />
     </Layout>
   );
 }
@@ -50,5 +50,6 @@ export async function getStaticPaths() {
 export async function getStaticProps({ params }) {
   const list = byLocale[params.locale];
   const item = findCaseBySlug(list, params.slug);
-  return { props: { item, tagNames: tagNamesByLocale[params.locale] } };
+  const demoCopy = require('../../../data/case-demos/' + item.id + '.json');
+  return { props: { item, tagNames: tagNamesByLocale[params.locale], demoCopy } };
 }

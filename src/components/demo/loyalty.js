@@ -15,8 +15,8 @@ const REWARD_META = [
 import { brandFor } from './demo-meta';
 import { contentFor } from './case-content';
 
-export default function LoyaltyDemo({ t, locale, item }) {
-  const d = contentFor(t, locale, item, 'loyalty');
+export default function LoyaltyDemo({ t, locale, item, demoCopy }) {
+  const d = contentFor(t, locale, item, 'loyalty', demoCopy);
   const rewards = d.rewards;
   const [points, setPoints] = useState(340);
   const [redeemed, setRedeemed] = useState({});

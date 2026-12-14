@@ -17,8 +17,8 @@ const PERKS_ICONS = ['building', 'barChart', 'message', 'wrench', 'globe', 'cred
 import { brandFor } from './demo-meta';
 import { contentFor } from './case-content';
 
-export default function MembershipDemo({ t, locale, item }) {
-  const d = contentFor(t, locale, item, 'membership');
+export default function MembershipDemo({ t, locale, item, demoCopy }) {
+  const d = contentFor(t, locale, item, 'membership', demoCopy);
   const pay = t('caseDemo.payment');
   const plans = d.plans;
   const [current, setCurrent] = useState(1);

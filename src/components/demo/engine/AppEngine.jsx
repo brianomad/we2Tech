@@ -25,7 +25,7 @@ function useContainerWidth() {
   return [ref, w];
 }
 
-export default function AppEngine({ item, locale, t, brand, modules, active, onSelect }) {
+export default function AppEngine({ item, locale, t, brand, modules, active, onSelect, demoCopy }) {
   const category = categoryFor(item);
   const tags = useMemo(() => modules.map((m) => m.tag), [modules]);
   const bp = useMemo(() => blueprintFor(item.id, category, tags), [item.id, category, tags]);
@@ -41,7 +41,7 @@ export default function AppEngine({ item, locale, t, brand, modules, active, onS
   const render = () => (
     <ThemeContext.Provider value={theme}>
       {EngineScreen ? (
-        <EngineScreen item={item} locale={locale} t={t} brand={brand} d={contentFor(t, locale, item, KEY_FOR_TAG[Tag])} />
+        <EngineScreen item={item} locale={locale} t={t} brand={brand} d={contentFor(t, locale, item, KEY_FOR_TAG[Tag], demoCopy)} />
       ) : (
         <LegacyScreen tag={Tag} t={t} locale={locale} item={item} tint={tint} />
       )}

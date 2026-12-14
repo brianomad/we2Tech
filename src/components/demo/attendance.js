@@ -8,8 +8,8 @@ import { AppBar, Skeleton, LoadingRows } from './chrome';
 import { brandFor } from './demo-meta';
 import { contentFor } from './case-content';
 
-export default function AttendanceDemo({ t, locale, item }) {
-  const d = contentFor(t, locale, item, 'attendance');
+export default function AttendanceDemo({ t, locale, item, demoCopy }) {
+  const d = contentFor(t, locale, item, 'attendance', demoCopy);
   const sessions = d.sessions.map((s) => ({ ...s, checked: parseInt(s.checked, 10), expected: parseInt(s.expected, 10) }));
   const [list, setList] = useState(sessions);
   const [loading, setLoading] = useState(true);

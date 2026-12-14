@@ -30,8 +30,8 @@ const TRANSACTIONS_DEFAULT = [
 import { brandFor } from './demo-meta';
 import { contentFor } from './case-content';
 
-export default function MobileAppDemo({ t, locale, item }) {
-  const d = contentFor(t, locale, item, 'mobile');
+export default function MobileAppDemo({ t, locale, item, demoCopy }) {
+  const d = contentFor(t, locale, item, 'mobile', demoCopy);
   const tabs = TABS.map((tb) => ({ ...tb, label: d[tb.key] }));
   const upcomingList = d.upcomingList || UPCOMING_DEFAULT;
   const bookingsList = d.bookingsList || BOOKINGS_DEFAULT;

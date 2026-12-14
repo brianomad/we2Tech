@@ -16,7 +16,9 @@
     "blog:smoke": "BLOG_BOT_SMOKE=1 node scripts/blog-bot/index.js",
     "blog:dry": "BLOG_BOT_DRY_RUN=1 BLOG_BOT_NO_COMMIT=1 node scripts/blog-bot/index.js",
     "translations:apply": "node scripts/blog-bot/apply-manual-translations.js",
-    "cases:index": "node scripts/generate-indexable-cases.js"
+    "cases:index": "node scripts/generate-indexable-cases.js",
+    "demos:generate": "node scripts/generate-case-demos.js",
+    "demos:check": "node scripts/check-blueprints.js"
   },
   "dependencies": {
     "@emotion/react": "^11.10.4",

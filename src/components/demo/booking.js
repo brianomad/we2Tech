@@ -31,12 +31,12 @@ export function days(locale) {
 import { brandFor } from './demo-meta';
 import { contentFor } from './case-content';
 
-export default function BookingDemo({ t, locale, item }) {
+export default function BookingDemo({ t, locale, item, demoCopy }) {
   const [service, setService] = useState(0);
   const [day, setDay] = useState(0);
   const [slot, setSlot] = useState(null);
   const [done, setDone] = useState(false);
-  const d = contentFor(t, locale, item, 'booking');
+  const d = contentFor(t, locale, item, 'booking', demoCopy);
   const services = d.services || [];
   const seed = hashId(item.id || 0);
   const mrot = seed % Math.max(1, services.length);

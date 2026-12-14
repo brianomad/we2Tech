@@ -16,8 +16,8 @@ const FEATURE_META = [
 import { brandFor } from './demo-meta';
 import { contentFor } from './case-content';
 
-export default function WebWebsiteDemo({ t, locale, item }) {
-  const d = contentFor(t, locale, item, 'website');
+export default function WebWebsiteDemo({ t, locale, item, demoCopy }) {
+  const d = contentFor(t, locale, item, 'website', demoCopy);
   const menu = d.menu;
   const features = d.features;
   const [active, setActive] = useState(0);

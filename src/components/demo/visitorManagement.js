@@ -10,8 +10,8 @@ const PURPOSE_ICONS = ['message', 'box', 'building', 'user'];
 import { brandFor } from './demo-meta';
 import { contentFor } from './case-content';
 
-export default function VisitorManagementDemo({ t, locale, item }) {
-  const d = contentFor(t, locale, item, 'visitor');
+export default function VisitorManagementDemo({ t, locale, item, demoCopy }) {
+  const d = contentFor(t, locale, item, 'visitor', demoCopy);
   const purposes = d.purposes;
   const [name, setName] = useState('Wong Ka Ho');
   const [host, setHost] = useState('M. Leung');

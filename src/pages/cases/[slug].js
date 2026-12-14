@@ -7,7 +7,7 @@ import { caseSlug, findCaseBySlug } from '../../data/case-url';
 import { isCaseIndexable } from '../../data/case-indexing';
 import { useLocale } from '../../locales';
 
-export default function CaseDemoPage({ item }) {
+export default function CaseDemoPage({ item, demoCopy }) {
   const { locale, t } = useLocale();
   const slug = caseSlug(item);
   return (
@@ -26,7 +26,7 @@ export default function CaseDemoPage({ item }) {
           { name: t('nav.cases'), path: '/cases' },
           { name: item.title, path: `/cases/${slug}` },
         ]} />
-      <CaseDemo item={item} locale={locale} t={t} tagNames={{}} />
+      <CaseDemo item={item} locale={locale} t={t} tagNames={{}} demoCopy={demoCopy} />
     </Layout>
   );
 }
@@ -38,5 +38,6 @@ export async function getStaticPaths() {
 
 export async function getStaticProps({ params }) {
   const item = findCaseBySlug(cases, params.slug);
-  return { props: { item } };
+  const demoCopy = require('../../data/case-demos/' + item.id + '.json');
+  return { props: { item, demoCopy } };
 }

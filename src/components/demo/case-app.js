@@ -12,7 +12,7 @@ import { CASE_DEMO_OVERRIDES } from './engine/showcase';
 
 const TINTS = [S.teal, '#7C3AED', '#2563EB', '#DB2777', '#F97316', '#0EA5E9', '#16A34A', '#B45309'];
 
-export default function CaseApp({ item, locale, t, tagNames = {} }) {
+export default function CaseApp({ item, locale, t, tagNames = {}, demoCopy }) {
   const tags = item.tags || [];
   const seed = hashId(item.id || 0);
   const tint = TINTS[seed % TINTS.length];
@@ -30,7 +30,7 @@ export default function CaseApp({ item, locale, t, tagNames = {} }) {
         <PhoneFrame title={brand} tint={tint} height={520}>
           <Box sx={{ display: 'flex', flexDirection: 'column', height: '100%' }}>
             <Box sx={{ flex: 1, overflow: 'auto', position: 'relative', backgroundColor: S.bg }}>
-              <Module t={t} locale={locale} item={item} tint={tint} />
+              <Module t={t} locale={locale} item={item} tint={tint} demoCopy={demoCopy} />
             </Box>
             <Box
               sx={{
@@ -92,9 +92,9 @@ export default function CaseApp({ item, locale, t, tagNames = {} }) {
     <Box sx={{ position: 'relative' }}>
       <BrowserFrame url={demoUrlFor(item, 'https://app.demo.we2tech.pro')} height={720} brand={brand}>
         {Showcase ? (
-          <Showcase t={t} locale={locale} item={item} brand={brand} modules={modules} active={active} onSelect={setActive} />
+          <Showcase t={t} locale={locale} item={item} brand={brand} modules={modules} active={active} onSelect={setActive} demoCopy={demoCopy} />
         ) : (
-          <AppEngine item={item} locale={locale} t={t} brand={brand} modules={modules} active={active} onSelect={setActive} />
+          <AppEngine item={item} locale={locale} t={t} brand={brand} modules={modules} active={active} onSelect={setActive} demoCopy={demoCopy} />
         )}
       </BrowserFrame>
     </Box>

@@ -241,9 +241,11 @@ const ContactUs = ({ showCaseCards = true, compact = false }: { showCaseCards?: 
                     sx={styles.useCase}>
                     <img
                       src={`/images/cases/case-${item.id}.jpg`}
+                      srcSet={`/images/cases/case-${item.id}-400.jpg 400w, /images/cases/case-${item.id}.jpg 800w`}
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                       alt={`${item.title} — demo interface`}
-                      width="400"
-                      height="300"
+                      width="800"
+                      height="500"
                       loading="lazy"
                       sx={styles.useCaseImg}
                     />

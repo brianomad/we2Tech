@@ -13,8 +13,8 @@ const EVENT_META = [
 import { brandFor } from './demo-meta';
 import { contentFor } from './case-content';
 
-export default function TicketingDemo({ t, locale, item }) {
-  const d = contentFor(t, locale, item, 'ticketing');
+export default function TicketingDemo({ t, locale, item, demoCopy }) {
+  const d = contentFor(t, locale, item, 'ticketing', demoCopy);
   const events = d.events;
   const [selected, setSelected] = useState(0);
   const [qty, setQty] = useState(2);

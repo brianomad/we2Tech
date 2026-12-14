@@ -23,8 +23,8 @@ function validExpiry(v) {
   return mm >= 1 && mm <= 12;
 }
 
-export default function PaymentDemo({ t, locale, item }) {
-  const d = contentFor(t, locale, item, 'payment');
+export default function PaymentDemo({ t, locale, item, demoCopy }) {
+  const d = contentFor(t, locale, item, 'payment', demoCopy);
   const [method, setMethod] = useDemoState(item, 'payment-method', 0);
   const [step, setStep] = useState('pay'); // pay | processing | done
   // Card fields live in component state only. They are never written to

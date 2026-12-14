@@ -93,9 +93,11 @@ export default function Cases() {
                 <Box sx={styles.cardImageBg}>
                   <img
                     src={`/images/cases/case-${item.id}.jpg`}
+                    srcSet={`/images/cases/case-${item.id}-400.jpg 400w, /images/cases/case-${item.id}.jpg 800w`}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     alt={`${item.title} — interactive demo`}
-                    width="400"
-                    height="300"
+                    width="800"
+                    height="500"
                     loading="lazy"
                     sx={styles.cardImg}
                   />

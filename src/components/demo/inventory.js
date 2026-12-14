@@ -9,8 +9,8 @@ import { Toast } from './anim';
 import { brandFor } from './demo-meta';
 import { contentFor } from './case-content';
 
-export default function InventoryDemo({ t, locale, item }) {
-  const d = contentFor(t, locale, item, 'inventory');
+export default function InventoryDemo({ t, locale, item, demoCopy }) {
+  const d = contentFor(t, locale, item, 'inventory', demoCopy);
   const rows = d.items;
   const [items, setItems] = useState(rows);
   const [loading, setLoading] = useState(true);

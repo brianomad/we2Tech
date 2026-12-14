@@ -45,8 +45,8 @@ const TOP_COLORS = [S.teal, S.blue, S.purple, S.pink];
 import { brandFor } from './demo-meta';
 import { contentFor } from './case-content';
 
-export default function DataAnalyticsDemo({ t, locale, item }) {
-  const d = contentFor(t, locale, item, 'analytics');
+export default function DataAnalyticsDemo({ t, locale, item, demoCopy }) {
+  const d = contentFor(t, locale, item, 'analytics', demoCopy);
   const [range, setRange] = useState('30D');
   const [tick, setTick] = useState(0);
   const [loading, setLoading] = useState(true);

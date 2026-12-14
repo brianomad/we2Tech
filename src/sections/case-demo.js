@@ -25,7 +25,7 @@ const CaseApp = dynamic(() => import('../components/demo/case-app'), {
 
 const TOTAL = 200;
 
-export default function CaseDemo({ item, locale, t, tagNames = {} }) {
+export default function CaseDemo({ item, locale, t, tagNames = {}, demoCopy }) {
   const tags = item.tags || [];
   const prevId = item.id - 1 <= 0 ? TOTAL : item.id - 1;
   const nextId = item.id + 1 > TOTAL ? 1 : item.id + 1;
@@ -49,9 +49,11 @@ export default function CaseDemo({ item, locale, t, tagNames = {} }) {
           <Box sx={styles.heroBg}>
             <img
               src={`/images/cases/case-${item.id}.jpg`}
+              srcSet={`/images/cases/case-${item.id}-400.jpg 400w, /images/cases/case-${item.id}.jpg 800w`}
+              sizes="100vw"
               alt={`${item.title} project`}
-              width="1200"
-              height="600"
+              width="800"
+              height="500"
               sx={styles.heroImg}
             />
             <Box sx={styles.heroOverlay} />
@@ -80,7 +82,7 @@ export default function CaseDemo({ item, locale, t, tagNames = {} }) {
             </Box>
           </Box>
           <Box sx={styles.demoBody}>
-            <CaseApp item={item} locale={locale} t={t} tagNames={tagNames} />
+            <CaseApp item={item} locale={locale} t={t} tagNames={tagNames} demoCopy={demoCopy} />
           </Box>
         </Box>
 

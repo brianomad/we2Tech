@@ -1,6 +1,6 @@
 const { blueprintFor, signatureOf, SHELLS, VARIANTS } = require('../src/components/demo/engine/logic.js');
 const casesMod = require('../src/sections/case-data.js');
-const { categoryForCaseId, defaultCategory } = require('../src/data/case-demo-content.js');
+const { categoryForCaseId, defaultCategory } = require('../src/data/case-demo-index.js');
 
 const CASES = Array.isArray(casesMod) ? casesMod : casesMod.default;
 

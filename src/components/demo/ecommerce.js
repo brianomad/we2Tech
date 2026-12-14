@@ -28,8 +28,8 @@ import { brandFor } from './demo-meta';
 import { contentFor } from './case-content';
 import { useDemoState } from './use-demo-state';
 
-export default function EcommerceDemo({ t, locale, item }) {
-  const d = contentFor(t, locale, item, 'ecommerce');
+export default function EcommerceDemo({ t, locale, item, demoCopy }) {
+  const d = contentFor(t, locale, item, 'ecommerce', demoCopy);
   const products = d.products;
   const [cart, setCart] = useDemoState(item, 'ecommerce-cart', {});
   const [step, setStep] = useDemoState(item, 'ecommerce-step', 'shop');

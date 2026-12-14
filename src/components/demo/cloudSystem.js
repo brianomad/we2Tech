@@ -20,8 +20,8 @@ const BASE_REQ = [12, 19, 15, 24, 22, 30, 28, 36, 33, 41, 46, 44];
 import { brandFor } from './demo-meta';
 import { contentFor } from './case-content';
 
-export default function CloudSystemDemo({ t, locale, item }) {
-  const d = contentFor(t, locale, item, 'cloud');
+export default function CloudSystemDemo({ t, locale, item, demoCopy }) {
+  const d = contentFor(t, locale, item, 'cloud', demoCopy);
   const nav = [d.overview, d.users, d.services, d.billing, d.settings];
   const servicesList = d.serviceList;
   const [tab, setTab] = useState(0);
