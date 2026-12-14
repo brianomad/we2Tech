@@ -199,7 +199,7 @@ slugs, and a missing translation falls back to English.
 
 | Variable                 | Used by                                  |
 | ------------------------ | ---------------------------------------- |
-| `NEXT_PUBLIC_GA_ID`      | Google Analytics ID (react-ga)           |
+| `NEXT_PUBLIC_GA_ID`      | GA4 measurement ID (`G-…`) for gtag       |
 | `GOOGLE_CLIENT_EMAIL`    | Contact form → Google Sheets (service account) |
 | `GOOGLE_PRIVATE_KEY`     | Contact form → Google Sheets (service account) |
 | `GOOGLE_SHEET_ID`        | Contact form → Google Sheets (spreadsheet ID) |
@@ -217,6 +217,9 @@ slugs, and a missing translation falls back to English.
 - `next-sitemap` regenerates `public/sitemap.xml` + robots.txt on every build. Per-post `lastmod`, tiered priorities, and empty event pages are excluded.
 - Social share image: `public/og-image.png`.
 - Services hub at `/services` (plus `/zh/services`, `/zh-cn/services`).
+- Additional services: `/services/hardware-iot-development`, `/services/event-technology`, `/services/it-consulting-security`, `/services/it-staffing-outsourcing` (all localized).
+- Company pages: `/about` and `/careers` (localized).
+- GA4 loads only when `NEXT_PUBLIC_GA_ID` is set; no ID means no script and no requests.
 
 ### Case-page indexation
 

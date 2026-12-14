@@ -5,10 +5,22 @@ import SectionHeader from '../components/section-header';
 import Reveal from '../components/reveal';
 import { useLocale, localizedPath } from '../locales';
 import { getServicesCopy, SERVICE_SLUGS } from '../locales/services-copy';
+import { extraServices, EXTRA_SERVICE_SLUGS } from '../data/extra-services';
 
 export default function Services() {
   const { locale, t } = useLocale();
   const copy = getServicesCopy(locale);
+  const services = [
+    ...SERVICE_SLUGS.map((slug, index) => ({
+      slug,
+      name: t(`serviceNames.${index}`),
+      blurb: copy.blurbs[index],
+    })),
+    ...EXTRA_SERVICE_SLUGS.map((slug) => {
+      const entry = extraServices[slug][locale] || extraServices[slug].en;
+      return { slug, name: entry.name, blurb: entry.hubBlurb };
+    }),
+  ];
 
   return (
     <section id="services" sx={styles.section}>
@@ -20,19 +32,19 @@ export default function Services() {
           slogan={copy.slogan}
           icColor={true} />
         <Box sx={styles.grid}>
-          {SERVICE_SLUGS.map((slug, index) => (
-            <Reveal key={slug} delay={index * 0.06}>
-              <Link href={localizedPath(locale, `/services/${slug}`)} passHref>
+          {services.map((service, index) => (
+            <Reveal key={service.slug} delay={index * 0.06}>
+              <Link href={localizedPath(locale, `/services/${service.slug}`)} passHref>
                 <a sx={styles.cardLink}>
                   <Box sx={styles.card}>
                     <Text sx={styles.number}>
                       {String(index + 1).padStart(2, '0')}
                     </Text>
                     <Heading as="h2" sx={styles.title}>
-                      {t(`serviceNames.${index}`)}
+                      {service.name}
                     </Heading>
                     <Text as="p" sx={styles.blurb}>
-                      {copy.blurbs[index]}
+                      {service.blurb}
                     </Text>
                     <Text sx={styles.more}>{copy.learnMore} →</Text>
                   </Box>

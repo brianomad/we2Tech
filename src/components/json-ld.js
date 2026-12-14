@@ -17,6 +17,10 @@ const organization = {
   image: `${SITE_URL}/og-image.png`,
   telephone: PHONE,
   email: EMAIL,
+  areaServed: [
+    { '@type': 'Place', name: 'Hong Kong' },
+    { '@type': 'Place', name: 'Worldwide' },
+  ],
   contactPoint: {
     '@type': 'ContactPoint',
     telephone: PHONE,
@@ -108,10 +112,10 @@ const localBusiness = {
     latitude: 22.3193,
     longitude: 114.1694,
   },
-  areaServed: {
-    '@type': 'Place',
-    name: 'Hong Kong',
-  },
+  areaServed: [
+    { '@type': 'Place', name: 'Hong Kong' },
+    { '@type': 'Place', name: 'Worldwide' },
+  ],
   openingHours: 'Mo-Fr 09:00-18:00',
   sameAs: [
     'https://www.instagram.com/we2tech/',
@@ -119,12 +123,19 @@ const localBusiness = {
   ],
 };
 
+const webSite = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'we2Tech',
+  url: SITE_URL,
+};
+
 export default function JsonLd({ type, items, service, post, event, locale = 'en' }) {
   const info = getLocaleInfo(locale);
   let data = null;
 
   if (type === 'organization') {
-    data = [organization, localBusiness, siteNavigation(locale)];
+    data = [organization, localBusiness, webSite, siteNavigation(locale)];
   } else if (type === 'faq') {
     const faqList = faqDataByLocale[locale] || faqDataByLocale.en;
     data = {

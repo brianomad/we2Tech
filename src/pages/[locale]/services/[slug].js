@@ -1,4 +1,5 @@
 import ServicePage from '../../../components/service-page';
+import SimpleServicePage from '../../../components/simple-service-page';
 import serviceContents from '../../../data/services';
 import { useLocale } from '../../../locales';
 
@@ -7,6 +8,7 @@ export default function LocaleService({ slug }) {
   const entry = serviceContents[slug];
   const content = entry ? entry[locale] || entry.zh : null;
   if (!content) return null;
+  if (entry.simple) return <SimpleServicePage content={content} />;
   return <ServicePage content={content} />;
 }
 

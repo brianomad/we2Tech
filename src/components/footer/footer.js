@@ -6,6 +6,7 @@ import { GoLocation } from "react-icons/go";
 import { FaInstagram, FaWhatsapp } from "react-icons/fa";
 import { useLocale, localizedPath } from '../../locales';
 import LanguageSwitcher from '../language-switcher';
+import { extraServices, EXTRA_SERVICE_SLUGS } from '../../data/extra-services';
 
 export default function Footer() {
   const { locale, t } = useLocale();
@@ -56,6 +57,19 @@ export default function Footer() {
                 <FaWhatsapp />
               </a>
             </Flex>
+            <Box sx={styles.companyLinks}>
+              <Link passHref href={localizedPath(locale, '/about')}>
+                <a>{t('nav.about')}</a>
+              </Link>
+              <span>·</span>
+              <Link passHref href={localizedPath(locale, '/careers')}>
+                <a>{t('nav.careers')}</a>
+              </Link>
+              <span>·</span>
+              <Link passHref href={localizedPath(locale, '/services')}>
+                <a>{t('service.servicesLabel')}</a>
+              </Link>
+            </Box>
             <Box sx={styles.switcher}>
               <LanguageSwitcher light align="left" />
             </Box>
@@ -71,6 +85,14 @@ export default function Footer() {
                 <a>{t(`serviceNames.${i}`)}</a>
               </Link>
             ))}
+            {EXTRA_SERVICE_SLUGS.map((slug) => {
+              const entry = extraServices[slug][locale] || extraServices[slug].en;
+              return (
+                <Link key={slug} passHref href={localizedPath(locale, `/services/${slug}`)}>
+                  <a>{entry.name}</a>
+                </Link>
+              );
+            })}
           </Box>
 
           <Box sx={styles.contactBox}>
@@ -153,6 +175,23 @@ const styles = {
   },
   switcher: {
     mt: [3, null, 4],
+  },
+  companyLinks: {
+    display: 'flex',
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 2,
+    mt: 3,
+    a: {
+      color: 'white',
+      fontSize: 0,
+      fontWeight: 700,
+      textDecoration: 'none',
+      '&:hover': { color: 'cyan' },
+    },
+    span: {
+      color: 'rgba(255,255,255,0.5)',
+    },
   },
   links: {
     display: 'flex',

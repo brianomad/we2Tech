@@ -21,6 +21,7 @@ export default function CustomApp({ Component, pageProps, router }) {
     initGA();
     logPageView();
     Router.events.on('routeChangeComplete', logPageView);
+    return () => Router.events.off('routeChangeComplete', logPageView);
   }, []);
 
   const locale = detectLocale(router.asPath);

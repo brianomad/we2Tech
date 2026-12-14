@@ -15,6 +15,8 @@ const en = {
     events: 'EVENTS',
     faq: 'FAQ',
     contact: 'CONTACT',
+    about: 'ABOUT',
+    careers: 'CAREERS',
   },
   serviceNames: [
     'Mobile App Development',
@@ -630,6 +632,8 @@ const zh = {
     events: '活動',
     faq: '常見問題',
     contact: '聯絡我們',
+    about: '關於',
+    careers: '招聘',
   },
   serviceNames: [
     '行動應用程式開發',
@@ -1225,6 +1229,8 @@ const zhCn = {
     events: '活动',
     faq: '常见问题',
     contact: '联系我们',
+    about: '关于',
+    careers: '招聘',
   },
   serviceNames: [
     '移动应用开发',
