@@ -32,7 +32,7 @@ const organization = {
 
 const NAV_LINKS = [
   { key: 'home', path: '/' },
-  { key: 'services', path: '/services/mobile-app-development' },
+  { key: 'services', path: '/services' },
   { key: 'cases', path: '/cases' },
   { key: 'blog', path: '/blog' },
   { key: 'events', path: '/events' },

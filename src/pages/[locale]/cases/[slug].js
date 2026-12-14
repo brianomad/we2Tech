@@ -5,6 +5,7 @@ import JsonLd from '../../../components/json-ld';
 import zhCases, { tagNames as zhTagNames } from '../../../data/case-data-zh';
 import zhCnCases, { tagNames as zhCnTagNames } from '../../../data/case-data-zh-cn';
 import { caseSlug, findCaseBySlug } from '../../../data/case-url';
+import { isCaseIndexable } from '../../../data/case-indexing';
 import { useLocale } from '../../../locales';
 
 const byLocale = { zh: zhCases, 'zh-cn': zhCnCases };
@@ -19,7 +20,8 @@ export default function LocaleCaseDemo({ item, tagNames }) {
         path={`/cases/${slug}`}
         locale={locale}
         title={`${item.title} | we2Tech`}
-        description={item.summary} />
+        description={item.summary}
+        noindex={!isCaseIndexable(item.id)} />
       <JsonLd
         type="breadcrumb"
         locale={locale}

@@ -212,10 +212,25 @@ slugs, and a missing translation falls back to English.
 
 ## SEO
 
-- Canonical URLs + hreflang (`en` / `x-default`) on all pages.
-- JSON-LD: `Organization`, `ProfessionalService`, `FAQPage`, `Service`, `BreadcrumbList`, `Article`, `NewsArticle`, `Event`.
-- `next-sitemap` regenerates `public/sitemap.xml` + robots.txt on every build (so bot-published blog posts appear automatically).
+- Canonical URLs + hreflang (`en-HK` / `zh-HK` / `zh-CN` + `x-default`) on all pages.
+- JSON-LD: `Organization`, `ProfessionalService`, `SiteNavigationElement`, `FAQPage`, `Service`, `BreadcrumbList`, `Article`, `NewsArticle`, `Event`.
+- `next-sitemap` regenerates `public/sitemap.xml` + robots.txt on every build. Per-post `lastmod`, tiered priorities, and empty event pages are excluded.
 - Social share image: `public/og-image.png`.
+- Services hub at `/services` (plus `/zh/services`, `/zh-cn/services`).
+
+### Case-page indexation
+
+200 demo case pages are generated from a small set of paragraph templates. To
+avoid shipping near-duplicate pages, only the first 3 cases per primary tag are
+indexable (`src/data/indexable-cases.json`); the rest stay live and linked but
+carry `noindex,follow` and are excluded from the sitemap.
+
+Regenerate after adding/changing cases:
+
+```bash
+npm run cases:index            # default 3 per tag
+CASES_PER_TAG=5 npm run cases:index
+```
 
 ## Deployment
 

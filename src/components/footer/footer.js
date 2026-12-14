@@ -63,6 +63,9 @@ export default function Footer() {
 
           <Box sx={styles.links}>
             <Heading as="h4" sx={styles.heading}>{t('footer.services')}</Heading>
+            <Link passHref href={localizedPath(locale, '/services')}>
+              <a>{t('service.servicesLabel')}</a>
+            </Link>
             {serviceLinks.map((item, i) => (
               <Link key={item.id} passHref href={localizedPath(locale, item.path)}>
                 <a>{t(`serviceNames.${i}`)}</a>

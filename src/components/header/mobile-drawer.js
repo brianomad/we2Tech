@@ -84,6 +84,13 @@ const MobileDrawer = () => {
       </Box>
       {servicesOpen && (
         <Box sx={styles.submenu}>
+          <Link href={localizedPath(locale, '/services')} passHref>
+            <a
+              className={currentBase === '/services' ? 'active' : undefined}
+              onClick={() => dispatch({ type: 'TOGGLE' })}>
+              {t('service.servicesLabel')}
+            </a>
+          </Link>
           {serviceSlugs.map((path, i) => (
             <Link key={path} href={localizedPath(locale, path)}>
               <a

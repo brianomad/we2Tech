@@ -75,6 +75,13 @@ export default function Header({ className }) {
       </Box>
       {servicesOpen && (
         <Box sx={styles.dropdown}>
+          <Link href={localizedPath(locale, '/services')} passHref>
+            <a
+              className={currentBase === '/services' ? 'active' : undefined}
+              onClick={() => setServicesOpen(false)}>
+              {t('service.servicesLabel')}
+            </a>
+          </Link>
           {serviceSlugs.map((path, i) => {
             const isActive = currentBase === path;
             return (

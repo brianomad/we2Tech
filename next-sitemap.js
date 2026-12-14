@@ -4,8 +4,10 @@ const blogByLocale = {
   'zh-cn': require('./src/data/blog-data-zh-cn.json'),
 };
 const events = require('./src/data/events.json');
+const indexableCases = require('./src/data/indexable-cases.json');
 
 const eventsEmpty = !Array.isArray(events) || events.length === 0;
+const indexableCaseSlugs = new Set(indexableCases.slugs || []);
 
 function splitLocale(path) {
   if (path === '/zh-cn') return ['zh-cn', '/'];
@@ -48,8 +50,10 @@ module.exports = {
       );
       if (post) lastmod = post.date;
     } else if (rest.startsWith('/cases/')) {
+      const slug = rest.slice('/cases/'.length);
+      if (!indexableCaseSlugs.has(slug)) return null;
       changefreq = 'monthly';
-      priority = 0.5;
+      priority = 0.6;
     }
 
     return { loc: path, changefreq, priority, lastmod };

@@ -4,6 +4,7 @@ import CaseDemo from '../../sections/case-demo';
 import JsonLd from '../../components/json-ld';
 import cases from '../../sections/case-data';
 import { caseSlug, findCaseBySlug } from '../../data/case-url';
+import { isCaseIndexable } from '../../data/case-indexing';
 import { useLocale } from '../../locales';
 
 export default function CaseDemoPage({ item }) {
@@ -15,7 +16,8 @@ export default function CaseDemoPage({ item }) {
         path={`/cases/${slug}`}
         locale={locale}
         title={`${item.title} Demo | we2Tech`}
-        description={item.summary} />
+        description={item.summary}
+        noindex={!isCaseIndexable(item.id)} />
       <JsonLd
         type="breadcrumb"
         locale={locale}
