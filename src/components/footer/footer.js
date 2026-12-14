@@ -109,7 +109,7 @@ export default function Footer() {
             {contact.map((item) => (
               <Flex sx={styles.contactItem} key={item.id}>
                 <Box sx={styles.contactIcon}>{item.icon}</Box>
-                <Box>
+                <Box sx={styles.contactItemBody}>
                   <Text sx={styles.contactTitle}>{item.title}</Text>
                   <Text sx={styles.contactText}>{item.text}</Text>
                 </Box>
@@ -139,6 +139,8 @@ const styles = {
     gridTemplateColumns: [
       'repeat(1,1fr)',
       null,
+      null,
+      'repeat(2,1fr)',
       'repeat(3,1fr)',
     ],
   },
@@ -147,6 +149,7 @@ const styles = {
     flexDirection: 'column',
     alignItems: ['center', null, 'flex-start'],
     textAlign: ['center', null, 'left'],
+    minWidth: 0,
   },
   brand: {
     color: 'white',
@@ -207,6 +210,7 @@ const styles = {
     flexDirection: 'column',
     alignItems: ['center', null, 'flex-start'],
     textAlign: ['center', null, 'left'],
+    minWidth: 0,
     a: {
       color: 'white',
       fontSize: 1,
@@ -242,6 +246,8 @@ const styles = {
     borderRadius: 12,
     p: [4, null, 5],
     boxShadow: '0 10px 30px rgba(0,0,0,0.12)',
+    minWidth: 0,
+    width: '100%',
     '& > h4': {
       color: 'teal',
     },
@@ -258,6 +264,12 @@ const styles = {
     mb: 3,
     gap: 3,
     justifyContent: 'flex-start',
+    width: '100%',
+    minWidth: 0,
+  },
+  contactItemBody: {
+    flex: 1,
+    minWidth: 0,
   },
   contactIcon: {
     color: 'teal',
@@ -277,6 +289,8 @@ const styles = {
     fontSize: 1,
     lineHeight: 1.8,
     fontFamily: 'Ubuntu',
+    overflowWrap: 'anywhere',
+    wordBreak: 'break-word',
   },
   bottom: {
     borderTop: '1px solid',
