@@ -14,7 +14,9 @@ export default function LocaleBlogPost({ post }) {
         path={`/blog/${post.slug}`}
         locale={locale}
         title={`${post.title} | we2Tech`}
-        description={post.description} />
+        description={post.description}
+        type="article"
+        publishedTime={post.date} />
       <JsonLd type="article" locale={locale} post={{ ...post, url }} />
       <JsonLd
         type="breadcrumb"

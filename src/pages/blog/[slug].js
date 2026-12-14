@@ -11,7 +11,9 @@ export default function BlogPost({ post }) {
       <SEO
         path={`/blog/${post.slug}`}
         title={`${post.title} | we2Tech`}
-        description={post.description} />
+        description={post.description}
+        type="article"
+        publishedTime={post.date} />
       <JsonLd
         type="article"
         post={{ ...post, url }} />

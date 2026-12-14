@@ -1,12 +1,57 @@
+const blogByLocale = {
+  en: require('./src/data/blog-data.json'),
+  zh: require('./src/data/blog-data-zh.json'),
+  'zh-cn': require('./src/data/blog-data-zh-cn.json'),
+};
+const events = require('./src/data/events.json');
+
+const eventsEmpty = !Array.isArray(events) || events.length === 0;
+
+function splitLocale(path) {
+  if (path === '/zh-cn') return ['zh-cn', '/'];
+  if (path === '/zh') return ['zh', '/'];
+  if (path.startsWith('/zh-cn/')) return ['zh-cn', path.slice(6)];
+  if (path.startsWith('/zh/')) return ['zh', path.slice(3)];
+  return ['en', path];
+}
+
 module.exports = {
   siteUrl: 'https://we2tech.pro',
   generateRobotsTxt: true,
-  // optional
-  // robotsTxtOptions: {
-  //   additionalSitemaps: [
-  //     'https://example.com/my-custom-sitemap-1.xml',
-  //     'https://example.com/my-custom-sitemap-2.xml',
-  //     'https://example.com/my-custom-sitemap-3.xml',
-  //   ],
-  // },
+  changefreq: 'monthly',
+  priority: 0.6,
+  transform: async (config, path) => {
+    const [locale, rest] = splitLocale(path);
+
+    // An empty events page is thin content; keep it out of the sitemap until
+    // there is something to index.
+    if (eventsEmpty && rest === '/events') return null;
+
+    let changefreq = 'monthly';
+    let priority = 0.6;
+    let lastmod;
+
+    if (rest === '/') {
+      changefreq = 'daily';
+      priority = 1.0;
+    } else if (['/cases', '/blog', '/contact', '/faq', '/events'].includes(rest)) {
+      changefreq = 'weekly';
+      priority = 0.8;
+    } else if (rest.startsWith('/services/')) {
+      changefreq = 'monthly';
+      priority = 0.9;
+    } else if (rest.startsWith('/blog/')) {
+      changefreq = 'monthly';
+      priority = 0.7;
+      const post = (blogByLocale[locale] || []).find(
+        (item) => `/blog/${item.slug}` === rest
+      );
+      if (post) lastmod = post.date;
+    } else if (rest.startsWith('/cases/')) {
+      changefreq = 'monthly';
+      priority = 0.5;
+    }
+
+    return { loc: path, changefreq, priority, lastmod };
+  },
 };

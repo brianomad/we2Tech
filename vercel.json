@@ -9,6 +9,12 @@
   },
   "redirects": [
     {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "www.we2tech.pro" }],
+      "destination": "https://we2tech.pro/$1",
+      "permanent": true
+    },
+    {
       "source": "/cases/:id(\\d+)",
       "destination": "/cases",
       "permanent": true

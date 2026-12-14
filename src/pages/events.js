@@ -9,7 +9,11 @@ export default function EventsPage({ events }) {
   const copy = getEventsCopy('en');
   return (
     <Layout>
-      <SEO path="/events" title={copy.seoTitle} description={copy.seoDesc} />
+      <SEO
+        path="/events"
+        title={copy.seoTitle}
+        description={copy.seoDesc}
+        noindex={events.length === 0} />
       <JsonLd
         type="breadcrumb"
         items={[

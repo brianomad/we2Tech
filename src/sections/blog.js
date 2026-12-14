@@ -1,5 +1,5 @@
 /** @jsx jsx */
-import { jsx, Container, Box, Text } from 'theme-ui';
+import { jsx, Container, Box, Text, Heading } from 'theme-ui';
 import { useState } from 'react';
 import SectionHeader from '../components/section-header';
 import Reveal from '../components/reveal';
@@ -52,7 +52,7 @@ export default function Blog() {
                     <Text sx={styles.category}>{post.category}</Text>
                     <Text sx={styles.date}>{post.date}</Text>
                   </Box>
-                  <Text sx={styles.title}>{post.title}</Text>
+                  <Heading as="h3" sx={styles.title}>{post.title}</Heading>
                   <Text sx={styles.excerpt}>{post.description}</Text>
                   <Box sx={styles.footer}>
                     <Text sx={styles.readMore}>{t('blog.readArticle')}</Text>

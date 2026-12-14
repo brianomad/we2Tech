@@ -125,12 +125,15 @@ export default function JsonLd({ type, items, service, post, event, locale = 'en
       headline: post.title,
       description: post.description,
       datePublished: post.date,
-      dateModified: post.date,
+      dateModified: post.updated || post.date,
+      url: post.url,
       author: { '@type': 'Organization', name: 'we2Tech', url: SITE_URL },
       publisher: { '@type': 'Organization', name: 'we2Tech Ltd', url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/favicon.png` } },
       mainEntityOfPage: { '@type': 'WebPage', '@id': post.url },
       inLanguage: info.htmlLang,
       image: `${SITE_URL}/og-image.png`,
+      articleSection: post.category,
+      keywords: Array.isArray(post.tags) ? post.tags.join(', ') : undefined,
     };
     if (isNews && post.source) {
       data.isBasedOn = post.source.url;
@@ -141,19 +144,21 @@ export default function JsonLd({ type, items, service, post, event, locale = 'en
       };
     }
   } else if (type === 'event' && event) {
-    const title = event.title || {};
-    const summary = event.summary || {};
+    const localized = (value) =>
+      (value && (value[locale] || value.en || value.zh || value['zh-cn'])) || '';
+    const free = /^free$/i.test(String(event.price || '').trim());
     data = {
       '@context': 'https://schema.org',
       '@type': 'Event',
-      name: title.en || title.zh || title['zh-cn'] || '',
-      description: summary.en || summary.zh || summary['zh-cn'] || '',
+      name: localized(event.title),
+      description: localized(event.summary),
       startDate: event.start,
       endDate: event.end || event.start,
       eventStatus: 'https://schema.org/EventScheduled',
       eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
       inLanguage: info.htmlLang,
-      url: event.url,
+      url: `${SITE_URL}${localizedPath(locale, '/events')}#${event.slug}`,
+      image: `${SITE_URL}/og-image.png`,
       location: {
         '@type': 'Place',
         name: (event.venue && event.venue.name) || 'Hong Kong',
@@ -161,8 +166,15 @@ export default function JsonLd({ type, items, service, post, event, locale = 'en
       },
       organizer: {
         '@type': 'Organization',
-        name: (event.source && event.source.name) || 'we2Tech',
-        url: (event.source && event.source.url) || SITE_URL,
+        name: 'we2Tech Ltd',
+        url: SITE_URL,
+      },
+      offers: {
+        '@type': 'Offer',
+        url: event.url,
+        priceCurrency: 'HKD',
+        ...(free ? { price: '0' } : {}),
+        availability: 'https://schema.org/InStock',
       },
     };
   } else if (type === 'breadcrumb' && items) {

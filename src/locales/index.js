@@ -1,9 +1,9 @@
 import React from 'react';
 
 export const LOCALES = [
-  { code: 'en', label: 'English', short: 'EN', htmlLang: 'en-HK', ogLocale: 'en_HK', prefix: '' },
-  { code: 'zh', label: '繁體中文', short: '繁', htmlLang: 'zh-Hant-HK', ogLocale: 'zh_HK', prefix: '/zh' },
-  { code: 'zh-cn', label: '简体中文', short: '简', htmlLang: 'zh-Hans-CN', ogLocale: 'zh_CN', prefix: '/zh-cn' },
+  { code: 'en', label: 'English', short: 'EN', htmlLang: 'en-HK', hreflang: 'en-HK', ogLocale: 'en_HK', prefix: '' },
+  { code: 'zh', label: '繁體中文', short: '繁', htmlLang: 'zh-Hant-HK', hreflang: 'zh-HK', ogLocale: 'zh_HK', prefix: '/zh' },
+  { code: 'zh-cn', label: '简体中文', short: '简', htmlLang: 'zh-Hans-CN', hreflang: 'zh-CN', ogLocale: 'zh_CN', prefix: '/zh-cn' },
 ];
 
 const en = {
@@ -1450,8 +1450,8 @@ const zhCn = {
       billedMonthly: '/月，每月收费',
       confirmChange: '确认并付款',
       plans: [
-        { name: '基本', price: 'HK$68', perks: ['1 间分店', '核心功能', '电邮支援'] },
-        { name: '升级', price: 'HK$128', perks: ['3 间分店', '进阶报告', '优先支援'] },
+        { name: '基本', price: 'HK$68', perks: ['1 间分店', '核心功能', '电邮支持'] },
+        { name: '升级', price: 'HK$128', perks: ['3 间分店', '进阶报告', '优先支持'] },
         { name: '尊尚', price: 'HK$228', perks: ['无限分店', 'API 存取', '专属经理'] },
       ],
       rewardsReady: '奖赏已就绪',
@@ -1553,7 +1553,7 @@ const zhCn = {
       ],
       statsTitle: '获增长中的企业信赖',
       quote: '团队从第一天起便了解我们的工作流程，并交付了一个顾客真正喜欢使用的平台。',
-      quoteAuthor: '营运总监',
+      quoteAuthor: '运营总监',
       contactCta: '准备好开始了吗？',
       statProjects: '项目',
       statSatisfaction: '满意度',
@@ -1830,7 +1830,7 @@ export function localizedPath(locale, path) {
   const base = hashIndex === -1 ? path : path.slice(0, hashIndex);
   const hash = hashIndex === -1 ? '' : path.slice(hashIndex);
   const prefix = locale === 'zh' ? '/zh' : '/zh-cn';
-  const joined = base === '/' ? prefix + '/' : prefix + base;
+  const joined = base === '/' ? prefix : prefix + base;
   return joined + hash;
 }
 

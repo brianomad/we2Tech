@@ -15,7 +15,8 @@ export default function LocaleEvents({ events }) {
         path="/events"
         locale={locale}
         title={copy.seoTitle}
-        description={copy.seoDesc} />
+        description={copy.seoDesc}
+        noindex={events.length === 0} />
       <JsonLd
         type="breadcrumb"
         locale={locale}

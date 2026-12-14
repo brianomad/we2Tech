@@ -10,25 +10,25 @@ import BannerImg from 'assets/we2Tech/website.png';
 
 const content = {
   seo: {
-    title: '香港网页应用程式开发 | we2Tech',
+    title: '香港网页应用程序开发 | we2Tech',
     description:
-      '香港响应式网站及网页应用程式开发。React、Next.js 与 WordPress——由企业网站到入口、仪表板与电子商务。',
+      '香港响应式网站及网页应用程序开发。React、Next.js 与 WordPress——由企业网站到入口、仪表板与电子商务。',
     keywords:
-      '香港网页开发、网站开发、Next.js、React、WordPress、网页应用程式、电子商务',
+      '香港网页开发、网站开发、Next.js、React、WordPress、网页应用程序、电子商务',
     path: '/services/web-app-development',
   },
   hero: {
-    eyebrow: '网页应用程式开发',
+    eyebrow: '网页应用程序开发',
     title: '让业务持续运作的网页平台与入口',
     slogan:
-      '我们围绕真实用户与营运工作流程，设计并开发响应式网站、客户入口、管理仪表板、预约系统及电子商务流程。',
+      '我们围绕真实用户与运营工作流程，设计并开发响应式网站、客户入口、管理仪表板、预约系统及电子商务流程。',
     image: BannerImg,
     background: BannerImg,
     showBookButton: false,
   },
   features: {
     title: '我们开发甚么',
-    slogan: '由企业网站到完整的营运平台，我们以它需要支援的工作流程为核心来塑造产品。',
+    slogan: '由企业网站到完整的运营平台，我们以它需要支持的工作流程为核心来塑造产品。',
     items: [
       {
         icon: <FaGlobe />,
@@ -48,12 +48,12 @@ const content = {
       {
         icon: <FaTachometerAlt />,
         title: '管理仪表板',
-        text: '一站式内部后台，统一管理用户、内容、订单、报告与日常营运。',
+        text: '一站式内部后台，统一管理用户、内容、订单、报告与日常运营。',
       },
       {
         icon: <FaCalendarAlt />,
         title: '预约与内容系统',
-        text: '设施预约、预约、活动报名及内容管理工作流程，与您的营运相连。',
+        text: '设施预约、预约、活动报名及内容管理工作流程，与您的运营相连。',
       },
       {
         icon: <FaWordpress />,
@@ -106,7 +106,7 @@ const content = {
       },
       {
         title: '设计',
-        text: '建立 UX 流程、UI 方向、线框图及可点击原型供您检视。',
+        text: '建立 UX 流程、UI 方向、线框图及可点击原型供您查看。',
       },
       {
         title: '开发',
@@ -122,14 +122,14 @@ const content = {
       },
       {
         title: '改善',
-        text: '检视实际使用情况、修正问题、增强功能并规划下一阶段。',
+        text: '查看实际使用情况、修正问题、增强功能并规划下一阶段。',
       },
     ],
   },
   directAnswers: [
     {
       q: '网页项目包含甚么？',
-      a: '需求探索、UI/UX 设计、响应式开发、后端与管理后台、测试、部署及支援规划。',
+      a: '需求探索、UI/UX 设计、响应式开发、后端与管理后台、测试、部署及支持规划。',
     },
     {
       q: '适合谁使用？',
@@ -137,12 +137,12 @@ const content = {
     },
     {
       q: '项目通常如何开始？',
-      a: '需求探索与整理 → 设计 → 开发 → UAT、上线、分析与支援。',
+      a: '需求探索与整理 → 设计 → 开发 → UAT、上线、分析与支持。',
     },
   ],
   cta: {
     title: '需要一个真正为您而设的网站或入口？',
-    text: '告诉我们您的业务、用户与目标。我们会定义一个您的团队能够安心营运的实用网页平台。',
+    text: '告诉我们您的业务、用户与目标。我们会定义一个您的团队能够安心运营的实用网页平台。',
   },
 };
 

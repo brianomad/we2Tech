@@ -1,5 +1,5 @@
 /** @jsx jsx */
-import { jsx, Container, Box, Text, Button } from 'theme-ui';
+import { jsx, Container, Box, Text, Heading, Button } from 'theme-ui';
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/router';
 import SectionHeader from '../components/section-header';
@@ -101,7 +101,13 @@ export default function Cases() {
                       <Text key={tag} sx={styles.cardTag}>{localizedTag(tag)}</Text>
                     ))}
                   </Box>
-                  <Text sx={styles.cardTitle}>{item.title}</Text>
+                  <Heading as="h3" sx={styles.cardTitle}>
+                    <a
+                      href={localizedPath(locale, `/cases/${caseSlug(item)}`)}
+                      sx={styles.cardTitleLink}>
+                      {item.title}
+                    </a>
+                  </Heading>
                   <Text sx={styles.cardSummary}>{item.summary}</Text>
                   <Box sx={styles.viewDemo} onClick={(e) => e.stopPropagation()}>
                     <a href={localizedPath(locale, `/cases/${caseSlug(item)}`)} sx={styles.cardLink}>
@@ -299,6 +305,13 @@ const styles = {
     color: 'white',
     mb: 3,
     fontFamily: 'Ubuntu',
+  },
+  cardTitleLink: {
+    color: 'inherit',
+    textDecoration: 'none',
+    '&:hover': {
+      textDecoration: 'underline',
+    },
   },
   cardSummary: {
     fontSize: 1,

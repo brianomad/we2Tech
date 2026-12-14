@@ -1,7 +1,6 @@
 /** @jsx jsx */
-import { jsx, Container, Box, Text } from 'theme-ui';
+import { jsx, Container, Box, Text, Heading } from 'theme-ui';
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
 import SectionHeader from '../components/section-header';
 import Reveal from '../components/reveal';
 import { IoIosArrowDown } from 'react-icons/io';
@@ -30,9 +29,19 @@ export default function FAQ() {
                 <Box
                   sx={styles.questionRow}
                   onClick={() => setOpen(open === item.id ? null : item.id)}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                      event.preventDefault();
+                      setOpen(open === item.id ? null : item.id);
+                    }
+                  }}
                   role="button"
-                  aria-expanded={open === item.id}>
-                  <Text sx={styles.question}>{item.question}</Text>
+                  tabIndex={0}
+                  aria-expanded={open === item.id}
+                  aria-controls={`faq-answer-${item.id}`}>
+                  <Heading as="h3" sx={styles.question}>
+                    {item.question}
+                  </Heading>
                   <Box
                     sx={{
                       ...styles.arrow,
@@ -41,19 +50,19 @@ export default function FAQ() {
                     <IoIosArrowDown />
                   </Box>
                 </Box>
-                <AnimatePresence initial={false}>
-                  {open === item.id && (
-                    <motion.div
-                      key="answer"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3, ease: 'easeOut' }}
-                      style={{ overflow: 'hidden' }}>
-                      <Text sx={styles.answer}>{item.answer}</Text>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                {/*
+                  Answers are always in the DOM so FAQPage structured data
+                  matches visible content (Google's eligibility requirement).
+                  Collapsing is CSS-only.
+                */}
+                <Box
+                  id={`faq-answer-${item.id}`}
+                  sx={{
+                    ...styles.answerWrap,
+                    ...(open === item.id ? styles.answerOpen : {}),
+                  }}>
+                  <Text sx={styles.answer}>{item.answer}</Text>
+                </Box>
               </Box>
             </Reveal>
           ))}
@@ -109,6 +118,16 @@ const styles = {
   },
   arrowOpen: {
     transform: 'rotate(180deg)',
+  },
+  answerWrap: {
+    maxHeight: 0,
+    opacity: 0,
+    overflow: 'hidden',
+    transition: 'max-height 0.3s ease, opacity 0.3s ease',
+  },
+  answerOpen: {
+    maxHeight: '600px',
+    opacity: 1,
   },
   answer: {
     px: 4,

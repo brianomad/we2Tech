@@ -31,7 +31,6 @@ export default function ServicePage({ content }) {
         locale={locale}
         items={[
           { name: t('service.homeLabel'), path: '/' },
-          { name: t('service.servicesLabel'), path: '/services/mobile-app-development' },
           { name: content.seo.title.split('|')[0].trim(), path: content.seo.path },
         ]} />
       <ServiceHero

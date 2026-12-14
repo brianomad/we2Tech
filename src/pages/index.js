@@ -6,11 +6,16 @@ import Stats from '../sections/stats';
 import TechStack from '../sections/techStack';
 import Instagram from '../sections/instagram';
 import Location from '../sections/location';
+import { useLocale } from '../locales';
 
 export default function IndexPage() {
+  const { t } = useLocale();
   return (
     <Layout>
-      <SEO path="/" />
+      <SEO
+        path="/"
+        title={t('seo.home.title')}
+        description={t('seo.home.desc')} />
       <JsonLd type="organization" />
       <Home />
       <Stats />
