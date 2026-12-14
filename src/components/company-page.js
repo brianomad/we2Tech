@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Layout from 'components/layout';
 import SEO from 'components/seo';
 import JsonLd from './json-ld';
+import Reveal from './reveal';
 import { useLocale, localizedPath } from '../locales';
 
 export default function CompanyPage({ content, path, crumb }) {
@@ -34,20 +35,24 @@ export default function CompanyPage({ content, path, crumb }) {
 
       <Box as="section" sx={styles.section}>
         <Container sx={styles.container}>
-          {content.sections.map((section) => (
-            <Box key={section.h} sx={styles.block}>
-              <Heading as="h2" sx={styles.h2}>{section.h}</Heading>
-              <Text as="p" sx={styles.p}>{section.p}</Text>
-            </Box>
+          {content.sections.map((section, index) => (
+            <Reveal key={section.h} delay={index * 0.07}>
+              <Box sx={styles.block}>
+                <Heading as="h2" sx={styles.h2}>{section.h}</Heading>
+                <Text as="p" sx={styles.p}>{section.p}</Text>
+              </Box>
+            </Reveal>
           ))}
 
-          <Box sx={styles.cta}>
-            <Heading as="h2" sx={styles.ctaTitle}>{content.cta.title}</Heading>
-            <Text as="p" sx={styles.ctaText}>{content.cta.text}</Text>
-            <Link href={localizedPath(locale, '/contact')} passHref>
-              <a sx={styles.ctaBtn}>{t('cta.getQuote')}</a>
-            </Link>
-          </Box>
+          <Reveal>
+            <Box sx={styles.cta}>
+              <Heading as="h2" sx={styles.ctaTitle}>{content.cta.title}</Heading>
+              <Text as="p" sx={styles.ctaText}>{content.cta.text}</Text>
+              <Link href={localizedPath(locale, '/contact')} passHref>
+                <a sx={styles.ctaBtn}>{t('cta.getQuote')}</a>
+              </Link>
+            </Box>
+          </Reveal>
         </Container>
       </Box>
     </Layout>
@@ -143,5 +148,10 @@ const styles = {
     fontFamily: 'Ubuntu',
     textDecoration: 'none',
     fontSize: 1,
+    transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+    '&:hover': {
+      transform: 'translateY(-2px)',
+      boxShadow: '0 14px 30px rgba(0,0,0,0.22)',
+    },
   },
 };

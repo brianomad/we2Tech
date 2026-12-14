@@ -5,6 +5,7 @@ import { StickyProvider } from '../contexts/app/app.provider';
 import theme from 'theme';
 import { initGA, logPageView } from 'analytics';
 import { LocaleProvider, getLocaleInfo } from '../locales';
+import SiteAnimations from '../components/site-animations';
 import 'react-multi-carousel/lib/styles.css';
 import 'react-modal-video/css/modal-video.min.css';
 import 'rc-drawer/assets/index.css';
@@ -33,6 +34,7 @@ export default function CustomApp({ Component, pageProps, router }) {
 
   return (
     <ThemeProvider theme={theme}>
+      <SiteAnimations />
       <StickyProvider>
         <LocaleProvider locale={locale}>
           <Component {...pageProps} />

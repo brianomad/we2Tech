@@ -5,36 +5,47 @@ import { motion } from 'framer-motion';
 import BannerImg from 'assets/we2Tech/home.png';
 import { FaWhatsapp } from 'react-icons/fa';
 import { useLocale, localizedPath } from '../locales';
+import { usePrefersReducedMotion, fadeUp, staggerChildren } from '../components/motion';
 
 export default function Home() {
   const { locale, t } = useLocale();
+  const reduced = usePrefersReducedMotion();
+
   return (
     <section id="home" sx={styles.section}>
       <Container>
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7 }}
+          variants={staggerChildren}
+          initial={reduced ? false : 'hidden'}
+          animate="visible"
           sx={styles.textBox}>
-          <Text as="p" sx={styles.eyebrow}>{t('home.eyebrow')}</Text>
-          <Heading as="h1" sx={styles.title}>
-            {t('home.title')}
-          </Heading>
-          <Text as="p" sx={styles.description}>
-            {t('home.description')}
-          </Text>
-          <Box sx={styles.buttons}>
-            <a href={localizedPath(locale, '/contact')}>
-              <Button variant="primary" sx={styles.heroBtnPrimary} aria-label={t('cta.bookConsultation')}>
-                {t('cta.bookConsultation')}
-              </Button>
-            </a>
-            <a href="https://wa.me/85253968435" target="_blank" rel="noopener noreferrer">
-              <Button variant="secondary" sx={styles.heroBtnOutline}>
-                <FaWhatsapp /> {t('cta.chatWhatsapp')}
-              </Button>
-            </a>
-          </Box>
+          <motion.div variants={fadeUp} data-reveal="true">
+            <Text as="p" sx={styles.eyebrow}>{t('home.eyebrow')}</Text>
+          </motion.div>
+          <motion.div variants={fadeUp} data-reveal="true">
+            <Heading as="h1" sx={styles.title}>
+              {t('home.title')}
+            </Heading>
+          </motion.div>
+          <motion.div variants={fadeUp} data-reveal="true">
+            <Text as="p" sx={styles.description}>
+              {t('home.description')}
+            </Text>
+          </motion.div>
+          <motion.div variants={fadeUp} data-reveal="true">
+            <Box sx={styles.buttons}>
+              <a href={localizedPath(locale, '/contact')}>
+                <Button variant="primary" sx={styles.heroBtnPrimary} aria-label={t('cta.bookConsultation')}>
+                  {t('cta.bookConsultation')}
+                </Button>
+              </a>
+              <a href="https://wa.me/85253968435" target="_blank" rel="noopener noreferrer">
+                <Button variant="secondary" sx={styles.heroBtnOutline}>
+                  <FaWhatsapp /> {t('cta.chatWhatsapp')}
+                </Button>
+              </a>
+            </Box>
+          </motion.div>
         </motion.div>
       </Container>
     </section>
@@ -64,6 +75,7 @@ const styles = {
       top: ['60px', null, '80px'],
       left: '-160px',
       backgroundColor: 'rgba(0,139,139,0.10)',
+      animation: 'we2Glow 9s ease-in-out infinite',
     },
     '::after': {
       width: ['220px', null, '360px'],
@@ -71,6 +83,7 @@ const styles = {
       top: ['180px', null, '240px'],
       right: '-140px',
       backgroundColor: 'rgba(0,255,255,0.08)',
+      animation: 'we2Glow 11s ease-in-out infinite',
     },
   },
   textBox: {
@@ -106,15 +119,6 @@ const styles = {
     mb: 4,
     fontFamily: 'Ubuntu',
   },
-  title: {
-    color: 'heading',
-    fontSize: ['30px', '38px', '44px', '48px', '56px'],
-    lineHeight: 1.25,
-    fontWeight: 700,
-    letterSpacing: '-1px',
-    mb: 4,
-    fontFamily: 'Ubuntu',
-  },
   description: {
     fontSize: [2, null, 3],
     lineHeight: 1.9,
@@ -135,11 +139,20 @@ const styles = {
   },
   heroBtnPrimary: {
     fontFamily: 'Ubuntu',
+    transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+    '&:hover': {
+      transform: 'translateY(-2px)',
+      boxShadow: '0 12px 24px rgba(0,139,139,0.28)',
+    },
   },
   heroBtnOutline: {
     display: 'flex',
     alignItems: 'center',
     gap: 2,
     fontFamily: 'Ubuntu',
+    transition: 'transform 0.2s ease',
+    '&:hover': {
+      transform: 'translateY(-2px)',
+    },
   },
 };

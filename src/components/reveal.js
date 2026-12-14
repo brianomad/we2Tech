@@ -1,6 +1,7 @@
 import { motion, useAnimation } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { useEffect } from 'react';
+import { usePrefersReducedMotion } from './motion';
 
 export default function Reveal({
   children,
@@ -13,6 +14,7 @@ export default function Reveal({
 }) {
   const control = useAnimation();
   const [ref, inView] = useInView({ triggerOnce: true, threshold: 0.15 });
+  const reduced = usePrefersReducedMotion();
 
   useEffect(() => {
     if (inView) {
@@ -31,15 +33,17 @@ export default function Reveal({
     <Component
       ref={ref}
       data-reveal="true"
-      initial="hidden"
-      animate={control}
+      initial={reduced ? false : 'hidden'}
+      animate={reduced ? 'visible' : control}
       variants={{
         hidden: { opacity: 0, y: offset, x: offsetX },
         visible: {
           opacity: 1,
           y: 0,
           x: 0,
-          transition: { duration, delay, ease: 'easeOut' },
+          transition: reduced
+            ? { duration: 0 }
+            : { duration, delay, ease: 'easeOut' },
         },
       }}
       {...rest}>

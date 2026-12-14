@@ -5,6 +5,7 @@ import { FaCheck, FaArrowRight } from 'react-icons/fa';
 import Layout from 'components/layout';
 import SEO from 'components/seo';
 import JsonLd from './json-ld';
+import Reveal from './reveal';
 import { useLocale, localizedPath } from '../locales';
 import { getServicesCopy } from '../locales/services-copy';
 import {
@@ -74,7 +75,7 @@ export default function SimpleServicePage({ content }) {
               </Flex>
             </Box>
             <Box sx={styles.heroMedia}>
-              <Box sx={styles.mediaFrame}>
+              <Box sx={styles.mediaFrame} className="we2-float">
                 <img
                   src={image}
                   alt={content.hero.title}
@@ -101,9 +102,12 @@ export default function SimpleServicePage({ content }) {
 
       <Box as="section" sx={styles.introSection}>
         <Container sx={styles.container}>
-          <Text as="p" sx={styles.intro}>{content.intro}</Text>
+          <Reveal>
+            <Text as="p" sx={styles.intro}>{content.intro}</Text>
+          </Reveal>
 
-          <Box sx={styles.twoCol}>
+          <Reveal delay={0.05}>
+            <Box sx={styles.twoCol}>
             <Box sx={styles.col}>
               <Heading as="h2" sx={styles.h2}>{content.bullets.title}</Heading>
               <Box as="ul" sx={styles.checkList}>
@@ -129,7 +133,8 @@ export default function SimpleServicePage({ content }) {
                 ))}
               </Box>
             </Box>
-          </Box>
+            </Box>
+          </Reveal>
         </Container>
       </Box>
 
@@ -140,11 +145,13 @@ export default function SimpleServicePage({ content }) {
           </Heading>
           <Box sx={styles.processGrid}>
             {process.map((step, index) => (
-              <Box key={step.title} sx={styles.step}>
-                <Text sx={styles.stepNumber}>{index + 1}</Text>
-                <Heading as="h3" sx={styles.stepTitle}>{step.title}</Heading>
-                <Text as="p" sx={styles.stepText}>{step.text}</Text>
-              </Box>
+              <Reveal key={step.title} delay={index * 0.06}>
+                <Box sx={styles.step}>
+                  <Text sx={styles.stepNumber}>{index + 1}</Text>
+                  <Heading as="h3" sx={styles.stepTitle}>{step.title}</Heading>
+                  <Text as="p" sx={styles.stepText}>{step.text}</Text>
+                </Box>
+              </Reveal>
             ))}
           </Box>
         </Container>
@@ -154,14 +161,17 @@ export default function SimpleServicePage({ content }) {
         <Container sx={styles.container}>
           <Heading as="h2" sx={styles.sectionTitle}>{content.faqTitle}</Heading>
           <Box sx={styles.faqGrid}>
-            {content.faq.map((item) => (
-              <Box key={item.q} sx={styles.faqItem}>
-                <Heading as="h3" sx={styles.faqQ}>{item.q}</Heading>
-                <Text as="p" sx={styles.faqA}>{item.a}</Text>
-              </Box>
+            {content.faq.map((item, index) => (
+              <Reveal key={item.q} delay={index * 0.06}>
+                <Box sx={styles.faqItem}>
+                  <Heading as="h3" sx={styles.faqQ}>{item.q}</Heading>
+                  <Text as="p" sx={styles.faqA}>{item.a}</Text>
+                </Box>
+              </Reveal>
             ))}
           </Box>
 
+          <Reveal>
           <Box sx={styles.cta}>
             <Heading as="h2" sx={styles.ctaTitle}>{content.cta.title}</Heading>
             <Text as="p" sx={styles.ctaText}>{content.cta.text}</Text>
@@ -171,6 +181,7 @@ export default function SimpleServicePage({ content }) {
               </a>
             </Link>
           </Box>
+          </Reveal>
         </Container>
       </Box>
     </Layout>
@@ -194,6 +205,7 @@ const styles = {
     right: -120,
     background: 'radial-gradient(circle, rgba(94,234,212,0.28), transparent 65%)',
     filter: 'blur(20px)',
+    animation: 'we2Glow 9s ease-in-out infinite',
   },
   heroGlowTwo: {
     position: 'absolute',
@@ -204,6 +216,7 @@ const styles = {
     left: -160,
     background: 'radial-gradient(circle, rgba(34,211,238,0.18), transparent 65%)',
     filter: 'blur(20px)',
+    animation: 'we2Glow 12s ease-in-out infinite',
   },
   heroContainer: {
     position: 'relative',
@@ -404,6 +417,12 @@ const styles = {
     backgroundColor: 'background_secondary',
     border: '1px solid',
     borderColor: 'border_color',
+    transition: 'transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease',
+    '&:hover': {
+      transform: 'translateY(-4px)',
+      boxShadow: '0 12px 28px rgba(0,139,139,0.14)',
+      borderColor: 'teal',
+    },
   },
   deliverableIndex: {
     display: 'block',
@@ -446,6 +465,11 @@ const styles = {
     borderColor: 'border_color',
     borderTop: '3px solid',
     borderTopColor: 'teal',
+    transition: 'transform 0.22s ease, box-shadow 0.22s ease',
+    '&:hover': {
+      transform: 'translateY(-4px)',
+      boxShadow: '0 12px 28px rgba(0,139,139,0.14)',
+    },
   },
   stepNumber: {
     fontSize: 0,
@@ -483,6 +507,11 @@ const styles = {
     backgroundColor: 'background_secondary',
     border: '1px solid',
     borderColor: 'border_color',
+    transition: 'border-color 0.22s ease, box-shadow 0.22s ease',
+    '&:hover': {
+      borderColor: 'teal',
+      boxShadow: '0 10px 24px rgba(0,139,139,0.10)',
+    },
   },
   faqQ: {
     fontSize: 1,
@@ -533,5 +562,10 @@ const styles = {
     fontFamily: 'Ubuntu',
     textDecoration: 'none',
     fontSize: 1,
+    transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+    '&:hover': {
+      transform: 'translateY(-2px)',
+      boxShadow: '0 14px 30px rgba(0,0,0,0.22)',
+    },
   },
 };
