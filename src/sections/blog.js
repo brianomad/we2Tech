@@ -1,6 +1,7 @@
 /** @jsx jsx */
 import { jsx, Container, Box, Text, Heading } from 'theme-ui';
 import { useState } from 'react';
+import Link from 'next/link';
 import SectionHeader from '../components/section-header';
 import Reveal from '../components/reveal';
 import { postsByLocale } from '../data/blog-data';
@@ -46,20 +47,22 @@ export default function Blog() {
         <Box sx={styles.grid}>
           {posts.map((post, index) => (
             <Reveal key={post.slug} delay={(index % 3) * 0.08}>
-              <a href={localizedPath(locale, `/blog/${post.slug}`)} sx={styles.cardLink}>
-                <Box sx={styles.card}>
-                  <Box sx={styles.meta}>
-                    <Text sx={styles.category}>{post.category}</Text>
-                    <Text sx={styles.date}>{post.date}</Text>
+              <Link href={localizedPath(locale, `/blog/${post.slug}`)} passHref>
+                <a sx={styles.cardLink}>
+                  <Box sx={styles.card}>
+                    <Box sx={styles.meta}>
+                      <Text sx={styles.category}>{post.category}</Text>
+                      <Text sx={styles.date}>{post.date}</Text>
+                    </Box>
+                    <Heading as="h3" sx={styles.title}>{post.title}</Heading>
+                    <Text sx={styles.excerpt}>{post.description}</Text>
+                    <Box sx={styles.footer}>
+                      <Text sx={styles.readMore}>{t('blog.readArticle')}</Text>
+                      <Text sx={styles.readingTime}>{post.readingTime}</Text>
+                    </Box>
                   </Box>
-                  <Heading as="h3" sx={styles.title}>{post.title}</Heading>
-                  <Text sx={styles.excerpt}>{post.description}</Text>
-                  <Box sx={styles.footer}>
-                    <Text sx={styles.readMore}>{t('blog.readArticle')}</Text>
-                    <Text sx={styles.readingTime}>{post.readingTime}</Text>
-                  </Box>
-                </Box>
-              </a>
+                </a>
+              </Link>
             </Reveal>
           ))}
         </Box>

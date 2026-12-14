@@ -1,5 +1,6 @@
 import React, { useContext, useState } from 'react';
 import { Box } from 'theme-ui';
+import Link from 'next/link';
 import { Scrollbars } from 'react-custom-scrollbars';
 import Drawer from 'components/drawer';
 import { DrawerContext } from '../../contexts/drawer/drawer.context';
@@ -49,24 +50,24 @@ const MobileDrawer = () => {
       path === 'home' ? currentBase === '/' : currentBase === path;
     if (path.startsWith('/')) {
       return (
-        <a
-          href={localizedPath(locale, path)}
-          key={i}
-          className={isActive ? 'active' : undefined}
-          onClick={() => dispatch({ type: 'TOGGLE' })}>
-          {t(labelKey)}
-        </a>
+        <Link passHref href={localizedPath(locale, path)} key={i}>
+          <a
+            className={isActive ? 'active' : undefined}
+            onClick={() => dispatch({ type: 'TOGGLE' })}>
+            {t(labelKey)}
+          </a>
+        </Link>
       );
     }
     const href = path === 'home' ? localizedPath(locale, '/') : localizedPath(locale, `/#${path}`);
     return (
-      <a
-        href={href}
-        key={i}
-        className={isActive ? 'active' : undefined}
-        onClick={(e) => smoothScroll(e, path)}>
-        {t(labelKey)}
-      </a>
+      <Link passHref href={href} key={i}>
+        <a
+          className={isActive ? 'active' : undefined}
+          onClick={(e) => smoothScroll(e, path)}>
+          {t(labelKey)}
+        </a>
+      </Link>
     );
   };
 
@@ -84,13 +85,13 @@ const MobileDrawer = () => {
       {servicesOpen && (
         <Box sx={styles.submenu}>
           {serviceSlugs.map((path, i) => (
-            <a
-              key={path}
-              href={localizedPath(locale, path)}
-              className={currentBase === path ? 'active' : undefined}
-              onClick={() => dispatch({ type: 'TOGGLE' })}>
-              {t(`serviceNames.${i}`)}
-            </a>
+            <Link key={path} href={localizedPath(locale, path)}>
+              <a
+                className={currentBase === path ? 'active' : undefined}
+                onClick={() => dispatch({ type: 'TOGGLE' })}>
+                {t(`serviceNames.${i}`)}
+              </a>
+            </Link>
           ))}
         </Box>
       )}

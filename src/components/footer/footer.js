@@ -1,5 +1,6 @@
 /** @jsx jsx */
 import { jsx, Box, Grid, Container, Heading, Text, Flex } from 'theme-ui';
+import Link from 'next/link';
 import { BiPhoneCall, BiMailSend } from "react-icons/bi";
 import { GoLocation } from "react-icons/go";
 import { FaInstagram, FaWhatsapp } from "react-icons/fa";
@@ -63,7 +64,9 @@ export default function Footer() {
           <Box sx={styles.links}>
             <Heading as="h4" sx={styles.heading}>{t('footer.services')}</Heading>
             {serviceLinks.map((item, i) => (
-              <a key={item.id} href={localizedPath(locale, item.path)}>{t(`serviceNames.${i}`)}</a>
+              <Link key={item.id} passHref href={localizedPath(locale, item.path)}>
+                <a>{t(`serviceNames.${i}`)}</a>
+              </Link>
             ))}
           </Box>
 

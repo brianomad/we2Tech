@@ -1,13 +1,27 @@
 /** @jsx jsx */
 import { jsx, Container, Box, Text, Button } from 'theme-ui';
+import dynamic from 'next/dynamic';
+import Link from 'next/link';
 import { FaArrowLeft, FaArrowRight, FaWhatsapp, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import Reveal from '../components/reveal';
 import { localizedPath } from '../locales';
 import { DemoGlobalStyles } from '../components/demo/anim';
 import { S } from '../components/demo/shared';
-import CaseApp from '../components/demo/case-app';
 import cases from './case-data';
 import { caseSlug } from '../data/case-url';
+
+// The interactive demo bundle (all demo modules + per-case copy) is ~1.5 MB.
+// Load it after hydration instead of blocking the case page's first paint.
+const CaseApp = dynamic(() => import('../components/demo/case-app'), {
+  ssr: false,
+  loading: () => (
+    <Box sx={{ minHeight: 320, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <Text sx={{ color: 'text_secondary', fontFamily: 'Ubuntu', fontSize: 1 }}>
+        Loading interactive demo…
+      </Text>
+    </Box>
+  ),
+});
 
 const TOTAL = 200;
 
@@ -24,18 +38,24 @@ export default function CaseDemo({ item, locale, t, tagNames = {} }) {
       <DemoGlobalStyles />
       <Container>
         <Box sx={styles.backRow}>
-          <a href={localizedPath(locale, '/cases')} sx={styles.backLink}>
-            <FaArrowLeft /> {t('caseDemo.backToCases')}
-          </a>
+          <Link href={localizedPath(locale, '/cases')} passHref>
+            <a sx={styles.backLink}>
+              <FaArrowLeft /> {t('caseDemo.backToCases')}
+            </a>
+          </Link>
         </Box>
 
         <Box sx={styles.hero}>
-          <Box
-            sx={{
-              ...styles.heroBg,
-              backgroundImage: `linear-gradient(180deg, rgba(2,51,51,0.55) 0%, rgba(2,51,51,0.85) 100%), url(/images/cases/case-${item.id}.jpg)`,
-            }}
-          />
+          <Box sx={styles.heroBg}>
+            <img
+              src={`/images/cases/case-${item.id}.jpg`}
+              alt={`${item.title} project`}
+              width="1200"
+              height="600"
+              sx={styles.heroImg}
+            />
+            <Box sx={styles.heroOverlay} />
+          </Box>
           <Box sx={styles.heroContent}>
             <Text sx={styles.eyebrow}>
               {t('caseDemo.eyebrow')} {String(item.id).padStart(2, '0')}
@@ -90,12 +110,16 @@ export default function CaseDemo({ item, locale, t, tagNames = {} }) {
         </Box>
 
         <Box sx={styles.prevNext}>
-          <a href={localizedPath(locale, `/cases/${caseSlug(prevItem)}`)} sx={styles.pnLink}>
-            <FaChevronLeft /> {t('caseDemo.prevCase')}
-          </a>
-          <a href={localizedPath(locale, `/cases/${caseSlug(nextItem)}`)} sx={styles.pnLink}>
-            {t('caseDemo.nextCase')} <FaChevronRight />
-          </a>
+          <Link href={localizedPath(locale, `/cases/${caseSlug(prevItem)}`)} passHref>
+            <a sx={styles.pnLink}>
+              <FaChevronLeft /> {t('caseDemo.prevCase')}
+            </a>
+          </Link>
+          <Link href={localizedPath(locale, `/cases/${caseSlug(nextItem)}`)} passHref>
+            <a sx={styles.pnLink}>
+              {t('caseDemo.nextCase')} <FaChevronRight />
+            </a>
+          </Link>
         </Box>
 
         <Reveal delay={0.1}>
@@ -153,8 +177,19 @@ const styles = {
   heroBg: {
     position: 'absolute',
     inset: 0,
-    backgroundSize: 'cover',
-    backgroundPosition: 'center',
+    overflow: 'hidden',
+  },
+  heroImg: {
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+    display: 'block',
+  },
+  heroOverlay: {
+    position: 'absolute',
+    inset: 0,
+    background:
+      'linear-gradient(180deg, rgba(2,51,51,0.55) 0%, rgba(2,51,51,0.85) 100%)',
   },
   heroContent: {
     position: 'relative',

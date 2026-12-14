@@ -30,6 +30,7 @@ export default function Reveal({
   return (
     <Component
       ref={ref}
+      data-reveal="true"
       initial="hidden"
       animate={control}
       variants={{

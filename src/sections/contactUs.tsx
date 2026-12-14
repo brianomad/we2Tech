@@ -238,10 +238,16 @@ const ContactUs = ({ showCaseCards = true, compact = false }: { showCaseCards?: 
                 {featuredCases.map((item) => (
                   <Box
                     key={item.id}
-                    sx={{
-                      ...styles.useCase,
-                      backgroundImage: `linear-gradient(180deg, rgba(0,51,51,0.10) 0%, rgba(0,51,51,0.88) 100%), url(/images/cases/case-${item.id}.jpg)`,
-                    }}>
+                    sx={styles.useCase}>
+                    <img
+                      src={`/images/cases/case-${item.id}.jpg`}
+                      alt={`${item.title} — demo interface`}
+                      width="400"
+                      height="300"
+                      loading="lazy"
+                      sx={styles.useCaseImg}
+                    />
+                    <Box sx={styles.useCaseOverlay} />
                     <Text sx={styles.useCaseRef}>{t('cases.photo')}</Text>
                     <Text sx={styles.useCaseNumber}>
                       {String(item.id).padStart(2, '0')} {t('cases.caseWord')}
@@ -548,11 +554,28 @@ const styles = {
     backgroundPosition: 'center',
     backgroundRepeat: 'no-repeat',
     overflow: 'hidden',
+    isolation: 'isolate',
     transition: 'all 0.25s',
     '&:hover': {
       boxShadow: '0 10px 30px rgba(0,139,139,0.25)',
       transform: 'translateY(-3px)',
     },
+  },
+  useCaseImg: {
+    position: 'absolute',
+    inset: 0,
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+    zIndex: -1,
+    display: 'block',
+  },
+  useCaseOverlay: {
+    position: 'absolute',
+    inset: 0,
+    zIndex: -1,
+    background:
+      'linear-gradient(180deg, rgba(0,51,51,0.10) 0%, rgba(0,51,51,0.88) 100%)',
   },
   useCaseRef: {
     position: 'absolute',

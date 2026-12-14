@@ -1,6 +1,7 @@
 /** @jsx jsx */
 import { jsx, Container, Box, Text, Heading, Button } from 'theme-ui';
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import SectionHeader from '../components/section-header';
 import Reveal from '../components/reveal';
@@ -89,11 +90,17 @@ export default function Cases() {
           {paginated.map((item, index) => (
             <Reveal key={item.id} delay={(index % 3) * 0.08}>
               <Box sx={styles.card} onClick={() => openDemo(item)}>
-                <Box
-                  sx={{
-                    ...styles.cardImageBg,
-                    backgroundImage: `linear-gradient(180deg, rgba(0,51,51,0.10) 0%, rgba(0,51,51,0.88) 100%), url(/images/cases/case-${item.id}.jpg)`,
-                  }} />
+                <Box sx={styles.cardImageBg}>
+                  <img
+                    src={`/images/cases/case-${item.id}.jpg`}
+                    alt={`${item.title} — interactive demo`}
+                    width="400"
+                    height="300"
+                    loading="lazy"
+                    sx={styles.cardImg}
+                  />
+                  <Box sx={styles.cardImgOverlay} />
+                </Box>
                 <Text sx={styles.refNote}>{t('cases.photo')}</Text>
                 <Box sx={styles.cardContent}>
                   <Box sx={styles.cardTags}>
@@ -102,11 +109,9 @@ export default function Cases() {
                     ))}
                   </Box>
                   <Heading as="h3" sx={styles.cardTitle}>
-                    <a
-                      href={localizedPath(locale, `/cases/${caseSlug(item)}`)}
-                      sx={styles.cardTitleLink}>
-                      {item.title}
-                    </a>
+                    <Link href={localizedPath(locale, `/cases/${caseSlug(item)}`)} passHref>
+                      <a sx={styles.cardTitleLink}>{item.title}</a>
+                    </Link>
                   </Heading>
                   <Text sx={styles.cardSummary}>{item.summary}</Text>
                   <Box sx={styles.viewDemo} onClick={(e) => e.stopPropagation()}>
@@ -260,6 +265,18 @@ const styles = {
     backgroundSize: 'cover',
     backgroundPosition: 'center',
     borderRadius: 12,
+  },
+  cardImg: {
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+    display: 'block',
+  },
+  cardImgOverlay: {
+    position: 'absolute',
+    inset: 0,
+    background:
+      'linear-gradient(180deg, rgba(0,51,51,0.10) 0%, rgba(0,51,51,0.88) 100%)',
   },
   refNote: {
     position: 'absolute',

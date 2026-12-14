@@ -1,3 +1,4 @@
+/** @jsx jsx */
 import React, { useState, useRef, useEffect } from 'react';
 import { jsx, Box, Text } from 'theme-ui';
 import { useRouter } from 'next/router';
@@ -38,24 +39,29 @@ function LanguageSwitcher({ light = true, align = 'right' }) {
           <IoIosArrowDown />
         </Box>
       </Box>
-      {open && (
-        <Box sx={styles.menu(align)} role="listbox">
-          {LOCALES.map((l) => (
-            <Box
+      <Box
+        sx={{ ...styles.menu(align), display: open ? 'block' : 'none' }}
+        role="listbox">
+        {LOCALES.map((l) => (
+            <a
               key={l.code}
+              href={switchToLocale(router.asPath, l.code)}
+              hrefLang={l.hreflang || l.htmlLang}
               role="option"
               aria-selected={l.code === locale}
               sx={{
                 ...styles.option,
                 ...(l.code === locale ? styles.optionActive : {}),
               }}
-              onClick={() => pick(l.code)}>
+              onClick={(e) => {
+                e.preventDefault();
+                pick(l.code);
+              }}>
               <Text>{l.label}</Text>
               <Text sx={styles.optionCode}>{l.short}</Text>
-            </Box>
+            </a>
           ))}
         </Box>
-      )}
     </Box>
   );
 }
@@ -130,6 +136,7 @@ const styles = {
     fontSize: 1,
     fontWeight: 500,
     color: 'heading',
+    textDecoration: 'none',
     transition: 'all 0.15s',
     '&:hover': {
       color: 'teal',

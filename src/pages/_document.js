@@ -32,6 +32,9 @@ class CustomDocument extends Document {
             rel="stylesheet"
             href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap"
           />
+          <noscript>
+            <style>{`[data-reveal]{opacity:1!important;transform:none!important;}`}</style>
+          </noscript>
         </Head>
         <body>
           <Main />

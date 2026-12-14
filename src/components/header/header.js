@@ -1,6 +1,7 @@
 /** @jsx jsx */
 import { jsx, Box, Flex, Image, Button, Text } from 'theme-ui';
 import { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { scroller } from 'react-scroll';
 import { DrawerProvider } from '../../contexts/drawer/drawer.provider';
@@ -43,20 +44,20 @@ export default function Header({ className }) {
       path === 'home' ? currentBase === '/' : currentBase === path;
     if (path.startsWith('/')) {
       return (
-        <a href={localizedPath(locale, path)} key={i} className={isActive ? 'active' : undefined}>
-          {t(labelKey)}
-        </a>
+        <Link passHref href={localizedPath(locale, path)} key={i}>
+          <a className={isActive ? 'active' : undefined}>{t(labelKey)}</a>
+        </Link>
       );
     }
     const href = path === 'home' ? localizedPath(locale, '/') : localizedPath(locale, `/#${path}`);
     return (
-      <a
-        href={href}
-        key={i}
-        className={isActive ? 'active' : undefined}
-        onClick={(e) => smoothScroll(e, path)}>
-        {t(labelKey)}
-      </a>
+      <Link passHref href={href} key={i}>
+        <a
+          className={isActive ? 'active' : undefined}
+          onClick={(e) => smoothScroll(e, path)}>
+          {t(labelKey)}
+        </a>
+      </Link>
     );
   };
 
@@ -77,13 +78,13 @@ export default function Header({ className }) {
           {serviceSlugs.map((path, i) => {
             const isActive = currentBase === path;
             return (
-              <a
-                key={path}
-                href={localizedPath(locale, path)}
-                className={isActive ? 'active' : undefined}
-                onClick={() => setServicesOpen(false)}>
-                {t(`serviceNames.${i}`)}
-              </a>
+              <Link key={path} href={localizedPath(locale, path)}>
+                <a
+                  className={isActive ? 'active' : undefined}
+                  onClick={() => setServicesOpen(false)}>
+                  {t(`serviceNames.${i}`)}
+                </a>
+              </Link>
             );
           })}
         </Box>
@@ -100,12 +101,14 @@ export default function Header({ className }) {
   return (
     <DrawerProvider>
       <header id="header" sx={styles.header} className={className}>
-        <a href={localizedPath(locale, '/')}>
-          <Image
-            src={Logo}
-            alt="we2Tech"
-            sx={styles.logo} />
-        </a>
+        <Link passHref href={localizedPath(locale, '/')}>
+          <a>
+            <Image
+              src={Logo}
+              alt="we2Tech — Hong Kong app and web development"
+              sx={styles.logo} />
+          </a>
+        </Link>
         <Box sx={styles.contextContainer}>
           <Flex as="nav" sx={styles.nav}>
             {menuItems.map((item, i) => {

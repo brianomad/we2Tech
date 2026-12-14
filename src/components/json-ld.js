@@ -22,7 +22,7 @@ const organization = {
     telephone: PHONE,
     contactType: 'sales',
     areaServed: 'HK',
-    availableLanguage: ['en', 'zh-Hant'],
+    availableLanguage: ['en', 'zh-Hant', 'zh-Hans'],
   },
   sameAs: [
     'https://www.instagram.com/we2tech/',
@@ -31,15 +31,47 @@ const organization = {
 };
 
 const NAV_LINKS = [
-  { name: 'Home', path: '/' },
-  { name: 'Services', path: '/services/mobile-app-development' },
-  { name: 'Case Studies', path: '/cases' },
-  { name: 'Insights & Blog', path: '/blog' },
-  { name: 'FAQ', path: '/faq' },
-  { name: 'Contact', path: '/contact' },
+  { key: 'home', path: '/' },
+  { key: 'services', path: '/services/mobile-app-development' },
+  { key: 'cases', path: '/cases' },
+  { key: 'blog', path: '/blog' },
+  { key: 'events', path: '/events' },
+  { key: 'faq', path: '/faq' },
+  { key: 'contact', path: '/contact' },
 ];
 
+const NAV_LABELS = {
+  en: {
+    home: 'Home',
+    services: 'Services',
+    cases: 'Case Studies',
+    blog: 'Insights & Blog',
+    events: 'Events',
+    faq: 'FAQ',
+    contact: 'Contact',
+  },
+  zh: {
+    home: '首頁',
+    services: '服務',
+    cases: '成功案例',
+    blog: '見解',
+    events: '活動',
+    faq: '常見問題',
+    contact: '聯絡我們',
+  },
+  'zh-cn': {
+    home: '首页',
+    services: '服务',
+    cases: '成功案例',
+    blog: '洞察',
+    events: '活动',
+    faq: '常见问题',
+    contact: '联系我们',
+  },
+};
+
 function siteNavigation(locale) {
+  const labels = NAV_LABELS[locale] || NAV_LABELS.en;
   return {
     '@context': 'https://schema.org',
     '@type': 'SiteNavigationElement',
@@ -47,7 +79,7 @@ function siteNavigation(locale) {
     itemListElement: NAV_LINKS.map((link, i) => ({
       '@type': 'ListItem',
       position: i + 1,
-      name: link.name,
+      name: labels[link.key],
       url: `${SITE_URL}${localizedPath(locale, link.path)}`,
     })),
   };
