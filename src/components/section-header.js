@@ -2,7 +2,7 @@ import React from 'react';
 import { Box, Text, Heading } from 'theme-ui';
 import Reveal from './reveal';
 
-export default function SectionHeader({ title, slogan, eyebrow, icColor }) {
+export default function SectionHeader({ title, slogan, eyebrow, icColor, as = 'h2' }) {
   return (
     <Reveal>
       <Box sx={{ variant: 'sectionHeader', textAlign: 'center' }}>
@@ -22,7 +22,7 @@ export default function SectionHeader({ title, slogan, eyebrow, icColor }) {
           </Text>
         )}
         <Heading
-          as="h2"
+          as={as}
           sx={{
             variant: 'sectionHeader.title',
             color: icColor ? 'teal' : 'white',

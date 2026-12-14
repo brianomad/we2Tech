@@ -19,6 +19,7 @@ export default function FAQ() {
     <section id="faq" sx={styles.section}>
       <Container sx={styles.container}>
         <SectionHeader
+          as="h1"
           title={t('faq.title')}
           slogan={t('faq.slogan')}
           icColor={true} />

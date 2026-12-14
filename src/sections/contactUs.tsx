@@ -34,6 +34,7 @@ const ContactUs = ({ showCaseCards = true, compact = false }: { showCaseCards?: 
   const [phone, setPhone] = useState('');
   const [message, setMessage] = useState('');
   const [selectedTypes, setSelectedTypes] = useState<string[]>([]);
+  const [website, setWebsite] = useState(''); // honeypot — must stay empty
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -70,6 +71,7 @@ const ContactUs = ({ showCaseCards = true, compact = false }: { showCaseCards?: 
       phone,
       projectType: selectedTypes.join(', '),
       message,
+      website,
     };
 
     try {
@@ -100,6 +102,16 @@ const ContactUs = ({ showCaseCards = true, compact = false }: { showCaseCards?: 
   const form = (
     <Box sx={styles.formCol}>
       <form onSubmit={handleSubmit} sx={styles.form}>
+        <input
+          type="text"
+          name="website"
+          value={website}
+          onChange={(e) => setWebsite(e.target.value)}
+          tabIndex={-1}
+          autoComplete="off"
+          aria-hidden="true"
+          sx={styles.honeypot}
+        />
         <Box sx={styles.fieldGrid}>
           <div>
             <input
@@ -176,6 +188,7 @@ const ContactUs = ({ showCaseCards = true, compact = false }: { showCaseCards?: 
     <section id="contactUs" sx={styles.section}>
       <Container>
         {!compact && <SectionHeader
+          as="h1"
           eyebrow={t('contact.eyebrow')}
           title={t('contact.title')}
           slogan={t('contact.slogan')}
@@ -386,6 +399,14 @@ const styles = {
     borderRadius: 10,
     border: '1px solid',
     borderColor: 'border_color',
+  },
+  honeypot: {
+    position: 'absolute',
+    left: '-9999px',
+    width: '1px',
+    height: '1px',
+    opacity: 0,
+    pointerEvents: 'none',
   },
   fieldGrid: {
     display: 'grid',

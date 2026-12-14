@@ -26,6 +26,7 @@ export default function PostBody({ post }) {
     <section sx={styles.section}>
       <Container sx={styles.container}>
         <SectionHeader
+          as="h1"
           eyebrow={post.category}
           title={post.title}
           slogan={post.description}
@@ -46,6 +47,29 @@ export default function PostBody({ post }) {
             ))}
           </Box>
         </Reveal>
+        {post.source && post.source.url ? (
+          <Reveal delay={0.18}>
+            <Box sx={styles.sourceBox}>
+              <Text sx={styles.sourceText}>
+                {t('blog.sourceLabel')}:{' '}
+                <a
+                  href={post.source.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  sx={styles.sourceLink}>
+                  {post.source.name}
+                </a>
+              </Text>
+              <a
+                href={post.source.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                sx={styles.sourceCta}>
+                {t('blog.readOriginal')}
+              </a>
+            </Box>
+          </Reveal>
+        ) : null}
         <Reveal delay={0.2}>
           <Box sx={styles.ctaBox}>
             <Heading as="h3" sx={styles.ctaTitle}>{t('post.similarTitle')}</Heading>
@@ -136,6 +160,39 @@ const styles = {
     mb: 2,
     '::marker': {
       color: 'teal',
+    },
+  },
+  sourceBox: {
+    mt: 4,
+    px: [4, null, 5],
+    py: [3, null, 4],
+    backgroundColor: 'white',
+    border: '1px dashed',
+    borderColor: 'border_color',
+    borderRadius: 12,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 2,
+  },
+  sourceText: {
+    fontSize: 0,
+    fontFamily: 'Ubuntu',
+    color: 'muted',
+  },
+  sourceLink: {
+    color: 'teal',
+    fontWeight: 700,
+  },
+  sourceCta: {
+    fontSize: 0,
+    fontWeight: 700,
+    fontFamily: 'Ubuntu',
+    color: 'teal',
+    textDecoration: 'none',
+    '&:hover': {
+      textDecoration: 'underline',
     },
   },
   ctaBox: {

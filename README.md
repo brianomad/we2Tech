@@ -15,7 +15,7 @@ Built with Next.js 9.5.3 + React 16 + theme-ui. Deploys automatically to Vercel 
 | SEO         | next-sitemap, custom SEO component, JSON-LD schemas      |
 | Forms       | Serverless API route (Google Sheets via `googleapis`)    |
 | Analytics   | react-ga (`NEXT_PUBLIC_GA_ID`)                          |
-| Blog bot    | Node.js script + GitHub Actions (no LLM API)            |
+| Blog bot    | Node.js script + GitHub Actions + OpenAI (news rewrite + translation) |
 
 ## Getting Started
 
@@ -91,31 +91,101 @@ npx next start -p 3777
 | Nav menu / Services dropdown            | `src/components/header/header.js` + `header.data` |
 | SEO meta / structured data              | `src/components/seo.js`, `src/components/json-ld.js` |
 | FAQ questions (also feeds JSON-LD)      | `src/sections/faq.js`                           |
-| Blog content store                      | `src/data/blog-data.json`                       |
+| Blog content store                      | `src/data/blog-data*.json`                      |
+| Events store / calendar                 | `src/data/events.json`, `src/sections/events.js` |
+| Content bot sources                     | `scripts/blog-bot/sources.js`                   |
 
-## Blog Bot (auto-publishing, no AI API)
+## Content pipeline (auto-publishing)
 
-Queued posts live as plain-text files in `blog-posts/*.txt`. Each file has YAML-style headers (`slug:`, `title:`, `description:`, `category:`, `tags:`) followed by `===BODY===` markdown content and ends with `===BLOG-END===`.
+The bot has two modes.
 
-The bot (`scripts/blog-bot/index.js`) parses new files, skips slugs already published, validates the content, and prepends the newest posts to `src/data/blog-data.json`, then commits and pushes `master`.
+### `ingest` (default): news + events
 
-Environment variables:
+1. Reads the curated source list in `scripts/blog-bot/sources.js` (RSS/Atom only).
+2. Dedupes against `scripts/blog-bot/seen.json` (canonical URL + headline fingerprint).
+3. Ranks items by editorial relevance and filters banned topics.
+4. Asks OpenAI to write an original article (never a rewrite of the source text)
+   and to translate it into Traditional and Simplified Chinese.
+5. Validates the result, then writes:
+   - `src/data/blog-data.json` (English)
+   - `src/data/blog-data-zh.json`
+   - `src/data/blog-data-zh-cn.json`
+   - `src/data/events.json`
 
-| Env var            | Purpose                                        | Default |
-| ------------------ | ---------------------------------------------- | ------- |
-| `BLOG_BOT_COUNT`   | How many queued posts to publish this run      | `2`     |
-| `BLOG_BOT_DRY_RUN` | `1` = validate/print only, don't write or push | off     |
-| `BLOG_BOT_MODE`    | `push` (commit+push master) or `pr` (open a PR)| `push`  |
+Anything that fails validation is dropped, not published.
 
-The workflow `.github/workflows/blog-bot.yml` runs on a cron schedule (1st and 15th of each month at 02:00 UTC) and can also be triggered manually from the GitHub Actions tab with a custom `count`.
+### `queue`: the hand-written backlog
 
-Local dry run:
+Queued posts live in `blog-posts/*.txt` with YAML-style headers (`slug:`,
+`title:`, `description:`, `category:`, `tags:`) followed by `===BODY===`
+markdown and `===BLOG-END===`. These are English-only and are published as-is.
+
+### Events
+
+Events are **structured data, never model-generated** — a hallucinated date or
+venue is the worst possible failure. Add them to
+`scripts/blog-bot/events-source.json`:
+
+```json
+[
+  {
+    "slug": "cyberport-venture-day-2026",
+    "url": "https://example.com/register",
+    "start": "2026-03-14T14:00:00+08:00",
+    "end": "2026-03-14T18:00:00+08:00",
+    "venue": { "name": "Cyberport", "address": "100 Cyberport Road" },
+    "price": "Free",
+    "source": { "name": "Cyberport", "url": "https://www.cyberport.hk" },
+    "title": { "en": "Venture Day", "zh": "創業日", "zh-cn": "创业日" },
+    "summary": { "en": "...", "zh": "...", "zh-cn": "..." }
+  }
+]
+```
+
+Past events are pruned automatically.
+
+### Environment variables
+
+| Env var                 | Purpose                                                   | Default       |
+| ----------------------- | --------------------------------------------------------- | ------------- |
+| `BLOG_BOT_ENABLED`      | `0` = do nothing (workflow defaults to `0`)               | enabled       |
+| `BLOG_BOT_COUNT`        | Posts per run (hard-capped at 5)                          | `2`           |
+| `BLOG_BOT_CONTENT_MODE` | `ingest` or `queue`                                       | `ingest`      |
+| `BLOG_BOT_DRY_RUN`      | `1` = fetch/select only, no model calls, no writes        | off           |
+| `BLOG_BOT_SMOKE`        | `1` = one tiny completion to validate the key, then exit  | off           |
+| `BLOG_BOT_NO_COMMIT`    | `1` = write files only, caller handles git                | off           |
+| `BLOG_BOT_MONTHLY_CAP`  | Max sourced posts per rolling 30 days                     | `100`         |
+| `BLOG_BOT_MAX_AGE_DAYS` | Ignore feed items older than this                         | `10`          |
+| `OPENAI_API_KEY`        | Required for `ingest`                                     | —             |
+| `OPENAI_MODEL`          | Model used for composition + translation                  | `gpt-4o-mini` |
+
+### Operations
+
+- The workflow (`.github/workflows/blog-bot.yml`) runs daily at 02:00 UTC.
+- Set the repository variable `BLOG_BOT_ENABLED=1` to switch it on. Until then
+  every run is a no-op.
+- Before enabling, verify the key with a manual **smoke** run:
+  `gh workflow run blog-bot.yml -f mode=smoke`. Smoke mode works even while the
+  pipeline is disabled, and publishes nothing.
+- The workflow runs `lint.js`, then the bot, then `npm run build` as a **gate**.
+  Nothing is committed if the build fails.
+- `.github/workflows/ci.yml` runs the content check and build on every push/PR.
+- Roll back bad content with `git revert` — all content is committed JSON.
+
+Local dry run (no API key needed):
 
 ```bash
-BLOG_BOT_DRY_RUN=1 node scripts/blog-bot/index.js
+npm run blog:dry
 ```
 
 > Note: GitHub disables scheduled workflows after 60 days of repo inactivity.
+
+## Legacy note (removed)
+
+The previous bot only wrote `src/data/blog-data.json`. Because locale paths were
+generated from the English slug list, the first publish would have crashed
+`next build`. That path is fixed: locale paths are the union of all published
+slugs, and a missing translation falls back to English.
 
 ## Environment Variables
 
@@ -135,7 +205,7 @@ BLOG_BOT_DRY_RUN=1 node scripts/blog-bot/index.js
 ## SEO
 
 - Canonical URLs + hreflang (`en` / `x-default`) on all pages.
-- JSON-LD: `Organization`, `ProfessionalService`, `FAQPage`, `Service`, `BreadcrumbList`, `Article`.
+- JSON-LD: `Organization`, `ProfessionalService`, `FAQPage`, `Service`, `BreadcrumbList`, `Article`, `NewsArticle`, `Event`.
 - `next-sitemap` regenerates `public/sitemap.xml` + robots.txt on every build (so bot-published blog posts appear automatically).
 - Social share image: `public/og-image.png`.
 

@@ -1,21 +1,48 @@
 /** @jsx jsx */
 import { jsx, Container, Box, Text } from 'theme-ui';
+import { useState } from 'react';
 import SectionHeader from '../components/section-header';
 import Reveal from '../components/reveal';
 import { postsByLocale } from '../data/blog-data';
 import { useLocale, localizedPath } from '../locales';
 
+const TABS = [
+  { key: 'all', labelKey: 'blog.tabAll' },
+  { key: 'article', labelKey: 'blog.tabInsights' },
+  { key: 'news', labelKey: 'blog.tabNews' },
+];
+
 export default function Blog() {
   const { locale, t } = useLocale();
-  const posts = postsByLocale[locale] || postsByLocale.en;
+  const [tab, setTab] = useState('all');
+  const all = postsByLocale[locale] || postsByLocale.en;
+  const posts =
+    tab === 'all'
+      ? all
+      : all.filter((post) => (post.type || 'article') === tab);
   return (
     <section id="blog" sx={styles.section}>
       <Container>
         <SectionHeader
+          as="h1"
           eyebrow={t('blog.eyebrow')}
           title={t('blog.title')}
           slogan={t('blog.slogan')}
           icColor={true} />
+        <Box sx={styles.tabs} role="tablist">
+          {TABS.map((item) => (
+            <Box
+              as="button"
+              key={item.key}
+              type="button"
+              role="tab"
+              aria-selected={tab === item.key}
+              onClick={() => setTab(item.key)}
+              sx={{ ...styles.tab, ...(tab === item.key ? styles.tabActive : {}) }}>
+              {t(item.labelKey)}
+            </Box>
+          ))}
+        </Box>
         <Box sx={styles.grid}>
           {posts.map((post, index) => (
             <Reveal key={post.slug} delay={(index % 3) * 0.08}>
@@ -47,6 +74,35 @@ const styles = {
     pb: [7, null, 9],
     scrollMarginTop: '70px',
     backgroundColor: 'background_secondary',
+  },
+  tabs: {
+    display: 'flex',
+    justifyContent: 'center',
+    flexWrap: 'wrap',
+    gap: 2,
+    mt: [4, null, 5],
+  },
+  tab: {
+    px: 4,
+    py: 2,
+    fontSize: 1,
+    fontWeight: 700,
+    fontFamily: 'Ubuntu',
+    color: 'teal',
+    backgroundColor: 'white',
+    border: '1px solid',
+    borderColor: 'border_color',
+    borderRadius: 30,
+    cursor: 'pointer',
+    transition: 'all 0.2s',
+    '&:hover': {
+      borderColor: 'teal',
+    },
+  },
+  tabActive: {
+    color: 'white',
+    backgroundColor: 'teal',
+    borderColor: 'teal',
   },
   grid: {
     mt: [5, null, 7],

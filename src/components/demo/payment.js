@@ -27,13 +27,28 @@ export default function PaymentDemo({ t, locale, item }) {
   const d = contentFor(t, locale, item, 'payment');
   const [method, setMethod] = useDemoState(item, 'payment-method', 0);
   const [step, setStep] = useState('pay'); // pay | processing | done
-  const [cardNo, setCardNo] = useDemoState(item, 'payment-card', '4242 4242 4242 4242');
-  const [expiry, setExpiry] = useDemoState(item, 'payment-expiry', '09/28');
-  const [cvv, setCvv] = useDemoState(item, 'payment-cvv', '123');
+  // Card fields live in component state only. They are never written to
+  // localStorage — a visitor must not end up with real card details persisted.
+  const [cardNo, setCardNo] = useState('4242 4242 4242 4242');
+  const [expiry, setExpiry] = useState('09/28');
+  const [cvv, setCvv] = useState('123');
   const [errors, setErrors] = useState({});
   const [toast, setToast] = useState(false);
-  const [receiptNo] = useState(`RC-${Math.floor(5000 + Math.random() * 5000)}`);
+  const [receiptNo, setReceiptNo] = useState('');
   const amount = d.amount || 'HK$1,248.00';
+
+  useEffect(() => {
+    // Remove card data persisted by earlier versions of this demo.
+    if (typeof window === 'undefined' || !item || item.id == null) return;
+    ['payment-card', 'payment-expiry', 'payment-cvv'].forEach((suffix) => {
+      window.localStorage.removeItem(`we2tech-demo-v1-${item.id}-${suffix}`);
+    });
+  }, [item]);
+
+  useEffect(() => {
+    // Generated after mount so server and client markup stay identical.
+    setReceiptNo(`RC-${Math.floor(5000 + Math.random() * 5000)}`);
+  }, []);
 
   useEffect(() => {
     if (step !== 'processing') return;

@@ -87,7 +87,7 @@ const localBusiness = {
   ],
 };
 
-export default function JsonLd({ type, items, service, post, locale = 'en' }) {
+export default function JsonLd({ type, items, service, post, event, locale = 'en' }) {
   const info = getLocaleInfo(locale);
   let data = null;
 
@@ -118,18 +118,52 @@ export default function JsonLd({ type, items, service, post, locale = 'en' }) {
       url: `${SITE_URL}${localizedPath(locale, service.path)}`,
     };
   } else if (type === 'article' && post) {
+    const isNews = post.type === 'news';
     data = {
       '@context': 'https://schema.org',
-      '@type': 'Article',
+      '@type': isNews ? 'NewsArticle' : 'Article',
       headline: post.title,
       description: post.description,
       datePublished: post.date,
       dateModified: post.date,
       author: { '@type': 'Organization', name: 'we2Tech', url: SITE_URL },
-      publisher: { '@type': 'Organization', name: 'we2Tech Ltd', url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/we2Tech.ico` } },
+      publisher: { '@type': 'Organization', name: 'we2Tech Ltd', url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/favicon.png` } },
       mainEntityOfPage: { '@type': 'WebPage', '@id': post.url },
       inLanguage: info.htmlLang,
       image: `${SITE_URL}/og-image.png`,
+    };
+    if (isNews && post.source) {
+      data.isBasedOn = post.source.url;
+      data.citation = {
+        '@type': 'CreativeWork',
+        name: post.source.name,
+        url: post.source.url,
+      };
+    }
+  } else if (type === 'event' && event) {
+    const title = event.title || {};
+    const summary = event.summary || {};
+    data = {
+      '@context': 'https://schema.org',
+      '@type': 'Event',
+      name: title.en || title.zh || title['zh-cn'] || '',
+      description: summary.en || summary.zh || summary['zh-cn'] || '',
+      startDate: event.start,
+      endDate: event.end || event.start,
+      eventStatus: 'https://schema.org/EventScheduled',
+      eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+      inLanguage: info.htmlLang,
+      url: event.url,
+      location: {
+        '@type': 'Place',
+        name: (event.venue && event.venue.name) || 'Hong Kong',
+        address: (event.venue && event.venue.address) || 'Hong Kong',
+      },
+      organizer: {
+        '@type': 'Organization',
+        name: (event.source && event.source.name) || 'we2Tech',
+        url: (event.source && event.source.url) || SITE_URL,
+      },
     };
   } else if (type === 'breadcrumb' && items) {
     data = {

@@ -2,13 +2,28 @@ name: blog-bot
 
 on:
   schedule:
-    - cron: '0 2 1,15 * *'
+    # Daily at 02:00 UTC (10:00 HKT)
+    - cron: '0 2 * * *'
   workflow_dispatch:
     inputs:
       count:
-        description: Number of posts to publish this run (default 2)
+        description: Number of posts to publish this run (1-5)
         required: false
         default: '2'
+      dry_run:
+        description: Fetch and select sources without calling the model or writing
+        type: boolean
+        required: false
+        default: false
+      mode:
+        description: Content mode
+        type: choice
+        options:
+          - ingest
+          - queue
+          - smoke
+        required: false
+        default: ingest
 
 permissions:
   contents: write
@@ -21,14 +36,60 @@ concurrency:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Kill switch. Set the repository variable BLOG_BOT_ENABLED=1 to turn the
+      # pipeline on. Anything else (including unset) is a no-op.
+      BLOG_BOT_ENABLED: ${{ vars.BLOG_BOT_ENABLED || '0' }}
+      # Smoke mode always runs: it is how you check the key before enabling.
+      BLOG_BOT_SMOKE: ${{ github.event.inputs.mode == 'smoke' && '1' || '0' }}
+      BLOG_BOT_COUNT: ${{ github.event.inputs.count || '2' }}
+      BLOG_BOT_DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '0' }}
+      BLOG_BOT_CONTENT_MODE: ${{ github.event.inputs.mode == 'queue' && 'queue' || 'ingest' }}
+      BLOG_BOT_NO_COMMIT: '1'
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+      OPENAI_MODEL: ${{ vars.OPENAI_MODEL || 'gpt-4o-mini' }}
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
-      - name: Publish queued blog posts
-        env:
-          BLOG_BOT_COUNT: ${{ github.event.inputs.count || '2' }}
+      - name: Disabled
+        if: env.BLOG_BOT_ENABLED != '1' && env.BLOG_BOT_SMOKE != '1'
+        run: echo "blog-bot is disabled (set BLOG_BOT_ENABLED=1 to enable)."
+
+      - name: Install
+        if: env.BLOG_BOT_ENABLED == '1' || env.BLOG_BOT_SMOKE == '1'
+        run: npm ci
+
+      - name: Content check
+        if: env.BLOG_BOT_ENABLED == '1' && env.BLOG_BOT_SMOKE != '1'
+        run: node scripts/blog-bot/lint.js
+
+      - name: Ingest sources
+        if: env.BLOG_BOT_ENABLED == '1' || env.BLOG_BOT_SMOKE == '1'
         run: node scripts/blog-bot/index.js
+
+      - name: Build gate
+        if: env.BLOG_BOT_ENABLED == '1' && env.BLOG_BOT_SMOKE != '1' && env.BLOG_BOT_DRY_RUN != '1'
+        run: npm run build
+
+      - name: Commit and push
+        if: env.BLOG_BOT_ENABLED == '1' && env.BLOG_BOT_SMOKE != '1' && env.BLOG_BOT_DRY_RUN != '1'
+        run: |
+          git config user.name "we2Tech Blog Bot"
+          git config user.email "blog-bot@we2tech.pro"
+          git add src/data/blog-data.json \
+                  src/data/blog-data-zh.json \
+                  src/data/blog-data-zh-cn.json \
+                  src/data/events.json \
+                  scripts/blog-bot/seen.json
+          if git diff --cached --quiet; then
+            echo "No content changes to publish."
+            exit 0
+          fi
+          git commit -m "blog-bot: publish content $(date -u +%Y-%m-%d)"
+          git push origin master

@@ -1,51 +1,90 @@
 #!/usr/bin/env node
 /* eslint-disable no-console */
+'use strict';
+
+/**
+ * we2Tech content bot.
+ *
+ * Two modes:
+ *   ingest (default) — fetch curated RSS/event sources, compose original posts
+ *                      with OpenAI, translate to zh / zh-cn, and publish.
+ *   queue            — drain the hand-written blog-posts/*.txt queue (English).
+ *
+ * Safety:
+ *   BLOG_BOT_ENABLED=0     kill switch (the workflow defaults to off)
+ *   BLOG_BOT_DRY_RUN=1     fetch + select, but never call the model or write
+ *   BLOG_BOT_NO_COMMIT=1   write files only; the caller handles git + build
+ *   BLOG_BOT_COUNT         max posts per run (default 2, hard-capped at 5)
+ */
+
 const fs = require('fs');
 const path = require('path');
-const { execSync, execFileSync } = require('child_process');
+const { execFileSync } = require('child_process');
+
+const sources = require('./sources');
+const { runIngest, today } = require('./ingest');
+const { prunePastEvents } = require('./events');
+const { readingTime } = require('./lib/blocks');
+const { validatePost, validateEvent } = require('./lib/validate');
 
 const REPO = path.resolve(__dirname, '..', '..');
-const DATA_FILE = path.join(REPO, 'src', 'data', 'blog-data.json');
 const POSTS_DIR = path.join(REPO, 'blog-posts');
+const SRC_DATA = path.join(REPO, 'src', 'data');
+const SEEN_FILE = path.join(__dirname, 'seen.json');
 
-const COUNT = parseInt(process.env.BLOG_BOT_COUNT || '2', 10);
+const DATA_FILES = {
+  en: path.join(SRC_DATA, 'blog-data.json'),
+  zh: path.join(SRC_DATA, 'blog-data-zh.json'),
+  'zh-cn': path.join(SRC_DATA, 'blog-data-zh-cn.json'),
+};
+const EVENTS_FILE = path.join(SRC_DATA, 'events.json');
+
+const COUNT = Math.min(
+  5,
+  Math.max(1, parseInt(process.env.BLOG_BOT_COUNT || '2', 10))
+);
 const DRY_RUN = process.env.BLOG_BOT_DRY_RUN === '1';
-const MODE = process.env.BLOG_BOT_MODE || 'push'; // 'push' | 'pr'
+const NO_COMMIT = process.env.BLOG_BOT_NO_COMMIT === '1';
+const SMOKE = process.env.BLOG_BOT_SMOKE === '1';
+const MODE = process.env.BLOG_BOT_CONTENT_MODE || 'ingest';
+const PUSH_MODE = process.env.BLOG_BOT_MODE || 'push';
 
-const today = new Date().toISOString().slice(0, 10);
+function log(message) {
+  console.log(`[blog-bot] ${message}`);
+}
 
-function fail(msg) {
-  console.error(`[blog-bot] FAIL: ${msg}`);
+function fail(message) {
+  console.error(`[blog-bot] FAIL: ${message}`);
   process.exit(1);
 }
 
-function readingTime(posts) {
-  const words = posts
-    .map((b) => (b.text || '').split(/\s+/).filter(Boolean).length + (b.items ? b.items.join(' ').split(/\s+/).filter(Boolean).length : 0))
-    .reduce((a, b) => a + b, 0);
-  return `${Math.max(1, Math.round(words / 200))} min read`;
+function readJson(file, fallback) {
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    if (err.code === 'ENOENT') return fallback;
+    throw err;
+  }
 }
 
-const BLOCK_TYPES = ['p', 'h2', 'ul'];
-
-function validate(post) {
-  const errs = [];
-  if (!post || typeof post !== 'object') errs.push('response is not an object');
-  if (!/^[a-z0-9-]+$/.test(post.slug || '')) errs.push(`bad slug: ${post.slug}`);
-  if (!post.title || post.title.length < 15) errs.push('missing/too-short title');
-  if (!post.description || post.description.length < 60) errs.push('description must be 60+ chars');
-  if (!post.category) errs.push('missing category');
-  if (!Array.isArray(post.tags) || post.tags.length < 2) errs.push('need 2+ tags');
-  if (!Array.isArray(post.content) || post.content.length < 3) errs.push('content must have 3+ blocks');
-  if (!post.content.some((b) => b.type === 'h2')) errs.push('content needs at least one h2');
-  post.content.forEach((b, i) => {
-    if (!BLOCK_TYPES.includes(b.type)) errs.push(`block ${i} has invalid type ${b.type}`);
-    if (b.type === 'ul' && (!Array.isArray(b.items) || b.items.length < 2)) errs.push(`block ${i} ul needs items`);
-    if (b.type === 'p' && (!b.text || b.text.length < 20)) errs.push(`block ${i} text too short`);
-    if (b.type === 'h2' && (!b.text || b.text.length < 4)) errs.push(`block ${i} heading too short`);
-  });
-  if (errs.length) fail(`post failed validation for "${post.title}":\n  - ${errs.join('\n  - ')}`);
+function writeJson(file, value) {
+  fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`);
 }
+
+function git(args) {
+  execFileSync('git', args, { cwd: REPO, stdio: 'inherit' });
+}
+
+function hasStagedChanges() {
+  try {
+    execFileSync('git', ['diff', '--cached', '--quiet'], { cwd: REPO });
+    return false;
+  } catch (err) {
+    return true;
+  }
+}
+
+// ── Queue mode ─────────────────────────────────────────────────────────────
 
 function parseMarkdownBody(body) {
   const lines = body.split('\n');
@@ -100,89 +139,203 @@ function parsePost(chunk, file) {
     const m = line.match(/^([a-z]+):\s*(.*)$/);
     if (m) fields[m[1]] = m[2].trim();
   });
-  ['slug', 'title', 'description', 'category'].forEach((k) => {
-    if (!fields[k]) fail(`post in ${file} missing header field "${k}"`);
+  ['slug', 'title', 'description', 'category'].forEach((key) => {
+    if (!fields[key]) fail(`post in ${file} missing header field "${key}"`);
   });
   return {
     slug: fields.slug,
     title: fields.title,
     description: fields.description,
     category: fields.category,
-    tags: (fields.tags || '').split(',').map((t) => t.trim()).filter(Boolean),
-    date: today,
+    tags: (fields.tags || '')
+      .split(',')
+      .map((tag) => tag.trim())
+      .filter(Boolean),
+    date: today(),
     readingTime: '',
+    type: 'article',
     content: [],
     _body: body,
-    _file: file,
   };
 }
 
-function git(args) {
-  execFileSync('git', args, { cwd: REPO, stdio: 'inherit' });
-}
-
-function main() {
+function runQueue(existing) {
   if (!fs.existsSync(POSTS_DIR)) fail(`posts dir missing: ${POSTS_DIR}`);
-  const files = fs.readdirSync(POSTS_DIR).filter((f) => f.endsWith('.txt')).sort();
+  const files = fs
+    .readdirSync(POSTS_DIR)
+    .filter((file) => file.endsWith('.txt'))
+    .sort();
 
-  const published = new Set(JSON.parse(fs.readFileSync(DATA_FILE, 'utf8')).map((p) => p.slug));
+  const published = new Set(existing.en.map((post) => post.slug));
   const queued = [];
   for (const file of files) {
     const raw = fs.readFileSync(path.join(POSTS_DIR, file), 'utf8');
-    const chunks = raw.split('===BLOG-END===').map((c) => c.trim()).filter(Boolean);
+    const chunks = raw
+      .split('===BLOG-END===')
+      .map((chunk) => chunk.trim())
+      .filter(Boolean);
     for (const chunk of chunks) {
       const post = parsePost(chunk, file);
       if (!published.has(post.slug)) queued.push(post);
     }
   }
 
-  console.log(`[blog-bot] ${published.size} posts published, ${queued.length} queued. Publishing up to ${COUNT}.`);
-  if (!queued.length) {
-    console.log('[blog-bot] No unpublished posts left — nothing to do.');
-    process.exit(0);
-  }
+  log(`${published.size} published, ${queued.length} queued in blog-posts.`);
+  if (!queued.length) return [];
 
   const picks = queued.slice(0, COUNT);
   for (const post of picks) {
     post.content = parseMarkdownBody(post._body);
     delete post._body;
-    delete post._file;
     post.readingTime = readingTime(post.content);
-    validate(post);
+    const errs = validatePost(post);
+    if (errs.length) fail(`queue post "${post.title}": ${errs.join('; ')}`);
   }
+  return picks;
+}
 
-  if (DRY_RUN) {
-    console.log('[blog-bot] DRY RUN — not writing or committing.');
+// ── Persistence ────────────────────────────────────────────────────────────
+
+function mergePosts(existing, additions) {
+  const seen = new Set(existing.map((post) => post.slug));
+  const fresh = additions.filter((post) => !seen.has(post.slug));
+  return [...fresh, ...existing];
+}
+
+function mergeEvents(existing, additions) {
+  const bySlug = new Map();
+  for (const event of [...existing, ...additions]) {
+    const errs = validateEvent(event);
+    if (errs.length) {
+      log(`  skipping invalid event "${event.slug || '?'}": ${errs.join('; ')}`);
+      continue;
+    }
+    bySlug.set(event.slug, event);
+  }
+  return prunePastEvents(Array.from(bySlug.values()));
+}
+
+async function main() {
+  if (SMOKE) {
+    await require('./smoke').runSmokeTest(log);
     return;
   }
 
-  const existing = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-  const clean = (p) => {
-    const { date, readingTime, ...rest } = p;
-    return { ...rest, date, readingTime };
+  if (process.env.BLOG_BOT_ENABLED === '0') {
+    log('Disabled via BLOG_BOT_ENABLED=0 — nothing to do.');
+    return;
+  }
+
+  const existing = {
+    en: readJson(DATA_FILES.en, []),
+    zh: readJson(DATA_FILES.zh, []),
+    'zh-cn': readJson(DATA_FILES['zh-cn'], []),
   };
-  const final = [...picks.map(clean), ...existing];
-  fs.writeFileSync(DATA_FILE, JSON.stringify(final, null, 2) + '\n');
-  console.log(`[blog-bot] Wrote ${picks.length} post(s): ${picks.map((p) => p.title).join(' | ')}`);
+  const registry = readJson(SEEN_FILE, { urls: [], fingerprints: [] });
+  const existingEvents = readJson(EVENTS_FILE, []);
+
+  let additions = { en: [], zh: [], 'zh-cn': [], events: [] };
+  let nextRegistry = registry;
+
+  if (MODE === 'queue') {
+    additions.en = runQueue(existing);
+    log(`Queue: ${additions.en.length} post(s) selected.`);
+  } else {
+    const result = await runIngest({
+      sources,
+      registry,
+      existing,
+      count: COUNT,
+      dryRun: DRY_RUN,
+      log,
+      scriptDir: __dirname,
+    });
+    additions = {
+      en: result.en,
+      zh: result.zh,
+      'zh-cn': result['zh-cn'],
+      events: result.events,
+    };
+    nextRegistry = result.registry;
+  }
+
+  const total =
+    additions.en.length + additions.zh.length + additions['zh-cn'].length;
+
+  if (DRY_RUN) {
+    log(`DRY RUN — ${total} post(s) and ${additions.events.length} event(s) ready; nothing written.`);
+    return;
+  }
+
+  if (!total && !additions.events.length) {
+    log('Nothing new to publish.');
+    return;
+  }
+
+  writeJson(DATA_FILES.en, mergePosts(existing.en, additions.en));
+  writeJson(DATA_FILES.zh, mergePosts(existing.zh, additions.zh));
+  writeJson(
+    DATA_FILES['zh-cn'],
+    mergePosts(existing['zh-cn'], additions['zh-cn'])
+  );
+  writeJson(EVENTS_FILE, mergeEvents(existingEvents, additions.events));
+  writeJson(SEEN_FILE, nextRegistry);
+
+  log(
+    `Wrote ${additions.en.length} EN, ${additions.zh.length} zh, ${additions['zh-cn'].length} zh-cn post(s) and ${additions.events.length} event(s).`
+  );
+
+  if (NO_COMMIT) {
+    log('BLOG_BOT_NO_COMMIT=1 — leaving changes for the caller.');
+    return;
+  }
 
   git(['config', 'user.name', 'we2Tech Blog Bot']);
   git(['config', 'user.email', 'blog-bot@we2tech.pro']);
-  const summary = picks.map((p) => `"${p.title}"`).join(', ');
+  git([
+    'add',
+    'src/data/blog-data.json',
+    'src/data/blog-data-zh.json',
+    'src/data/blog-data-zh-cn.json',
+    'src/data/events.json',
+    'scripts/blog-bot/seen.json',
+  ]);
 
-  if (MODE === 'pr') {
-    const branch = `blog-bot/${picks[0].slug}`;
-    git(['checkout', '-b', branch]);
-    git(['add', '-A']);
-    git(['commit', '-m', `blog-bot: publish ${summary}`]);
-    git(['push', '-u', 'origin', branch]);
-    execFileSync('gh', ['pr', 'create', '--title', 'Publish blog post(s)', '--body', 'Auto-generated from blog-posts queue. Review then merge.', '--base', 'master'], { cwd: REPO, stdio: 'inherit' });
-    console.log('[blog-bot] Opened PR — review then merge to publish.');
-  } else {
-    git(['add', '-A']);
-    git(['commit', '-m', `blog-bot: publish ${summary}`]);
-    git(['push', 'origin', 'master']);
-    console.log('[blog-bot] Pushed to master — Vercel will auto-deploy.');
+  if (!hasStagedChanges()) {
+    log('No file changes to commit.');
+    return;
   }
+
+  const titles = additions.en.map((post) => `"${post.title}"`).join(', ');
+  git(['commit', '-m', `blog-bot: publish ${titles || 'events update'}`]);
+
+  if (PUSH_MODE === 'pr') {
+    const branch = `blog-bot/${(additions.en[0] || { slug: 'update' }).slug}`;
+    git(['checkout', '-b', branch]);
+    git(['push', '-u', 'origin', branch]);
+    execFileSync(
+      'gh',
+      [
+        'pr',
+        'create',
+        '--title',
+        'Publish blog post(s)',
+        '--body',
+        'Auto-generated from the content pipeline. Review then merge.',
+        '--base',
+        'master',
+      ],
+      { cwd: REPO, stdio: 'inherit' }
+    );
+    log('Opened PR — review then merge to publish.');
+    return;
+  }
+
+  git(['push', 'origin', 'master']);
+  log('Pushed to master — Vercel will rebuild and deploy.');
 }
 
-main();
+main().catch((err) => {
+  console.error(err && err.stack ? err.stack : err);
+  process.exit(1);
+});

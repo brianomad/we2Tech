@@ -30,10 +30,7 @@ export default function CaseDemoPage({ item }) {
 }
 
 export async function getStaticPaths() {
-  const paths = cases.flatMap((c) => [
-    { params: { slug: caseSlug(c) } },
-    { params: { slug: String(c.id) } },
-  ]);
+  const paths = cases.map((c) => ({ params: { slug: caseSlug(c) } }));
   return { paths, fallback: false };
 }
 

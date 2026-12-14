@@ -29,11 +29,23 @@ export default function LocaleBlogPost({ post }) {
   );
 }
 
+const LOCALE_CODES = ['zh', 'zh-cn'];
+
+// Build one page per published slug per locale. Slugs are the union of every
+// locale so that a partially translated post never leaves a dangling path,
+// and getStaticProps falls back to the English body when a translation is
+// missing. Without this, publishing an English-only post breaks `next build`
+// because the localized path resolves to `undefined`.
 export async function getStaticPaths() {
-  const locales = ['zh', 'zh-cn'];
-  const slugs = postsByLocale.en.map((post) => post.slug);
+  const slugs = Array.from(
+    new Set(
+      LOCALE_CODES.flatMap((locale) =>
+        (postsByLocale[locale] || []).map((post) => post.slug)
+      ).concat(postsByLocale.en.map((post) => post.slug))
+    )
+  );
   return {
-    paths: locales.flatMap((locale) =>
+    paths: LOCALE_CODES.flatMap((locale) =>
       slugs.map((slug) => ({ params: { locale, slug } }))
     ),
     fallback: false,
@@ -41,7 +53,11 @@ export async function getStaticPaths() {
 }
 
 export async function getStaticProps({ params }) {
-  const posts = postsByLocale[params.locale] || postsByLocale.en;
-  const post = posts.find((p) => p.slug === params.slug);
+  const posts = postsByLocale[params.locale] || [];
+  const post =
+    posts.find((p) => p.slug === params.slug) ||
+    postsByLocale.en.find((p) => p.slug === params.slug);
+
+  if (!post) return { notFound: true };
   return { props: { post } };
 }

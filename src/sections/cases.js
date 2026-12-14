@@ -57,6 +57,7 @@ export default function Cases() {
     <section id="cases" sx={styles.section}>
       <Container>
         <SectionHeader
+          as="h1"
           eyebrow={t('cases.eyebrow')}
           title={t('cases.title')}
           slogan={t('cases.slogan')}

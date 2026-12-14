@@ -37,10 +37,9 @@ export async function getStaticPaths() {
   const locales = ['zh', 'zh-cn'];
   return {
     paths: locales.flatMap((locale) =>
-      byLocale[locale].flatMap((c) => [
-        { params: { locale, slug: caseSlug(c) } },
-        { params: { locale, slug: String(c.id) } },
-      ])
+      byLocale[locale].map((c) => ({
+        params: { locale, slug: caseSlug(c) },
+      }))
     ),
     fallback: false,
   };

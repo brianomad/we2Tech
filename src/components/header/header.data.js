@@ -16,6 +16,10 @@ export default [
     labelKey: 'nav.insights',
   },
   {
+    path: '/events',
+    labelKey: 'nav.events',
+  },
+  {
     path: '/faq',
     labelKey: 'nav.faq',
   },
