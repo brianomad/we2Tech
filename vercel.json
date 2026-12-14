@@ -1,8 +1,44 @@
 {
-	"build": {
-		"env": {}
-	},
-	"github": {
-		"silent": true
-	}
+  "build": {
+    "env": {
+      "NODE_OPTIONS": "--openssl-legacy-provider"
+    }
+  },
+  "github": {
+    "silent": true
+  },
+  "redirects": [
+    {
+      "source": "/cases/:id(\\d+)",
+      "destination": "/cases",
+      "permanent": true
+    },
+    {
+      "source": "/zh/cases/:id(\\d+)",
+      "destination": "/zh/cases",
+      "permanent": true
+    },
+    {
+      "source": "/zh-cn/cases/:id(\\d+)",
+      "destination": "/zh-cn/cases",
+      "permanent": true
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
+        },
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(), microphone=(), geolocation=()"
+        }
+      ]
+    }
+  ]
 }
