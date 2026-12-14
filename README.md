@@ -219,6 +219,7 @@ slugs, and a missing translation falls back to English.
 - Services hub at `/services` (plus `/zh/services`, `/zh-cn/services`).
 - Additional services: `/services/hardware-iot-development`, `/services/event-technology`, `/services/it-consulting-security`, `/services/it-staffing-outsourcing` (all localized).
 - Company pages: `/about` and `/careers` (localized).
+- Legal pages: `/privacy` and `/terms` (localized). The copy is a general template and should be reviewed by a lawyer.
 - GA4 loads only when `NEXT_PUBLIC_GA_ID` is set; no ID means no script and no requests.
 
 ### Case-page indexation

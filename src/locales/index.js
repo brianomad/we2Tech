@@ -85,6 +85,8 @@ const en = {
     address: 'Address',
     email: 'Email',
     telephone: 'Telephone Number',
+    privacy: 'Privacy',
+    terms: 'Terms',
     copyright: 'Copyright © {year} we2Tech Ltd. All rights reserved.',
   },
   faq: {
@@ -701,6 +703,8 @@ const zh = {
     address: '地址',
     email: '電郵',
     telephone: '電話號碼',
+    privacy: '私隱政策',
+    terms: '條款及細則',
     copyright: '版權所有 © {year} we2Tech Ltd. 保留一切權利。',
   },
   faq: {
@@ -1298,6 +1302,8 @@ const zhCn = {
     address: '地址',
     email: '邮箱',
     telephone: '电话号码',
+    privacy: '隐私政策',
+    terms: '条款与条件',
     copyright: '版权所有 © {year} we2Tech Ltd. 保留一切权利。',
   },
   faq: {

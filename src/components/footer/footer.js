@@ -70,6 +70,14 @@ export default function Footer() {
               <Link passHref href={localizedPath(locale, '/services')}>
                 <a>{getServicesCopy(locale).allServices}</a>
               </Link>
+              <span>·</span>
+              <Link passHref href={localizedPath(locale, '/privacy')}>
+                <a>{t('footer.privacy')}</a>
+              </Link>
+              <span>·</span>
+              <Link passHref href={localizedPath(locale, '/terms')}>
+                <a>{t('footer.terms')}</a>
+              </Link>
             </Box>
             <Box sx={styles.switcher}>
               <LanguageSwitcher light align="left" />
