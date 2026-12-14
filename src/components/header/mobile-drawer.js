@@ -9,6 +9,8 @@ import { scroller } from 'react-scroll';
 import { useRouter } from 'next/router';
 import menuItems from './header.data';
 import { useLocale, localizedPath, stripLocalePrefix } from '../../locales';
+import { getServicesCopy } from '../../locales/services-copy';
+import { extraServices, EXTRA_SERVICE_SLUGS } from '../../data/extra-services';
 
 const serviceSlugs = [
   '/services/mobile-app-development',
@@ -88,11 +90,11 @@ const MobileDrawer = () => {
             <a
               className={currentBase === '/services' ? 'active' : undefined}
               onClick={() => dispatch({ type: 'TOGGLE' })}>
-              {t('service.servicesLabel')}
+              {getServicesCopy(locale).allServices}
             </a>
           </Link>
           {serviceSlugs.map((path, i) => (
-            <Link key={path} href={localizedPath(locale, path)}>
+            <Link key={path} href={localizedPath(locale, path)} passHref>
               <a
                 className={currentBase === path ? 'active' : undefined}
                 onClick={() => dispatch({ type: 'TOGGLE' })}>
@@ -100,6 +102,19 @@ const MobileDrawer = () => {
               </a>
             </Link>
           ))}
+          {EXTRA_SERVICE_SLUGS.map((slug) => {
+            const path = `/services/${slug}`;
+            const entry = extraServices[slug][locale] || extraServices[slug].en;
+            return (
+              <Link key={slug} href={localizedPath(locale, path)} passHref>
+                <a
+                  className={currentBase === path ? 'active' : undefined}
+                  onClick={() => dispatch({ type: 'TOGGLE' })}>
+                  {entry.name}
+                </a>
+              </Link>
+            );
+          })}
         </Box>
       )}
     </Box>

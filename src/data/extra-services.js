@@ -629,3 +629,51 @@ export const extraServices = {
 export const EXTRA_SERVICE_SLUGS = Object.keys(extraServices);
 
 export default extraServices;
+
+export const extraServiceHighlights = {
+  'hardware-iot-development': {
+    en: ['Prototype-first scoping', 'Firmware and cloud in one plan', 'OTA-ready device management'],
+    zh: ['以原型先行界定範圍', '韌體與雲端一併規劃', '支援 OTA 的裝置管理'],
+    'zh-cn': ['以原型先行界定范围', '固件与云端一并规划', '支持 OTA 的设备管理'],
+  },
+  'event-technology': {
+    en: ['Load-tested check-in', 'Ticketing and QR in one flow', 'Live operations dashboard'],
+    zh: ['經負載測試的報到流程', '票務與 QR 一條龍', '即時營運儀表板'],
+    'zh-cn': ['经过负载测试的签到流程', '票务与二维码一体化', '实时运营仪表盘'],
+  },
+  'it-consulting-security': {
+    en: ['Prioritised risk findings', 'Cloud cost review', 'Security hardening plan'],
+    zh: ['按優先次序的風險發現', '雲端成本檢視', '保安加固計劃'],
+    'zh-cn': ['按优先级的风险发现', '云端成本检视', '安全加固计划'],
+  },
+  'it-staffing-outsourcing': {
+    en: ['Vetted engineers', 'Embedded in your process', 'Replacement guarantee'],
+    zh: ['經驗證的工程師', '融入你的流程', '替換保證'],
+    'zh-cn': ['经验证的工程师', '融入你的流程', '替换保证'],
+  },
+};
+
+export const extraServiceProcess = {
+  en: [
+    { title: 'Discover', text: 'We map the problem, constraints and success measures.' },
+    { title: 'Prototype', text: 'A small, testable build proves the risky parts early.' },
+    { title: 'Build', text: 'Production engineering, reviews and clear milestones.' },
+    { title: 'Support', text: 'Monitoring, fixes and improvements after launch.' },
+  ],
+  zh: [
+    { title: '探索', text: '梳理問題、限制與成功指標。' },
+    { title: '原型', text: '以小型可測試版本，及早驗證風險最高的部分。' },
+    { title: '開發', text: '正式工程、程式審查與清晰的里程碑。' },
+    { title: '支援', text: '上線後的監控、修正與持續改善。' },
+  ],
+  'zh-cn': [
+    { title: '探索', text: '梳理问题、限制与成功指标。' },
+    { title: '原型', text: '以小型可测试版本，及早验证风险最高的部分。' },
+    { title: '开发', text: '正式工程、代码审查与清晰的里程碑。' },
+    { title: '支持', text: '上线后的监控、修复与持续改进。' },
+  ],
+};
+
+export function serviceImageFor(slug) {
+  return `/images/services/${slug}.svg`;
+}

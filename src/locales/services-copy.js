@@ -6,9 +6,12 @@ export const servicesCopy = {
     eyebrow: 'Services',
     title: 'What we build',
     slogan:
-      'Five connected services covering the full life of a digital product — from first design to long-term support.',
+      'Nine connected services covering the full life of a digital product — from first design to long-term support.',
     cta: 'Talk to us',
     learnMore: 'Learn more',
+    allServices: 'All services',
+    viewWork: 'View work',
+    howWeWork: 'How we work',
     blurbs: [
       'Native and cross-platform apps for iOS and Android, built around real customer journeys.',
       'Responsive websites, portals, dashboards and eCommerce flows that support daily operations.',
@@ -24,9 +27,12 @@ export const servicesCopy = {
     eyebrow: '服務',
     title: '我們建立什麼',
     slogan:
-      '五項互相連接的服務，涵蓋數碼產品由設計到長期支援的整個生命週期。',
+      '九項互相連接的服務，涵蓋數碼產品由設計到長期支援的整個生命週期。',
     cta: '與我們聯絡',
     learnMore: '了解更多',
+    allServices: '所有服務',
+    viewWork: '查看案例',
+    howWeWork: '我們的工作方式',
     blurbs: [
       '為 iOS 與 Android 建立原生及跨平台應用程式，圍繞真實的客戶旅程。',
       '支援日常營運的響應式網站、客戶平台、儀表板與電子商務流程。',
@@ -42,9 +48,12 @@ export const servicesCopy = {
     eyebrow: '服务',
     title: '我们构建什么',
     slogan:
-      '五项互联的服务，覆盖数字产品从设计到长期支持的整个生命周期。',
+      '九项互联的服务，覆盖数字产品从设计到长期支持的整个生命周期。',
     cta: '联系我们',
     learnMore: '了解更多',
+    allServices: '全部服务',
+    viewWork: '查看案例',
+    howWeWork: '我们的工作方式',
     blurbs: [
       '为 iOS 与 Android 构建原生及跨平台应用，围绕真实的客户旅程。',
       '支持日常运营的响应式网站、客户平台、仪表盘与电子商务流程。',

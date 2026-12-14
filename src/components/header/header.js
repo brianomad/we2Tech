@@ -10,6 +10,8 @@ import { IoIosArrowDown } from 'react-icons/io';
 import Logo from 'assets/we2Tech/we2Tech_logo.png';
 import { useLocale, localizedPath, stripLocalePrefix } from '../../locales';
 import LanguageSwitcher from '../language-switcher';
+import { getServicesCopy } from '../../locales/services-copy';
+import { extraServices, EXTRA_SERVICE_SLUGS } from '../../data/extra-services';
 
 import MobileDrawer from './mobile-drawer';
 
@@ -79,17 +81,30 @@ export default function Header({ className }) {
             <a
               className={currentBase === '/services' ? 'active' : undefined}
               onClick={() => setServicesOpen(false)}>
-              {t('service.servicesLabel')}
+              {getServicesCopy(locale).allServices}
             </a>
           </Link>
           {serviceSlugs.map((path, i) => {
             const isActive = currentBase === path;
             return (
-              <Link key={path} href={localizedPath(locale, path)}>
+              <Link key={path} href={localizedPath(locale, path)} passHref>
                 <a
                   className={isActive ? 'active' : undefined}
                   onClick={() => setServicesOpen(false)}>
                   {t(`serviceNames.${i}`)}
+                </a>
+              </Link>
+            );
+          })}
+          {EXTRA_SERVICE_SLUGS.map((slug) => {
+            const path = `/services/${slug}`;
+            const entry = extraServices[slug][locale] || extraServices[slug].en;
+            return (
+              <Link key={slug} href={localizedPath(locale, path)} passHref>
+                <a
+                  className={currentBase === path ? 'active' : undefined}
+                  onClick={() => setServicesOpen(false)}>
+                  {entry.name}
                 </a>
               </Link>
             );
@@ -221,6 +236,8 @@ const styles = {
     left: '50%',
     transform: 'translateX(-50%)',
     minWidth: 240,
+    maxHeight: '70vh',
+    overflowY: 'auto',
     backgroundColor: 'white',
     borderRadius: 10,
     boxShadow: '0 15px 40px rgba(0,0,0,0.15)',

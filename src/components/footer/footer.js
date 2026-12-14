@@ -5,6 +5,7 @@ import { BiPhoneCall, BiMailSend } from "react-icons/bi";
 import { GoLocation } from "react-icons/go";
 import { FaInstagram, FaWhatsapp } from "react-icons/fa";
 import { useLocale, localizedPath } from '../../locales';
+import { getServicesCopy } from '../../locales/services-copy';
 import LanguageSwitcher from '../language-switcher';
 import { extraServices, EXTRA_SERVICE_SLUGS } from '../../data/extra-services';
 
@@ -67,7 +68,7 @@ export default function Footer() {
               </Link>
               <span>·</span>
               <Link passHref href={localizedPath(locale, '/services')}>
-                <a>{t('service.servicesLabel')}</a>
+                <a>{getServicesCopy(locale).allServices}</a>
               </Link>
             </Box>
             <Box sx={styles.switcher}>
@@ -78,7 +79,7 @@ export default function Footer() {
           <Box sx={styles.links}>
             <Heading as="h4" sx={styles.heading}>{t('footer.services')}</Heading>
             <Link passHref href={localizedPath(locale, '/services')}>
-              <a>{t('service.servicesLabel')}</a>
+              <a>{getServicesCopy(locale).allServices}</a>
             </Link>
             {serviceLinks.map((item, i) => (
               <Link key={item.id} passHref href={localizedPath(locale, item.path)}>
