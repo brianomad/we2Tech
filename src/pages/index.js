@@ -1,5 +1,6 @@
 import SEO from 'components/seo';
 import Layout from 'components/layout';
+import Head from 'next/head';
 import JsonLd from '../components/json-ld';
 import Home from '../sections/home';
 import Stats from '../sections/stats';
@@ -12,6 +13,9 @@ export default function IndexPage() {
   const { t } = useLocale();
   return (
     <Layout>
+      <Head>
+        <link rel="preload" as="image" href="/images/home-hero.jpg" />
+      </Head>
       <SEO
         path="/"
         title={t('seo.home.title')}

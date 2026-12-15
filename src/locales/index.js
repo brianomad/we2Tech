@@ -175,6 +175,7 @@ const en = {
     bookFree: 'Book a Free Consultation',
     byline: 'By the we2Tech team',
     relatedTitle: 'Related services',
+    moreTitle: 'Related reading',
   },
   switcher: {
     label: 'Language',
@@ -784,6 +785,7 @@ const zh = {
     bookFree: '預約免費諮詢',
     byline: '由 we2Tech 團隊撰寫',
     relatedTitle: '相關服務',
+    moreTitle: '延伸閱讀',
   },
   switcher: {
     label: '語言',
@@ -1385,6 +1387,7 @@ const zhCn = {
     bookFree: '预约免费咨询',
     byline: '由 we2Tech 团队撰写',
     relatedTitle: '相关服务',
+    moreTitle: '延伸阅读',
   },
   switcher: {
     label: '语言',

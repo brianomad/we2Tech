@@ -5,6 +5,7 @@ import Reveal from '../components/reveal';
 import SectionHeader from '../components/section-header';
 import { useLocale, localizedPath } from '../locales';
 import { extraServices, EXTRA_SERVICE_SLUGS } from '../data/extra-services';
+import { postsByLocale } from '../data/blog-data';
 
 function Block({ block, index }) {
   if (block.type === 'h2') {
@@ -32,6 +33,18 @@ export default function PostBody({ post }) {
       label: (extraServices[slug][locale] || extraServices[slug].en).name,
     })),
   ];
+  const allPosts = postsByLocale[locale] || postsByLocale.en;
+  const currentTags = post.tags || [];
+  const relatedPosts = allPosts
+    .filter((item) => item.slug !== post.slug)
+    .map((item) => {
+      const shared = (item.tags || []).filter((tag) => currentTags.includes(tag)).length;
+      const sameCategory = item.category === post.category ? 1 : 0;
+      return { item, score: shared * 2 + sameCategory };
+    })
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 3)
+    .map((entry) => entry.item);
   return (
     <section sx={styles.section}>
       <Container sx={styles.container}>
@@ -96,6 +109,21 @@ export default function PostBody({ post }) {
                   href={localizedPath(locale, `/services/${item.slug}`)}
                   passHref>
                   <a sx={styles.relatedLink}>{item.label}</a>
+                </Link>
+              ))}
+            </Box>
+          </Box>
+        </Reveal>
+        <Reveal delay={0.2}>
+          <Box sx={styles.relatedBox}>
+            <Text sx={styles.relatedTitle}>{t('post.moreTitle')}</Text>
+            <Box sx={styles.relatedLinks}>
+              {relatedPosts.map((item) => (
+                <Link
+                  key={item.slug}
+                  href={localizedPath(locale, `/blog/${item.slug}`)}
+                  passHref>
+                  <a sx={styles.relatedLink}>{item.title}</a>
                 </Link>
               ))}
             </Box>
