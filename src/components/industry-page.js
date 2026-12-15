@@ -7,9 +7,11 @@ import SEO from 'components/seo';
 import JsonLd from './json-ld';
 import Reveal from './reveal';
 import { useLocale, localizedPath } from '../locales';
+import { getServicesCopy } from '../locales/services-copy';
 
 export default function IndustryPage({ content }) {
   const { locale, t } = useLocale();
+  const copy = getServicesCopy(locale);
   const path = content.seo.path;
 
   return (
@@ -18,15 +20,14 @@ export default function IndustryPage({ content }) {
         path={path}
         locale={locale}
         title={content.seo.title}
-        description={content.seo.description}
-        availableLocales={['en']} />
+        description={content.seo.description} />
       <JsonLd
         type="breadcrumb"
         locale={locale}
         items={[
           { name: t('nav.home'), path: '/' },
-          { name: 'Industries', path: '/industries' },
-          { name: content.name, path },
+          { name: copy.industries, path: '/industries' },
+          { name: content.hero.eyebrow, path },
         ]} />
       <JsonLd
         type="faqItems"
@@ -35,8 +36,8 @@ export default function IndustryPage({ content }) {
 
       <Box as="section" sx={styles.hero}>
         <Container>
-          <Link href="/industries" passHref>
-            <a sx={styles.back}>← Industries</a>
+          <Link href={localizedPath(locale, '/industries')} passHref>
+            <a sx={styles.back}>← {copy.industries}</a>
           </Link>
           <Text sx={styles.eyebrow}>{content.hero.eyebrow}</Text>
           <Heading as="h1" sx={styles.title}>{content.hero.title}</Heading>

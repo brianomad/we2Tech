@@ -73,7 +73,7 @@ export default function Footer() {
                 <a>{getServicesCopy(locale).allServices}</a>
               </Link>
               <span>·</span>
-              <Link passHref href="/industries">
+              <Link passHref href={localizedPath(locale, '/industries')}>
                 <a>{getServicesCopy(locale).industries}</a>
               </Link>
               <span>·</span>
