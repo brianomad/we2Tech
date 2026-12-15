@@ -50,6 +50,10 @@ export default function SimpleServicePage({ content }) {
           { name: t('service.servicesLabel'), path: '/services' },
           { name: content.hero.eyebrow, path },
         ]} />
+      <JsonLd
+        type="faqItems"
+        locale={locale}
+        items={content.faq.map((item) => ({ question: item.q, answer: item.a }))} />
 
       <Box as="section" sx={styles.hero}>
         <Box sx={styles.heroGlowOne} />

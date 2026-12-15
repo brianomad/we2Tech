@@ -148,6 +148,17 @@ export default function JsonLd({ type, items, service, post, event, locale = 'en
         acceptedAnswer: { '@type': 'Answer', text: answer },
       })),
     };
+  } else if (type === 'faqItems' && items) {
+    data = {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      inLanguage: info.htmlLang,
+      mainEntity: items.map(({ question, answer }) => ({
+        '@type': 'Question',
+        name: question,
+        acceptedAnswer: { '@type': 'Answer', text: answer },
+      })),
+    };
   } else if (type === 'service' && service) {
     data = {
       '@context': 'https://schema.org',

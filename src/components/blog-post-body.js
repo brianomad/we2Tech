@@ -1,8 +1,10 @@
 /** @jsx jsx */
 import { jsx, Container, Box, Text, Heading } from 'theme-ui';
+import Link from 'next/link';
 import Reveal from '../components/reveal';
 import SectionHeader from '../components/section-header';
 import { useLocale, localizedPath } from '../locales';
+import { extraServices, EXTRA_SERVICE_SLUGS } from '../data/extra-services';
 
 function Block({ block, index }) {
   if (block.type === 'h2') {
@@ -22,6 +24,14 @@ function Block({ block, index }) {
 
 export default function PostBody({ post }) {
   const { locale, t } = useLocale();
+  const related = [
+    { slug: 'mobile-app-development', label: t('serviceNames.0') },
+    { slug: 'web-app-development', label: t('serviceNames.1') },
+    ...EXTRA_SERVICE_SLUGS.slice(0, 3).map((slug) => ({
+      slug,
+      label: (extraServices[slug][locale] || extraServices[slug].en).name,
+    })),
+  ];
   return (
     <section sx={styles.section}>
       <Container sx={styles.container}>
@@ -39,6 +49,12 @@ export default function PostBody({ post }) {
             <Text sx={styles.dot}>·</Text>
             <Text sx={styles.tags}>{post.tags.join(' · ')}</Text>
           </Box>
+          <Text as="p" sx={styles.byline}>
+            {t('post.byline')} ·{' '}
+            <Link href={localizedPath(locale, '/about')} passHref>
+              <a sx={styles.bylineLink}>{t('nav.about')}</a>
+            </Link>
+          </Text>
         </Reveal>
         <Reveal delay={0.15}>
           <Box sx={styles.body}>
@@ -70,6 +86,21 @@ export default function PostBody({ post }) {
             </Box>
           </Reveal>
         ) : null}
+        <Reveal delay={0.19}>
+          <Box sx={styles.relatedBox}>
+            <Text sx={styles.relatedTitle}>{t('post.relatedTitle')}</Text>
+            <Box sx={styles.relatedLinks}>
+              {related.map((item) => (
+                <Link
+                  key={item.slug}
+                  href={localizedPath(locale, `/services/${item.slug}`)}
+                  passHref>
+                  <a sx={styles.relatedLink}>{item.label}</a>
+                </Link>
+              ))}
+            </Box>
+          </Box>
+        </Reveal>
         <Reveal delay={0.2}>
           <Box sx={styles.ctaBox}>
             <Heading as="h3" sx={styles.ctaTitle}>{t('post.similarTitle')}</Heading>
@@ -193,6 +224,58 @@ const styles = {
     textDecoration: 'none',
     '&:hover': {
       textDecoration: 'underline',
+    },
+  },
+  byline: {
+    fontSize: 0,
+    fontFamily: 'Ubuntu',
+    color: 'muted',
+    textAlign: 'center',
+    mt: 2,
+  },
+  bylineLink: {
+    color: 'teal',
+    fontWeight: 700,
+    textDecoration: 'none',
+  },
+  relatedBox: {
+    mt: 4,
+    p: [4, null, 5],
+    backgroundColor: 'white',
+    border: '1px solid',
+    borderColor: 'border_color',
+    borderRadius: 12,
+  },
+  relatedTitle: {
+    display: 'block',
+    fontSize: 0,
+    fontWeight: 700,
+    textTransform: 'uppercase',
+    letterSpacing: '1px',
+    color: 'teal',
+    fontFamily: 'Ubuntu',
+    mb: 3,
+  },
+  relatedLinks: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: 2,
+  },
+  relatedLink: {
+    display: 'inline-block',
+    px: 3,
+    py: 2,
+    borderRadius: 30,
+    backgroundColor: 'rgba(0,139,139,0.08)',
+    color: 'teal',
+    fontSize: 0,
+    fontWeight: 700,
+    fontFamily: 'Ubuntu',
+    textDecoration: 'none',
+    transition: 'all 0.2s ease',
+    '&:hover': {
+      backgroundColor: 'teal',
+      color: 'white',
     },
   },
   ctaBox: {

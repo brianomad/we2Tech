@@ -10,7 +10,7 @@
     "build": "NODE_OPTIONS=--openssl-legacy-provider next build",
     "serve": "NODE_OPTIONS=--openssl-legacy-provider next start",
     "export": "next export",
-    "postbuild": "next-sitemap",
+    "postbuild": "next-sitemap && node scripts/generate-feed.js",
     "lint:content": "node scripts/blog-bot/lint.js",
     "blog:ingest": "node scripts/blog-bot/index.js",
     "blog:smoke": "BLOG_BOT_SMOKE=1 node scripts/blog-bot/index.js",

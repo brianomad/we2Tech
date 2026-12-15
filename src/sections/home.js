@@ -2,7 +2,6 @@
 import { jsx, Container, Box, Heading, Text, Button } from 'theme-ui';
 import { motion } from 'framer-motion';
 
-import BannerImg from 'assets/we2Tech/home.png';
 import { FaWhatsapp } from 'react-icons/fa';
 import { useLocale, localizedPath } from '../locales';
 import { usePrefersReducedMotion, fadeUp, staggerChildren } from '../components/motion';
@@ -13,7 +12,18 @@ export default function Home() {
 
   return (
     <section id="home" sx={styles.section}>
-      <Container>
+      <img
+        src="/images/home-hero.jpg"
+        alt=""
+        aria-hidden="true"
+        width="1600"
+        height="900"
+        loading="eager"
+        decoding="async"
+        sx={styles.heroBg}
+      />
+      <Box sx={styles.heroOverlay} />
+      <Container sx={styles.heroContainer}>
         <motion.div
           variants={staggerChildren}
           initial={reduced ? false : 'hidden'}
@@ -58,10 +68,7 @@ const styles = {
     pt: [120, null, 140, 160],
     pb: [40, null, 60],
     overflow: 'hidden',
-    backgroundImage: `linear-gradient(180deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.84) 55%, rgba(255,255,255,0.9) 100%), url(${BannerImg})`,
-    backgroundSize: 'cover, cover',
-    backgroundPosition: 'center, center',
-    backgroundRepeat: 'no-repeat, no-repeat',
+    backgroundColor: '#fff',
     '::before, ::after': {
       content: '""',
       position: 'absolute',
@@ -85,6 +92,30 @@ const styles = {
       backgroundColor: 'rgba(0,255,255,0.08)',
       animation: 'we2Glow 11s ease-in-out infinite',
     },
+  },
+  heroBg: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+    display: 'block',
+    zIndex: 0,
+  },
+  heroOverlay: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    background:
+      'linear-gradient(180deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.84) 55%, rgba(255,255,255,0.9) 100%)',
+    zIndex: 0,
+  },
+  heroContainer: {
+    position: 'relative',
+    zIndex: 1,
   },
   textBox: {
     position: 'relative',

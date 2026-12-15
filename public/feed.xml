@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>we2Tech Insights</title>
+    <link>https://we2tech.pro/blog</link>
+    <description>Practical guides on app development, web development and technology strategy.</description>
+    <language>en-HK</language>
+    <atom:link href="https://we2tech.pro/feed.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Single Page vs Multi-Page Websites: Which Is Right?</title>
+      <link>https://we2tech.pro/blog/single-page-vs-multi-page-websites</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/single-page-vs-multi-page-websites</guid>
+      <description>One long scroll or many separate pages? How to choose between a single-page site and a multi-page site for your Hong Kong business.</description>
+      <category>Web</category>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>How to Set Up Online Payments on Your Hong Kong Website</title>
+      <link>https://we2tech.pro/blog/how-to-set-up-online-payments-on-your-hong-kong-website</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/how-to-set-up-online-payments-on-your-hong-kong-website</guid>
+      <description>A guide to taking payments in Hong Kong — card gateways, PayMe, FPS, AlipayHK and Octopus, and what to check before you choose.</description>
+      <category>Web</category>
+      <pubDate>Tue, 01 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>What Is a Headless CMS and Does My Business Need One?</title>
+      <link>https://we2tech.pro/blog/what-is-a-headless-cms-and-does-my-business-need-one</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/what-is-a-headless-cms-and-does-my-business-need-one</guid>
+      <description>Headless CMS is a common buzzword in web development. A plain-language explanation of what it is, when it helps, and when a normal CMS is fine.</description>
+      <category>Web</category>
+      <pubDate>Sun, 15 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Next.js vs React: Choosing a Framework for Your Hong Kong Startup</title>
+      <link>https://we2tech.pro/blog/nextjs-vs-react-for-hong-kong-startups</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/nextjs-vs-react-for-hong-kong-startups</guid>
+      <description>React builds your interface; Next.js adds structure, speed and SEO. What the difference means for a startup building its first web product.</description>
+      <category>Web</category>
+      <pubDate>Sun, 15 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Does Your Business Still Need a Website in 2026?</title>
+      <link>https://we2tech.pro/blog/does-your-business-still-need-a-website-in-2026</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/does-your-business-still-need-a-website-in-2026</guid>
+      <description>With social media and WhatsApp doing so much, does a small Hong Kong business still need its own website? The short answer is yes, and here is why.</description>
+      <category>Web</category>
+      <pubDate>Sun, 01 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>How to Write Website Content That Converts</title>
+      <link>https://we2tech.pro/blog/how-to-write-website-content-that-converts</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/how-to-write-website-content-that-converts</guid>
+      <description>Visitors do not read your website, they scan it. Here is how to write homepage and service content that turns scrollers into enquiries.</description>
+      <category>Web</category>
+      <pubDate>Sun, 01 Nov 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Website Design vs Website Development: What's the Difference?</title>
+      <link>https://we2tech.pro/blog/website-design-vs-website-development</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/website-design-vs-website-development</guid>
+      <description>Design and development are two different jobs that people treat as one. Here is what each does, why both matter, and how to brief them properly.</description>
+      <category>Web</category>
+      <pubDate>Thu, 15 Oct 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>How to Make Your Website Load Faster in Hong Kong</title>
+      <link>https://we2tech.pro/blog/how-to-make-your-website-load-faster-in-hong-kong</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/how-to-make-your-website-load-faster-in-hong-kong</guid>
+      <description>Slow websites lose customers in Hong Kong, where a second of delay matters. Practical steps to cut page load time and keep visitors on your site.</description>
+      <category>Web</category>
+      <pubDate>Thu, 15 Oct 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>How to Choose a Web Development Company in Hong Kong</title>
+      <link>https://we2tech.pro/blog/how-to-choose-a-web-development-company-in-hong-kong</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/how-to-choose-a-web-development-company-in-hong-kong</guid>
+      <description>A practical guide to picking a web development partner in Hong Kong — where to look, what to check, and the questions that reveal who is worth hiring.</description>
+      <category>Web</category>
+      <pubDate>Thu, 01 Oct 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>5 Things to Check Before You Launch Your Website</title>
+      <link>https://we2tech.pro/blog/things-to-check-before-you-launch-your-website</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/things-to-check-before-you-launch-your-website</guid>
+      <description>A pre-launch checklist for your new website — speed, mobile, forms, SEO and backups — so launch day does not become repair week.</description>
+      <category>Web</category>
+      <pubDate>Thu, 01 Oct 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>How Long Does It Take to Build a Website in Hong Kong?</title>
+      <link>https://we2tech.pro/blog/how-long-does-it-take-to-build-a-website-in-hong-kong</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/how-long-does-it-take-to-build-a-website-in-hong-kong</guid>
+      <description>Realistic timelines for building a website in Hong Kong — from a two-week landing page to a three-month custom build — and what actually slows a project down.</description>
+      <category>Web</category>
+      <pubDate>Tue, 15 Sep 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>7 Signs Your Business Website Needs a Redesign</title>
+      <link>https://we2tech.pro/blog/signs-your-business-website-needs-a-redesign</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/signs-your-business-website-needs-a-redesign</guid>
+      <description>Is your website costing you customers? These seven warning signs show when it is time to redesign your Hong Kong business website.</description>
+      <category>Web</category>
+      <pubDate>Tue, 15 Sep 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>How Much Does an eCommerce Website Cost in Hong Kong?</title>
+      <link>https://we2tech.pro/blog/how-much-does-ecommerce-website-cost-hong-kong</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/how-much-does-ecommerce-website-cost-hong-kong</guid>
+      <description>What an online shop really costs to build in Hong Kong in 2026 — platforms, custom builds, payment gateways and the hidden costs most quotes leave out.</description>
+      <category>Web</category>
+      <pubDate>Tue, 01 Sep 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>What to Look for in a Web Development Proposal</title>
+      <link>https://we2tech.pro/blog/what-to-look-for-in-a-web-development-proposal</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/what-to-look-for-in-a-web-development-proposal</guid>
+      <description>How to read a web development proposal so you can compare quotes fairly, spot missing scope and pick a partner who will actually deliver.</description>
+      <category>Web</category>
+      <pubDate>Tue, 01 Sep 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>How Much Does a Mobile App Cost in Hong Kong in 2026?</title>
+      <link>https://we2tech.pro/blog/how-much-does-mobile-app-cost-hong-kong</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/how-much-does-mobile-app-cost-hong-kong</guid>
+      <description>A realistic guide to mobile app development costs in Hong Kong in 2026. See what drives the price and what a typical MVP, mid-range and enterprise app really costs.</description>
+      <category>Mobile</category>
+      <pubDate>Sat, 01 Aug 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>React Native vs Flutter: Which Should You Choose?</title>
+      <link>https://we2tech.pro/blog/react-native-vs-flutter</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/react-native-vs-flutter</guid>
+      <description>React Native and Flutter are the two leading cross-platform frameworks in 2026. We compare performance, developer experience, ecosystem and cost to help you decide.</description>
+      <category>Mobile</category>
+      <pubDate>Wed, 15 Jul 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>How Much Does a Website Cost in Hong Kong in 2026?</title>
+      <link>https://we2tech.pro/blog/how-much-does-website-cost-hong-kong</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/how-much-does-website-cost-hong-kong</guid>
+      <description>Website pricing in Hong Kong explained: brochure sites, corporate websites and web applications. What you pay for and how to budget in 2026.</description>
+      <category>Web</category>
+      <pubDate>Wed, 01 Jul 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Mobile App vs Web App: Which Do You Need?</title>
+      <link>https://we2tech.pro/blog/mobile-app-vs-web-app</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/mobile-app-vs-web-app</guid>
+      <description>App or website? We break down the real differences between mobile apps and web apps — reach, cost, UX and offline — so you can decide with confidence.</description>
+      <category>Strategy</category>
+      <pubDate>Mon, 15 Jun 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>How to Choose a Software Development Company in Hong Kong</title>
+      <link>https://we2tech.pro/blog/choose-software-development-company-hong-kong</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/choose-software-development-company-hong-kong</guid>
+      <description>10 questions to ask before hiring an app or web development company in Hong Kong. A practical checklist to avoid expensive mistakes.</description>
+      <category>Strategy</category>
+      <pubDate>Mon, 01 Jun 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>How We Build Apps: The we2Tech Development Process</title>
+      <link>https://we2tech.pro/blog/app-development-process</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/app-development-process</guid>
+      <description>Inside the we2Tech delivery cycle: Discover, Define, Design, Build, Test, Launch, Improve. What happens at each stage and why it keeps projects on track.</description>
+      <category>Company</category>
+      <pubDate>Fri, 15 May 2026 00:00:00 GMT</pubDate>
+    </item>
+  </channel>
+</rss>

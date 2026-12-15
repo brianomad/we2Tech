@@ -11,6 +11,7 @@ export const servicesCopy = {
     learnMore: 'Learn more',
     allServices: 'All services',
     viewWork: 'View work',
+    industries: 'Industries',
     howWeWork: 'How we work',
     blurbs: [
       'Native and cross-platform apps for iOS and Android, built around real customer journeys.',
@@ -32,6 +33,7 @@ export const servicesCopy = {
     learnMore: '了解更多',
     allServices: '所有服務',
     viewWork: '查看案例',
+    industries: '行業',
     howWeWork: '我們的工作方式',
     blurbs: [
       '為 iOS 與 Android 建立原生及跨平台應用程式，圍繞真實的客戶旅程。',
@@ -53,6 +55,7 @@ export const servicesCopy = {
     learnMore: '了解更多',
     allServices: '全部服务',
     viewWork: '查看案例',
+    industries: '行业',
     howWeWork: '我们的工作方式',
     blurbs: [
       '为 iOS 与 Android 构建原生及跨平台应用，围绕真实的客户旅程。',

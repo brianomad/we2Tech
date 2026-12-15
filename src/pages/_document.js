@@ -22,15 +22,35 @@ class CustomDocument extends Document {
           <link rel="icon" href="/favicon.png" type="image/png" />
           <link rel="apple-touch-icon" href="/favicon.png" />
           <meta name="theme-color" content="#008B8B" />
-          <link rel="preconnect" href="https://fonts.googleapis.com" />
           <link
-            rel="preconnect"
-            href="https://fonts.gstatic.com"
+            rel="preload"
+            as="font"
+            type="font/woff2"
+            href="/fonts/ubuntu-400.woff2"
             crossOrigin="anonymous"
           />
           <link
-            rel="stylesheet"
-            href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@300;400;500;700&display=swap"
+            rel="preload"
+            as="font"
+            type="font/woff2"
+            href="/fonts/ubuntu-700.woff2"
+            crossOrigin="anonymous"
+          />
+          <link
+            rel="alternate"
+            type="application/rss+xml"
+            title="we2Tech Insights"
+            href="/feed.xml"
+          />
+          <style
+            dangerouslySetInnerHTML={{
+              __html: [
+                "@font-face{font-family:'Ubuntu';font-style:normal;font-weight:300;font-display:swap;src:url('/fonts/ubuntu-300.woff2') format('woff2');}",
+                "@font-face{font-family:'Ubuntu';font-style:normal;font-weight:400;font-display:swap;src:url('/fonts/ubuntu-400.woff2') format('woff2');}",
+                "@font-face{font-family:'Ubuntu';font-style:normal;font-weight:500;font-display:swap;src:url('/fonts/ubuntu-500.woff2') format('woff2');}",
+                "@font-face{font-family:'Ubuntu';font-style:normal;font-weight:700;font-display:swap;src:url('/fonts/ubuntu-700.woff2') format('woff2');}",
+              ].join(''),
+            }}
           />
           <noscript>
             <style>{`[data-reveal]{opacity:1!important;transform:none!important;}`}</style>

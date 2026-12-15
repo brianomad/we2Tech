@@ -18,10 +18,15 @@ export default function SEO({
   modifiedTime,
   noindex = false,
   canonical = true,
+  availableLocales,
 }) {
   const info = getLocaleInfo(locale);
   const localPath = localizedPath(locale, path);
   const url = `${SITE_URL}${localPath === '/' ? '/' : localPath}`;
+  const alternates =
+    availableLocales && availableLocales.length
+      ? LOCALES.filter((l) => availableLocales.includes(l.code))
+      : LOCALES;
 
   const metaData = [];
   if (description) metaData.push({ name: 'description', content: description });
@@ -59,7 +64,7 @@ export default function SEO({
     <Head>
       <title>{title}</title>
       {canonical ? <link rel="canonical" href={url} /> : null}
-      {LOCALES.map((l) => (
+      {alternates.map((l) => (
         <link
           key={l.code}
           rel="alternate"

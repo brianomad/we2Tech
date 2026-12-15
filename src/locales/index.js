@@ -173,6 +173,8 @@ const en = {
     similarText:
       'Talk to your technology partner in Hong Kong. Share your business goal and we will review your project — free of charge.',
     bookFree: 'Book a Free Consultation',
+    byline: 'By the we2Tech team',
+    relatedTitle: 'Related services',
   },
   switcher: {
     label: 'Language',
@@ -780,6 +782,8 @@ const zh = {
     similarTitle: '有類似的項目想法嗎？',
     similarText: '與您在香港的科技夥伴談談。分享您的業務目標，我們會免費審視您的項目。',
     bookFree: '預約免費諮詢',
+    byline: '由 we2Tech 團隊撰寫',
+    relatedTitle: '相關服務',
   },
   switcher: {
     label: '語言',
@@ -1379,6 +1383,8 @@ const zhCn = {
     similarTitle: '有类似的项目想法吗？',
     similarText: '与您在香港的科技伙伴聊聊。分享您的业务目标，我们会免费审视您的项目。',
     bookFree: '预约免费咨询',
+    byline: '由 we2Tech 团队撰写',
+    relatedTitle: '相关服务',
   },
   switcher: {
     label: '语言',
