@@ -5,7 +5,10 @@
  * every function here is a no-op, so local builds and previews stay clean.
  */
 
-const GA_ID = process.env.NEXT_PUBLIC_GA_ID;
+// Public measurement ID (it appears in the page HTML anyway). Override with
+// NEXT_PUBLIC_GA_ID in Vercel if you ever move to a different property.
+const DEFAULT_GA_ID = 'G-TFCZ9M5FFS';
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID || DEFAULT_GA_ID;
 
 export const isEnabled = () => Boolean(GA_ID && typeof window !== 'undefined');
 
