@@ -171,7 +171,19 @@ export default async function handler(req, res) {
   } catch (err) {
     // Log details server-side only; never leak SMTP internals to the client.
     console.error('Contact form: email send failed', err);
-    return res.status(500).json({ ok: false, message: 'Could not send your message' });
+    const code = err.code || '';
+    let reason = 'unknown';
+    if (code === 'EAUTH' || err.responseCode === 535) reason = 'auth';
+    else if (
+      ['ETIMEDOUT', 'ECONNECTION', 'ESOCKET', 'ENOTFOUND', 'EHOSTUNREACH', 'ECONNREFUSED'].includes(
+        code
+      )
+    ) {
+      reason = 'connection';
+    } else if (code === 'EENVELOPE') reason = 'sender';
+    return res
+      .status(500)
+      .json({ ok: false, message: 'Could not send your message', reason });
   }
 
   // Sheets failure must not fail the request: the enquiry email already went out.
