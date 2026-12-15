@@ -12,8 +12,21 @@ const GA_ID = process.env.NEXT_PUBLIC_GA_ID || DEFAULT_GA_ID;
 
 export const isEnabled = () => Boolean(GA_ID && typeof window !== 'undefined');
 
+export const enableGA = () => {
+  if (typeof window !== 'undefined' && GA_ID) {
+    window[`ga-disable-${GA_ID}`] = false;
+  }
+};
+
+export const disableGA = () => {
+  if (typeof window !== 'undefined' && GA_ID) {
+    window[`ga-disable-${GA_ID}`] = true;
+  }
+};
+
 export const initGA = () => {
   if (!isEnabled() || window.__ga4Ready) return;
+  enableGA();
 
   const script = document.createElement('script');
   script.async = true;

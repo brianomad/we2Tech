@@ -6,6 +6,8 @@ import theme from 'theme';
 import { initGA, logPageView } from 'analytics';
 import { LocaleProvider, getLocaleInfo } from '../locales';
 import SiteAnimations from '../components/site-animations';
+import CookieConsent from '../components/cookie-consent';
+import { getConsent } from '../analytics/consent';
 import 'react-multi-carousel/lib/styles.css';
 import 'react-modal-video/css/modal-video.min.css';
 import 'rc-drawer/assets/index.css';
@@ -19,10 +21,15 @@ function detectLocale(asPath) {
 
 export default function CustomApp({ Component, pageProps, router }) {
   useEffect(() => {
-    initGA();
-    logPageView();
-    Router.events.on('routeChangeComplete', logPageView);
-    return () => Router.events.off('routeChangeComplete', logPageView);
+    if (getConsent() === 'accepted') {
+      initGA();
+      logPageView();
+    }
+    const onRouteChange = () => {
+      if (getConsent() === 'accepted') logPageView();
+    };
+    Router.events.on('routeChangeComplete', onRouteChange);
+    return () => Router.events.off('routeChangeComplete', onRouteChange);
   }, []);
 
   const locale = detectLocale(router.asPath);
@@ -38,6 +45,7 @@ export default function CustomApp({ Component, pageProps, router }) {
       <StickyProvider>
         <LocaleProvider locale={locale}>
           <Component {...pageProps} />
+          <CookieConsent />
         </LocaleProvider>
       </StickyProvider>
     </ThemeProvider>

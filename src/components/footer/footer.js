@@ -8,6 +8,8 @@ import { useLocale, localizedPath } from '../../locales';
 import { getServicesCopy } from '../../locales/services-copy';
 import LanguageSwitcher from '../language-switcher';
 import { extraServices, EXTRA_SERVICE_SLUGS } from '../../data/extra-services';
+import { getCookieCopy } from '../../locales/cookie-copy';
+import { openCookieSettings } from '../cookie-consent';
 
 export default function Footer() {
   const { locale, t } = useLocale();
@@ -122,6 +124,13 @@ export default function Footer() {
         <Text sx={styles.copyright}>
           {t('footer.copyright', { year: new Date().getFullYear() })}
         </Text>
+        <Box
+          as="button"
+          type="button"
+          onClick={openCookieSettings}
+          sx={styles.cookieBtn}>
+          {getCookieCopy(locale).settings}
+        </Box>
       </Box>
     </footer>
   );
@@ -303,5 +312,22 @@ const styles = {
     fontSize: 1,
     fontFamily: 'Ubuntu',
     opacity: 0.9,
+  },
+  cookieBtn: {
+    display: 'inline-block',
+    mt: 2,
+    p: 0,
+    background: 'none',
+    border: 'none',
+    cursor: 'pointer',
+    color: 'white',
+    fontSize: 0,
+    fontFamily: 'Ubuntu',
+    textDecoration: 'underline',
+    opacity: 0.8,
+    '&:hover': {
+      opacity: 1,
+      color: 'cyan',
+    },
   },
 };
