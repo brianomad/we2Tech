@@ -84,7 +84,9 @@ const ContactUs = ({ showCaseCards = true, compact = false }: { showCaseCards?: 
         body: JSON.stringify(form)
       });
 
-      if (!rawResponse.ok) throw new Error('Server error');
+      if (!rawResponse.ok) {
+        throw { status: rawResponse.status };
+      }
 
       setStatus('success');
       setName('');
@@ -93,9 +95,11 @@ const ContactUs = ({ showCaseCards = true, compact = false }: { showCaseCards?: 
       setPhone('');
       setMessage('');
       setSelectedTypes([]);
-    } catch {
+    } catch (err) {
       setStatus('error');
-      setErrorMsg(t('contact.failed'));
+      setErrorMsg(
+        err && err.status === 429 ? t('contact.tooMany') : t('contact.failed')
+      );
     }
   };
 
@@ -175,7 +179,16 @@ const ContactUs = ({ showCaseCards = true, compact = false }: { showCaseCards?: 
           <Text sx={styles.successMsg}>{t('contact.success')}</Text>
         )}
         {status === 'error' && (
-          <Text sx={styles.errorMsg}>{errorMsg}</Text>
+          <Box>
+            <Text sx={styles.errorMsg}>{errorMsg}</Text>
+            <Text sx={styles.errorHelp}>
+              <a href="mailto:enquiry@we2tech.pro">enquiry@we2tech.pro</a>
+              {' · '}
+              <a href="https://wa.me/85253968435" target="_blank" rel="noopener noreferrer">
+                WhatsApp
+              </a>
+            </Text>
+          </Box>
         )}
         <Button sx={styles.submit} disabled={status === 'submitting'}>
           {status === 'submitting' ? t('contact.submitting') : t('contact.send')}
@@ -506,6 +519,19 @@ const styles = {
     marginTop: 15,
     textAlign: 'center' as const,
     fontFamily: 'Ubuntu'
+  },
+  errorHelp: {
+    display: 'block',
+    fontSize: 13,
+    marginTop: 6,
+    textAlign: 'center' as const,
+    color: 'text',
+    fontFamily: 'Ubuntu',
+    a: {
+      color: 'teal',
+      fontWeight: 700,
+      textDecoration: 'none'
+    }
   },
   submit: {
     marginTop: 20,

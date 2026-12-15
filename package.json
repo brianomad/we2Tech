@@ -18,7 +18,8 @@
     "translations:apply": "node scripts/blog-bot/apply-manual-translations.js",
     "cases:index": "node scripts/generate-indexable-cases.js",
     "demos:generate": "node scripts/generate-case-demos.js",
-    "demos:check": "node scripts/check-blueprints.js"
+    "demos:check": "node scripts/check-blueprints.js",
+    "check:smtp": "node scripts/check-smtp.js"
   },
   "dependencies": {
     "@emotion/react": "^11.10.4",
