@@ -1,6 +1,6 @@
 # SEO Worklog — we2tech.pro
 
-Last updated: 2026-12-17  
+Last updated: 2026-12-18  
 Site: https://we2tech.pro  
 Stack: Next.js 9.5 (Pages Router), locales `en` / `zh` / `zh-cn`  
 Repo: `brianomad/we2Tech` (master)
@@ -121,6 +121,7 @@ On-site SEO, technical SEO, content/IA, performance, analytics consent and conta
 - Sitemap contains 285 URLs.
 - `feed.xml` contains 23 items.
 - Spot-checked built HTML: FAQPage JSON-LD and visible FAQ content present on `/services/mobile-app-development`.
+- Reviews section enabled on home (all locales) and `/about` pages with 4 approved GBP reviews; built HTML contains the review cards, Google link and `ItemList` + 4 `Review` schema nodes per page. Exact dates were omitted because Google only shows relative ages; the 5th review was excluded because the available text was a Google translation, not the reviewer's original words.
 
 ## Relevant files / scripts
 
@@ -143,10 +144,10 @@ On-site SEO, technical SEO, content/IA, performance, analytics consent and conta
 ## Manual / owner actions still required
 
 - [ ] Rotate exposed Gmail App Password, update Vercel `SMTP_PASS` (Secret), redeploy and test `/contact`.
-- [ ] Confirm Search Console `sitemap.xml` shows Success / discovered count and review Indexing → Pages reasons.
+- [x] Confirm Search Console `sitemap.xml` shows Success / discovered count and review Indexing → Pages reasons. (owner confirmed; continue monitoring discovered URLs toward ~285)
 - [ ] Confirm Bing Webmaster Tools discovers sitemap URLs after processing.
-- [ ] Fix directory profile inconsistencies: DesignRush contact email typo, founding year, hourly rate, GoodFirms country = Hong Kong SAR.
-- [ ] Provide GBP public link + 3–5 approved review texts to enable the reviews section.
+- [x] Fix directory profile inconsistencies: DesignRush contact email typo, founding year, hourly rate, GoodFirms country = Hong Kong SAR. (owner confirmed)
+- [x] Provide GBP public link + 3–5 approved review texts to enable the reviews section. (4 reviews enabled; 5th excluded — needs original untranslated text if it should be added)
 - [ ] Provide approved team names/roles/bios/photos to enable `/team` and named author bylines.
 - [ ] Provide PageSpeed Insights / field data if further CWV tuning is needed.
 

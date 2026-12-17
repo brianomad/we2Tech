@@ -8,11 +8,34 @@
 // Each review shape:
 // { name: 'First name or initials', rating: 5, text: '...', date: '2026-12-01' }
 //
-// Until googleUrl and at least one review are provided, the section renders
-// nothing and adds no structured data.
+// Dates are omitted here because Google only shows relative ages
+// ("3 years ago", "2 years ago"). Do not guess an exact date.
+// Review text is kept in the reviewer's original language; do not
+// translate a review and present the translation as the review itself.
 export const reviewsData = {
-  googleUrl: '',
-  reviews: [],
+  googleUrl: 'https://maps.app.goo.gl/wXp7nY4eehW1LuKb9',
+  reviews: [
+    {
+      name: 'Kevin Lee',
+      rating: 5,
+      text: 'Good services and helpful for my all project requirements.',
+    },
+    {
+      name: 'Naomi Tang',
+      rating: 5,
+      text: 'helpful and friendly staff',
+    },
+    {
+      name: 'justin lau',
+      rating: 5,
+      text: 'Useful and helpful information!',
+    },
+    {
+      name: 'Carol Lee',
+      rating: 5,
+      text: 'Good, good and very good!',
+    },
+  ],
 };
 
 export default reviewsData;
