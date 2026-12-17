@@ -3,6 +3,8 @@ import Layout from 'components/layout';
 import Head from 'next/head';
 import JsonLd from '../components/json-ld';
 import Home from '../sections/home';
+import Explore from '../sections/explore';
+import Reviews from '../components/reviews';
 import Stats from '../sections/stats';
 import TechStack from '../sections/techStack';
 import Instagram from '../sections/instagram';
@@ -14,7 +16,7 @@ export default function IndexPage() {
   return (
     <Layout>
       <Head>
-        <link rel="preload" as="image" href="/images/home-hero.jpg" />
+        <link rel="preload" as="image" href="/images/home-hero.webp" type="image/webp" />
       </Head>
       <SEO
         path="/"
@@ -22,6 +24,8 @@ export default function IndexPage() {
         description={t('seo.home.desc')} />
       <JsonLd type="organization" />
       <Home />
+      <Explore />
+      <Reviews />
       <Stats />
       <TechStack />
       <Instagram />

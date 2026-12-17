@@ -166,5 +166,29 @@
       <category>Company</category>
       <pubDate>Fri, 15 May 2026 00:00:00 GMT</pubDate>
     </item>
+    <item>
+      <title>IoT &amp; Hardware Product Development: A Practical Guide</title>
+      <link>https://we2tech.pro/blog/iot-hardware-product-development-guide</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/iot-hardware-product-development-guide</guid>
+      <description>How to plan a connected hardware product — from device selection and firmware to the mobile app, cloud backend, pilot build and support after launch.</description>
+      <category>Hardware &amp; IoT</category>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>WordPress or Custom Web Development? How to Decide</title>
+      <link>https://we2tech.pro/blog/wordpress-vs-custom-web-development</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/wordpress-vs-custom-web-development</guid>
+      <description>A practical comparison of WordPress and custom web apps — cost, content editing, integrations, security, performance and when it makes sense to move from one to the other.</description>
+      <category>Web</category>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
+    <item>
+      <title>Event App Checklist: What to Plan Before Launch</title>
+      <link>https://we2tech.pro/blog/event-app-checklist</link>
+      <guid isPermaLink="true">https://we2tech.pro/blog/event-app-checklist</guid>
+      <description>A practical checklist for event apps and event technology — registration, agenda, check-in, notifications, networking, analytics, staff tools and on-site support.</description>
+      <category>Event Technology</category>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
   </channel>
 </rss>

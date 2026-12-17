@@ -159,6 +159,30 @@ export default function JsonLd({ type, items, service, post, event, locale = 'en
         acceptedAnswer: { '@type': 'Answer', text: answer },
       })),
     };
+  } else if (type === 'reviewItems' && items && items.length) {
+    data = {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      inLanguage: info.htmlLang,
+      itemListElement: items.map((review, i) => ({
+        '@type': 'Review',
+        position: i + 1,
+        name: review.name,
+        datePublished: review.date,
+        reviewRating: {
+          '@type': 'Rating',
+          ratingValue: review.rating,
+          bestRating: 5,
+        },
+        reviewBody: review.text,
+        author: { '@type': 'Person', name: review.name },
+        itemReviewed: {
+          '@type': 'Organization',
+          name: 'we2Tech Ltd',
+          url: SITE_URL,
+        },
+      })),
+    };
   } else if (type === 'service' && service) {
     data = {
       '@context': 'https://schema.org',
@@ -181,7 +205,13 @@ export default function JsonLd({ type, items, service, post, event, locale = 'en
       datePublished: post.date,
       dateModified: post.updated || post.date,
       url: post.url,
-      author: { '@type': 'Organization', name: 'we2Tech', url: SITE_URL },
+      author: post.authorMember
+        ? {
+            '@type': 'Person',
+            name: post.authorMember.name && (post.authorMember.name[locale] || post.authorMember.name.en),
+            url: `${SITE_URL}${localizedPath(locale, '/team')}`,
+          }
+        : { '@type': 'Organization', name: 'we2Tech', url: SITE_URL },
       publisher: { '@type': 'Organization', name: 'we2Tech Ltd', url: SITE_URL, logo: { '@type': 'ImageObject', url: `${SITE_URL}/favicon.png` } },
       mainEntityOfPage: { '@type': 'WebPage', '@id': post.url },
       inLanguage: info.htmlLang,

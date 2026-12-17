@@ -2,6 +2,7 @@ import SEO from 'components/seo';
 import Layout from 'components/layout';
 import JsonLd from '../components/json-ld';
 import Services from '../sections/services';
+import Explore from '../sections/explore';
 import { getServicesCopy } from '../locales/services-copy';
 
 export default function ServicesPage() {
@@ -16,6 +17,7 @@ export default function ServicesPage() {
           { name: 'Services', path: '/services' },
         ]} />
       <Services />
+      <Explore />
     </Layout>
   );
 }

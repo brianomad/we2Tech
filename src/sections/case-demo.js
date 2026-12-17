@@ -47,15 +47,21 @@ export default function CaseDemo({ item, locale, t, tagNames = {}, demoCopy }) {
 
         <Box sx={styles.hero}>
           <Box sx={styles.heroBg}>
-            <img
-              src={`/images/cases/case-${item.id}.jpg`}
-              srcSet={`/images/cases/case-${item.id}-400.jpg 400w, /images/cases/case-${item.id}.jpg 800w`}
-              sizes="100vw"
-              alt={`${item.title} project`}
-              width="800"
-              height="500"
-              sx={styles.heroImg}
-            />
+            <picture sx={styles.picture}>
+              <source
+                srcSet={`/images/cases/case-${item.id}-400.webp 400w, /images/cases/case-${item.id}.webp 800w`}
+                sizes="100vw"
+                type="image/webp" />
+              <img
+                src={`/images/cases/case-${item.id}.jpg`}
+                srcSet={`/images/cases/case-${item.id}-400.jpg 400w, /images/cases/case-${item.id}.jpg 800w`}
+                sizes="100vw"
+                alt={`${item.title} project`}
+                width="800"
+                height="500"
+                sx={styles.heroImg}
+              />
+            </picture>
             <Box sx={styles.heroOverlay} />
           </Box>
           <Box sx={styles.heroContent}>
@@ -180,6 +186,10 @@ const styles = {
     position: 'absolute',
     inset: 0,
     overflow: 'hidden',
+  },
+  picture: {
+    display: 'block',
+    width: '100%',
   },
   heroImg: {
     width: '100%',

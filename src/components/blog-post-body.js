@@ -6,6 +6,7 @@ import SectionHeader from '../components/section-header';
 import { useLocale, localizedPath } from '../locales';
 import { extraServices, EXTRA_SERVICE_SLUGS } from '../data/extra-services';
 import { postsByLocale } from '../data/blog-data';
+import { getTeamMember } from '../data/team';
 
 function Block({ block, index }) {
   if (block.type === 'h2') {
@@ -25,6 +26,11 @@ function Block({ block, index }) {
 
 export default function PostBody({ post }) {
   const { locale, t } = useLocale();
+  const authorMember = post.author ? getTeamMember(post.author) : null;
+  const localize = (value) =>
+    (value && (value[locale] || value.en)) || '';
+  const authorName = authorMember ? localize(authorMember.name) : t('nav.about');
+  const authorPath = authorMember ? '/team' : '/about';
   const related = [
     { slug: 'mobile-app-development', label: t('serviceNames.0') },
     { slug: 'web-app-development', label: t('serviceNames.1') },
@@ -64,8 +70,8 @@ export default function PostBody({ post }) {
           </Box>
           <Text as="p" sx={styles.byline}>
             {t('post.byline')} ·{' '}
-            <Link href={localizedPath(locale, '/about')} passHref>
-              <a sx={styles.bylineLink}>{t('nav.about')}</a>
+            <Link href={localizedPath(locale, authorPath)} passHref>
+              <a sx={styles.bylineLink}>{authorName}</a>
             </Link>
           </Text>
         </Reveal>

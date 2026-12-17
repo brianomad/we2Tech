@@ -147,6 +147,28 @@ const content = {
       a: 'Discovery and requirements mapping -> design -> development -> UAT, launch, analytics and support.',
     },
   ],
+  faq: [
+    {
+      q: 'How much does a website or web app cost in Hong Kong?',
+      a: 'A marketing website is typically smaller than a customer portal, booking system or eCommerce platform. Cost depends on pages, integrations, content management needs and custom workflows. We provide a clear, itemised quote after discovery.',
+    },
+    {
+      q: 'Should I use WordPress or a custom web app?',
+      a: 'WordPress suits content-led sites your team needs to update often. A custom web app (React/Next.js with a backend) is better for portals, dashboards, bookings, permissions and integrations. We recommend the simplest option that fits your workflow.',
+    },
+    {
+      q: 'Will the website be mobile-friendly and SEO-ready?',
+      a: 'Yes. We build responsive layouts, fast-loading pages, clean metadata, structured data and crawlable navigation so the site works well on mobile and can be indexed by search engines.',
+    },
+    {
+      q: 'Can you connect the website to payments, CRM or other systems?',
+      a: 'Yes. We integrate websites with payment gateways, CRM, email marketing, booking engines, inventory systems and third-party APIs.',
+    },
+    {
+      q: 'Who manages the website after launch?',
+      a: 'We can hand over a CMS your team can edit, or provide a maintenance plan covering hosting, updates, security, backups and ongoing improvements.',
+    },
+  ],
   cta: {
     title: 'Need a website or portal that actually works for you?',
     text: 'Tell us about your business, users and goals. We will define a practical web platform your team can run with confidence.',

@@ -91,16 +91,22 @@ export default function Cases() {
             <Reveal key={item.id} delay={(index % 3) * 0.08}>
               <Box sx={styles.card} onClick={() => openDemo(item)}>
                 <Box sx={styles.cardImageBg}>
-                  <img
-                    src={`/images/cases/case-${item.id}.jpg`}
-                    srcSet={`/images/cases/case-${item.id}-400.jpg 400w, /images/cases/case-${item.id}.jpg 800w`}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    alt={`${item.title} — interactive demo`}
-                    width="800"
-                    height="500"
-                    loading="lazy"
-                    sx={styles.cardImg}
-                  />
+                  <picture sx={styles.picture}>
+                    <source
+                      srcSet={`/images/cases/case-${item.id}-400.webp 400w, /images/cases/case-${item.id}.webp 800w`}
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      type="image/webp" />
+                    <img
+                      src={`/images/cases/case-${item.id}.jpg`}
+                      srcSet={`/images/cases/case-${item.id}-400.jpg 400w, /images/cases/case-${item.id}.jpg 800w`}
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      alt={`${item.title} — interactive demo`}
+                      width="800"
+                      height="500"
+                      loading="lazy"
+                      sx={styles.cardImg}
+                    />
+                  </picture>
                   <Box sx={styles.cardImgOverlay} />
                 </Box>
                 <Text sx={styles.refNote}>{t('cases.photo')}</Text>
@@ -267,6 +273,10 @@ const styles = {
     backgroundSize: 'cover',
     backgroundPosition: 'center',
     borderRadius: 12,
+  },
+  picture: {
+    display: 'block',
+    width: '100%',
   },
   cardImg: {
     width: '100%',

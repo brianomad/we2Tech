@@ -5,6 +5,7 @@ import { FaCheck, FaArrowRight } from 'react-icons/fa';
 import Layout from 'components/layout';
 import SEO from 'components/seo';
 import JsonLd from './json-ld';
+import ServiceRelatedLinks from './service-related-links';
 import Reveal from './reveal';
 import { useLocale, localizedPath } from '../locales';
 import { getServicesCopy } from '../locales/services-copy';
@@ -176,6 +177,7 @@ export default function SimpleServicePage({ content }) {
           </Box>
 
           <Reveal>
+          <ServiceRelatedLinks slug={slug} />
           <Box sx={styles.cta}>
             <Heading as="h2" sx={styles.ctaTitle}>{content.cta.title}</Heading>
             <Text as="p" sx={styles.ctaText}>{content.cta.text}</Text>

@@ -2,6 +2,7 @@ import SEO from 'components/seo';
 import Layout from 'components/layout';
 import JsonLd from '../../../components/json-ld';
 import { postsByLocale } from '../../../data/blog-data';
+import { getTeamMember } from '../../../data/team';
 import PostBody from '../../../components/blog-post-body';
 import { useLocale, localizedPath } from '../../../locales';
 
@@ -17,7 +18,10 @@ export default function LocaleBlogPost({ post }) {
         description={post.description}
         type="article"
         publishedTime={post.date} />
-      <JsonLd type="article" locale={locale} post={{ ...post, url }} />
+      <JsonLd
+        type="article"
+        locale={locale}
+        post={{ ...post, url, authorMember: getTeamMember(post.author) }} />
       <JsonLd
         type="breadcrumb"
         locale={locale}

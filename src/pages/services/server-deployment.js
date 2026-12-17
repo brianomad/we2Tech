@@ -13,9 +13,9 @@ const content = {
   seo: {
     title: 'Server Deployment & Cloud Hosting Hong Kong | we2Tech',
     description:
-      'Cloud server deployment and hosting in Hong Kong. CI/CD pipelines, domains and SSL, database and storage setup, monitoring, backups and security hardening.',
+      'Server deployment and cloud hosting in Hong Kong: AWS/GCP/Azure setup, server migration, CI/CD, SSL, databases, monitoring, backups and security hardening.',
     keywords:
-      'server deployment Hong Kong, cloud hosting, cloud server, AWS, CI/CD, SSL, database, deployment',
+      'server deployment Hong Kong, cloud server setup, server migration Hong Kong, cloud hosting, AWS, GCP, Azure, CI/CD, SSL, database, monitoring',
     path: '/services/server-deployment',
   },
   hero: {
@@ -86,6 +86,7 @@ const content = {
     slogan: 'The building blocks we configure before your system goes live.',
     items: [
       'Cloud Hosting',
+      'Server Migration',
       'Domains & SSL',
       'Backend Services',
       'Database Setup',
@@ -105,7 +106,7 @@ const content = {
     items: [
       {
         title: 'Assess',
-        text: 'Review your current setup, traffic, security needs and operational constraints.',
+        text: 'Review your current setup, traffic, security needs, cloud cost and operational constraints, including any migration risks.',
       },
       {
         title: 'Design',
@@ -137,6 +138,28 @@ const content = {
     {
       q: 'How does a project usually start?',
       a: 'Current setup review -> target architecture design -> deployment -> validation and monitoring.',
+    },
+  ],
+  faq: [
+    {
+      q: 'Which cloud provider do you recommend — AWS, GCP, Azure or others?',
+      a: 'It depends on your workload, region, budget and team familiarity. We commonly deploy on AWS, Google Cloud, Azure, Alibaba Cloud and DigitalOcean, and we pick the option that fits your traffic and cost goals.',
+    },
+    {
+      q: 'Can you migrate our existing server with minimal downtime?',
+      a: 'Yes. We plan migrations with a staging environment, data sync, cutover checklist and rollback plan to keep downtime as short as possible.',
+    },
+    {
+      q: 'Do you set up CI/CD so releases are automated?',
+      a: 'Yes. We configure CI/CD pipelines so tested changes deploy consistently, with release checks and an easy rollback path when needed.',
+    },
+    {
+      q: 'How do you handle security and backups?',
+      a: 'We apply least-privilege access, secrets management, firewall rules, HTTPS, monitoring and scheduled backups. We also verify restore paths so backups are actually usable.',
+    },
+    {
+      q: 'Can you support our system after deployment?',
+      a: 'Yes. We offer ongoing maintenance covering monitoring, alerts, security updates, backup checks, cost review and incident response.',
     },
   ],
   cta: {

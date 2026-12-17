@@ -2,6 +2,7 @@ import SEO from 'components/seo';
 import Layout from 'components/layout';
 import JsonLd from '../../components/json-ld';
 import posts from '../../data/blog-data.json';
+import { getTeamMember } from '../../data/team';
 import PostBody from '../../components/blog-post-body';
 
 export default function BlogPost({ post }) {
@@ -16,7 +17,8 @@ export default function BlogPost({ post }) {
         publishedTime={post.date} />
       <JsonLd
         type="article"
-        post={{ ...post, url }} />
+        locale="en"
+        post={{ ...post, url, authorMember: getTeamMember(post.author) }} />
       <JsonLd
         type="breadcrumb"
         items={[

@@ -17,6 +17,7 @@ const en = {
     contact: 'CONTACT',
     about: 'ABOUT',
     careers: 'CAREERS',
+    team: 'TEAM',
   },
   serviceNames: [
     'Mobile App Development',
@@ -640,6 +641,7 @@ const zh = {
     contact: '聯絡我們',
     about: '關於',
     careers: '招聘',
+    team: '團隊',
   },
   serviceNames: [
     '行動應用程式開發',
@@ -1243,6 +1245,7 @@ const zhCn = {
     contact: '联系我们',
     about: '关于',
     careers: '招聘',
+    team: '團隊',
   },
   serviceNames: [
     '移动应用开发',

@@ -69,6 +69,10 @@ export default function Footer() {
                 <a>{t('nav.careers')}</a>
               </Link>
               <span>·</span>
+              <Link passHref href={localizedPath(locale, '/team')}>
+                <a>{t('nav.team')}</a>
+              </Link>
+              <span>·</span>
               <Link passHref href={localizedPath(locale, '/services')}>
                 <a>{getServicesCopy(locale).allServices}</a>
               </Link>

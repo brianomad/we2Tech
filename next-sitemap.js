@@ -5,6 +5,7 @@ const blogByLocale = {
 };
 const events = require('./src/data/events.json');
 const indexableCases = require('./src/data/indexable-cases.json');
+const teamMembers = require('./src/data/team.json');
 
 const eventsEmpty = !Array.isArray(events) || events.length === 0;
 const indexableCaseSlugs = new Set(indexableCases.slugs || []);
@@ -28,6 +29,9 @@ module.exports = {
     // An empty events page is thin content; keep it out of the sitemap until
     // there is something to index.
     if (eventsEmpty && rest === '/events') return null;
+
+    // The team page is noindex until named profiles are approved.
+    if (!teamMembers.length && rest === '/team') return null;
 
     let changefreq = 'monthly';
     let priority = 0.6;

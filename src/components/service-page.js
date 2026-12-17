@@ -3,6 +3,7 @@ import { jsx } from 'theme-ui';
 import Layout from 'components/layout';
 import SEO from 'components/seo';
 import JsonLd from './json-ld';
+import ServiceRelatedLinks from './service-related-links';
 import { useLocale } from '../locales';
 import {
   ServiceHero,
@@ -59,7 +60,16 @@ export default function ServicePage({ content }) {
         steps={content.process.items}
         dark={content.process.dark} />
       <DirectAnswers items={content.directAnswers} />
-      {content.faq && content.faq.length > 0 && <ServiceFAQ items={content.faq} />}
+      {content.faq && content.faq.length > 0 && (
+        <>
+          <JsonLd
+            type="faqItems"
+            locale={locale}
+            items={content.faq.map((item) => ({ question: item.q, answer: item.a }))} />
+          <ServiceFAQ items={content.faq} />
+        </>
+      )}
+      <ServiceRelatedLinks slug={(content.seo.path || '').split('/').pop()} />
       {content.cta && <ServiceCTA title={content.cta.title} text={content.cta.text} />}
     </Layout>
   );

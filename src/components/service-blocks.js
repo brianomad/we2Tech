@@ -1,7 +1,7 @@
 /** @jsx jsx */
 import { jsx, Container, Grid, Box, Text, Button, Image } from 'theme-ui';
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion } from 'framer-motion';
 import Reveal from './reveal';
 import SectionHeader from './section-header';
 import { IoIosArrowDown } from 'react-icons/io';
@@ -174,25 +174,21 @@ export function DirectAnswers({ items }) {
                   sx={styles.questionRow}
                   onClick={() => setOpen(open === index ? null : index)}
                   role="button"
-                  aria-expanded={open === index}>
+                  aria-expanded={open === index}
+                  aria-controls={`direct-answer-${index}`}>
                   <Text sx={styles.question}>{item.q}</Text>
                   <Box sx={{ ...styles.arrow, ...(open === index ? styles.arrowOpen : {}) }}>
                     <IoIosArrowDown />
                   </Box>
                 </Box>
-                <AnimatePresence initial={false}>
-                  {open === index && (
-                    <motion.div
-                      key="answer"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3, ease: 'easeOut' }}
-                      style={{ overflow: 'hidden' }}>
-                      <Text sx={styles.answer}>{item.a}</Text>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <Box
+                  id={`direct-answer-${index}`}
+                  sx={{
+                    ...styles.answerWrap,
+                    ...(open === index ? styles.answerOpen : {}),
+                  }}>
+                  <Text sx={styles.answer}>{item.a}</Text>
+                </Box>
               </Box>
             </Reveal>
           ))}
@@ -221,25 +217,21 @@ export function ServiceFAQ({ items }) {
                   sx={styles.questionRow}
                   onClick={() => setOpen(open === index ? null : index)}
                   role="button"
-                  aria-expanded={open === index}>
+                  aria-expanded={open === index}
+                  aria-controls={`faq-answer-${index}`}>
                   <Text sx={styles.question}>{item.q}</Text>
                   <Box sx={{ ...styles.arrow, ...(open === index ? styles.arrowOpen : {}) }}>
                     <IoIosArrowDown />
                   </Box>
                 </Box>
-                <AnimatePresence initial={false}>
-                  {open === index && (
-                    <motion.div
-                      key="answer"
-                      initial={{ height: 0, opacity: 0 }}
-                      animate={{ height: 'auto', opacity: 1 }}
-                      exit={{ height: 0, opacity: 0 }}
-                      transition={{ duration: 0.3, ease: 'easeOut' }}
-                      style={{ overflow: 'hidden' }}>
-                      <Text sx={styles.answer}>{item.a}</Text>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
+                <Box
+                  id={`faq-answer-${index}`}
+                  sx={{
+                    ...styles.answerWrap,
+                    ...(open === index ? styles.answerOpen : {}),
+                  }}>
+                  <Text sx={styles.answer}>{item.a}</Text>
+                </Box>
               </Box>
             </Reveal>
           ))}
@@ -597,6 +589,16 @@ const styles = {
   },
   arrowOpen: {
     transform: 'rotate(180deg)',
+  },
+  answerWrap: {
+    maxHeight: 0,
+    opacity: 0,
+    overflow: 'hidden',
+    transition: 'max-height 0.3s ease, opacity 0.3s ease',
+  },
+  answerOpen: {
+    maxHeight: '600px',
+    opacity: 1,
   },
   answer: {
     px: 4,

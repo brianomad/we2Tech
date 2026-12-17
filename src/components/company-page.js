@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Layout from 'components/layout';
 import SEO from 'components/seo';
 import JsonLd from './json-ld';
+import Reviews from './reviews';
 import Reveal from './reveal';
 import { useLocale, localizedPath } from '../locales';
 
@@ -43,6 +44,8 @@ export default function CompanyPage({ content, path, crumb }) {
               </Box>
             </Reveal>
           ))}
+
+          <Reviews />
 
           <Reveal>
             <Box sx={styles.cta}>

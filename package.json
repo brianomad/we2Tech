@@ -19,7 +19,8 @@
     "cases:index": "node scripts/generate-indexable-cases.js",
     "demos:generate": "node scripts/generate-case-demos.js",
     "demos:check": "node scripts/check-blueprints.js",
-    "check:smtp": "node scripts/check-smtp.js"
+    "check:smtp": "node scripts/check-smtp.js",
+    "images:webp": "python3 scripts/generate-webp.py"
   },
   "dependencies": {
     "@emotion/react": "^11.10.4",

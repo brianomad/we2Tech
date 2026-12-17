@@ -1336,5 +1336,263 @@
         "text": "Every project follows this cycle, whether it is a mobile app, website, UI/UX redesign or cloud deployment. Have a project in mind? Start with a free consultation."
       }
     ]
+  },
+  {
+    "slug": "iot-hardware-product-development-guide",
+    "title": "IoT & Hardware Product Development: A Practical Guide",
+    "description": "How to plan a connected hardware product — from device selection and firmware to the mobile app, cloud backend, pilot build and support after launch.",
+    "category": "Hardware & IoT",
+    "tags": [
+      "IoT",
+      "hardware",
+      "firmware",
+      "prototype",
+      "product development"
+    ],
+    "content": [
+      {
+        "type": "p",
+        "text": "Connected hardware projects fail when the device, app and cloud are planned separately. Treat them as one product. The device is not the deliverable — the complete experience around it is."
+      },
+      {
+        "type": "h2",
+        "text": "Start with the outcome"
+      },
+      {
+        "type": "p",
+        "text": "Define what the product must do: what it senses, what it controls, who uses it and what happens when something goes wrong. This decides the hardware, connectivity and software long before you pick components."
+      },
+      {
+        "type": "h2",
+        "text": "Choose connectivity deliberately"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "Bluetooth Low Energy for nearby phone-controlled devices and low power sensors",
+          "Wi-Fi for devices that sit on a network and report directly to a cloud backend",
+          "Cellular / NB-IoT for remote assets where Wi-Fi is unavailable",
+          "LoRaWAN for low-power, low-data sensors spread over a wide area"
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Prototype before production tooling"
+      },
+      {
+        "type": "p",
+        "text": "A pilot build uses off-the-shelf boards and 3D-printed housings to test the workflow, firmware and app together. It is much cheaper to change a sensor or a screen flow at this stage than after tooling."
+      },
+      {
+        "type": "h2",
+        "text": "Plan firmware updates and security"
+      },
+      {
+        "type": "p",
+        "text": "Decide early how devices receive firmware updates, how credentials are stored and what happens when a device is lost. Remote logging, secure bootstrapping and version tracking save expensive support trips later."
+      },
+      {
+        "type": "h2",
+        "text": "Build the app and cloud with the device"
+      },
+      {
+        "type": "p",
+        "text": "The mobile app handles onboarding, status, controls and alerts. The cloud backend handles device identity, data storage, dashboards and integrations. Design the APIs jointly so the three layers stay consistent."
+      },
+      {
+        "type": "h2",
+        "text": "Test the real environment"
+      },
+      {
+        "type": "p",
+        "text": "Test battery life, signal quality, temperature, enclosure fit and user behaviour in the place the product will actually be used. Lab success alone does not predict field success."
+      },
+      {
+        "type": "h2",
+        "text": "A practical next step"
+      },
+      {
+        "type": "p",
+        "text": "If you are planning a connected product in Hong Kong or abroad, a short feasibility workshop can settle the connectivity, component and app approach before you commit to tooling. The we2Tech team works across hardware, mobile apps, cloud and deployment, so you get one accountable team rather than three vendors pointing at each other."
+      }
+    ],
+    "date": "2026-12-17",
+    "readingTime": "4 min read"
+  },
+  {
+    "slug": "wordpress-vs-custom-web-development",
+    "title": "WordPress or Custom Web Development? How to Decide",
+    "description": "A practical comparison of WordPress and custom web apps — cost, content editing, integrations, security, performance and when it makes sense to move from one to the other.",
+    "category": "Web",
+    "tags": [
+      "WordPress",
+      "web development",
+      "CMS",
+      "custom development",
+      "website"
+    ],
+    "content": [
+      {
+        "type": "p",
+        "text": "WordPress and custom development are not rivals; they solve different problems. The right answer depends on what the site must do, not on which technology is more fashionable."
+      },
+      {
+        "type": "h2",
+        "text": "When WordPress is the right call"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "You mainly publish content: pages, articles, products or news",
+          "Several non-technical staff need to edit content every week",
+          "You want a large theme/plugin ecosystem and fast initial delivery",
+          "Your workflows are close to standard CMS patterns"
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "When a custom web app is the right call"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "You need member portals, dashboards or role-based workflows",
+          "The site connects to internal systems, payments, booking or IoT data",
+          "You need predictable performance under heavy or unusual traffic",
+          "The interface is a product, not just a set of pages"
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Compare total cost, not launch cost"
+      },
+      {
+        "type": "p",
+        "text": "WordPress can be cheaper to start, but plugin licensing, maintenance, security updates and performance tuning add up. Custom development costs more up front, but avoids plugin conflicts and often becomes cheaper once the workflow is stable."
+      },
+      {
+        "type": "h2",
+        "text": "Security and maintenance"
+      },
+      {
+        "type": "p",
+        "text": "WordPress is widely targeted, so disciplined updates, hardened access and backups are essential. Custom apps have a smaller attack surface but still need patching, monitoring and backups. Neither option is maintenance-free."
+      },
+      {
+        "type": "h2",
+        "text": "You can move from WordPress to custom later"
+      },
+      {
+        "type": "p",
+        "text": "Many businesses start with WordPress to validate content and demand, then move to a custom React/Next.js app once the workflow is proven. Keeping content structured from day one makes that move much easier."
+      },
+      {
+        "type": "h2",
+        "text": "Not sure which way to go?"
+      },
+      {
+        "type": "p",
+        "text": "The we2Tech team builds both WordPress sites and custom web platforms in Hong Kong. Share your content, users and integrations and we will recommend the smallest approach that fits — not the biggest one."
+      }
+    ],
+    "date": "2026-12-17",
+    "readingTime": "4 min read"
+  },
+  {
+    "slug": "event-app-checklist",
+    "title": "Event App Checklist: What to Plan Before Launch",
+    "description": "A practical checklist for event apps and event technology — registration, agenda, check-in, notifications, networking, analytics, staff tools and on-site support.",
+    "category": "Event Technology",
+    "tags": [
+      "event app",
+      "event technology",
+      "check-in",
+      "notifications",
+      "analytics"
+    ],
+    "content": [
+      {
+        "type": "p",
+        "text": "An event app only feels simple when the hard work is done beforehand. Use this checklist to avoid the common failure points: bad check-in, silent notifications and a schedule nobody trusts."
+      },
+      {
+        "type": "h2",
+        "text": "Before the event"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "Confirm the audience and devices: iOS, Android, web or all three",
+          "Define registration fields, ticket types and payment/refund rules",
+          "Prepare an agenda with speakers, rooms and last-change handling",
+          "Decide how attendees log in: email link, QR code, badge or event code",
+          "Prepare push notification categories and an approval owner"
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Check-in and badge flow"
+      },
+      {
+        "type": "p",
+        "text": "The queue at the door is where events lose goodwill. Test QR scanning, duplicate detection, duplicate ticket handling and offline fallback. Give staff a simple admin view with search and manual override."
+      },
+      {
+        "type": "h2",
+        "text": "Agenda and room changes"
+      },
+      {
+        "type": "p",
+        "text": "Sessions move. Your app needs an easy way for organisers to publish changes and notify only the attendees affected. Never rely on a printed PDF as the single source of truth."
+      },
+      {
+        "type": "h2",
+        "text": "Engagement features"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "Polls and Q&A with moderation",
+          "Session bookmarks and personal schedules",
+          "Attendee networking with opt-in visibility",
+          "Sponsor pages, offers and lead capture",
+          "Photo gallery or social wall with moderation"
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Analytics and lead capture"
+      },
+      {
+        "type": "p",
+        "text": "Track session attendance, check-in rates, notification open rates and exhibitor lead scans. Agree who owns the data and how it is exported after the event."
+      },
+      {
+        "type": "h2",
+        "text": "On-site support"
+      },
+      {
+        "type": "p",
+        "text": "Plan a help desk, staff devices, spare batteries, printed backup QR codes and a named technical contact. Run a full dress rehearsal with real staff, not just the development team."
+      },
+      {
+        "type": "h2",
+        "text": "After the event"
+      },
+      {
+        "type": "p",
+        "text": "Export leads, send follow-up emails, review analytics and record what changed at the last minute. Those notes become the specification for next year's app."
+      },
+      {
+        "type": "h2",
+        "text": "Need an event app built?"
+      },
+      {
+        "type": "p",
+        "text": "we2Tech builds event apps and connected event systems in Hong Kong — registration, check-in, agenda, notifications, admin tools and post-event reporting. Tell us your event size and workflow and we will propose a practical first version."
+      }
+    ],
+    "date": "2026-12-17",
+    "readingTime": "4 min read"
   }
 ]

@@ -147,6 +147,28 @@ const content = {
       a: 'Discovery and requirements mapping -> UX and system flow design -> development -> UAT, launch, analytics and support.',
     },
   ],
+  faq: [
+    {
+      q: 'How much does it cost to build a mobile app in Hong Kong?',
+      a: 'Cost depends on scope, platforms (iOS, Android or cross-platform), integrations and backend complexity. A focused MVP is usually much smaller than a full operational platform. We provide an itemised quote after a short discovery call.',
+    },
+    {
+      q: 'Should I build native or cross-platform?',
+      a: 'We recommend native (Swift/Kotlin) when you need deep device performance or platform-specific features. For most business apps, React Native or Flutter delivers iOS and Android from one codebase with lower cost and faster delivery.',
+    },
+    {
+      q: 'Do you handle App Store and Google Play submission?',
+      a: 'Yes. We prepare store assets, configure signing, handle submission and review feedback, and set up analytics and crash monitoring before launch.',
+    },
+    {
+      q: 'Can the app connect to our existing systems?',
+      a: 'Yes. We integrate mobile apps with payment gateways, CRM, ERP, booking systems, IoT devices and custom APIs so the app fits your existing workflow.',
+    },
+    {
+      q: 'Do you provide support after launch?',
+      a: 'Yes. We offer maintenance plans covering monitoring, bug fixes, OS updates, security patches and feature improvements after the app goes live.',
+    },
+  ],
   cta: {
     title: 'Have a mobile app idea? Let\'s build it together.',
     text: 'Tell us about your app, users and business stage. We will help define the useful first version and the system it should grow into.',

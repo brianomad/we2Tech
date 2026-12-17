@@ -12,16 +12,19 @@ export default function Home() {
 
   return (
     <section id="home" sx={styles.section}>
-      <img
-        src="/images/home-hero.jpg"
-        alt=""
-        aria-hidden="true"
-        width="1600"
-        height="900"
-        loading="eager"
-        decoding="async"
-        sx={styles.heroBg}
-      />
+      <picture sx={styles.heroBg}>
+        <source srcSet="/images/home-hero.webp" type="image/webp" />
+        <img
+          src="/images/home-hero.jpg"
+          alt=""
+          aria-hidden="true"
+          width="1600"
+          height="900"
+          loading="eager"
+          decoding="async"
+          sx={styles.heroImg}
+        />
+      </picture>
       <Box sx={styles.heroOverlay} />
       <Container sx={styles.heroContainer}>
         <motion.div
@@ -99,9 +102,14 @@ const styles = {
     left: 0,
     width: '100%',
     height: '100%',
-    objectFit: 'cover',
     display: 'block',
     zIndex: 0,
+  },
+  heroImg: {
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+    display: 'block',
   },
   heroOverlay: {
     position: 'absolute',

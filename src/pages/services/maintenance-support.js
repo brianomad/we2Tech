@@ -135,6 +135,28 @@ const content = {
       a: 'System and ownership review -> scope and SLA agreement -> monitoring setup -> ongoing operation.',
     },
   ],
+  faq: [
+    {
+      q: 'What systems can you maintain?',
+      a: 'We support websites, web apps, mobile app backends, APIs, databases and cloud infrastructure — including systems built by other teams after a code and access review.',
+    },
+    {
+      q: 'Do you offer an SLA?',
+      a: 'Yes. We agree response and resolution targets based on issue severity and business impact, with a clear support channel and escalation path.',
+    },
+    {
+      q: 'Can you take over an app built by another vendor?',
+      a: 'Yes. We start with an audit of the codebase, hosting, access and risks, then stabilise monitoring/backups before taking ongoing support ownership.',
+    },
+    {
+      q: 'What happens when a critical issue occurs?',
+      a: 'Critical issues follow an agreed escalation flow: acknowledge, diagnose, mitigate/rollback if needed, fix, and report root cause and prevention steps.',
+    },
+    {
+      q: 'Is maintenance only bug fixes?',
+      a: 'No. It also includes security patches, dependency updates, backups, monitoring, performance checks and planned enhancements so the system stays healthy.',
+    },
+  ],
   cta: {
     title: 'Need reliable post-launch support?',
     text: 'Tell us what system you need supported and what a failure would cost you. We will shape a support plan that fits.',

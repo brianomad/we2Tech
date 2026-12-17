@@ -140,6 +140,28 @@ const content = {
       a: 'Research and user mapping -> structure and wireframes -> visual design -> prototype and handoff.',
     },
   ],
+  faq: [
+    {
+      q: 'What is the difference between UI and UX?',
+      a: 'UX (user experience) is how the product works — the flow, structure and ease of completing tasks. UI (user interface) is how it looks and feels — layout, typography, colour and components. Good products need both.',
+    },
+    {
+      q: 'Do you design for both mobile apps and websites?',
+      a: 'Yes. We design iOS/Android apps, responsive websites, web portals and admin dashboards, with design systems that keep screens consistent across platforms.',
+    },
+    {
+      q: 'What do I receive at the end of a design project?',
+      a: 'You receive organised design files (Figma), user flows, wireframes, high-fidelity screens, a clickable prototype and developer handoff notes/specs.',
+    },
+    {
+      q: 'Can you redesign an existing app or website?',
+      a: 'Yes. We can audit the current experience, identify friction points, and redesign key flows or the full product while keeping what already works.',
+    },
+    {
+      q: 'Do you also build the product after design?',
+      a: 'Yes. Our team can take the approved design into development (mobile, web, backend and deployment), which reduces handoff gaps and keeps the final product true to the design.',
+    },
+  ],
   cta: {
     title: 'Want an interface your users will love?',
     text: 'Tell us about your product and users. We will design a user-friendly interface that reflects your brand and drives results.',
