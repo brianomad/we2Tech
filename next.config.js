@@ -7,7 +7,7 @@ module.exports = {
   // broken production deploys before.
   webpack(config) {
     config.module.rules.push({
-      test: /\.(png|jpg|gif|svg|ico)$/,
+      test: /\.(png|jpe?g|gif|svg|ico|webp)$/,
       use: {
         loader: 'file-loader',
         options: {

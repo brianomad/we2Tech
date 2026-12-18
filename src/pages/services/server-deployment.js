@@ -1,5 +1,5 @@
 import ServicePage from '../../components/service-page';
-import BannerImg from 'assets/we2Tech/serverDeployment.png';
+import BannerImg from 'assets/we2Tech/serverDeployment.webp';
 import {
   FaCloudUploadAlt,
   FaServer,

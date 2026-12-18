@@ -138,6 +138,8 @@ export default function Header({ className }) {
             <Image
               src={Logo}
               alt="we2Tech — Hong Kong app and web development"
+              width="168"
+              height="42"
               sx={styles.logo} />
           </a>
         </Link>

@@ -1,5 +1,5 @@
 import ServicePage from '../../components/service-page';
-import BannerImg from 'assets/we2Tech/mobileAppDevelopment.png';
+import BannerImg from 'assets/we2Tech/mobileAppDevelopment.webp';
 import {
   FaMobileAlt,
   FaApple,

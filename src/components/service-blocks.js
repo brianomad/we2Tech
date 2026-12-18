@@ -46,7 +46,7 @@ export function ServiceHero({ eyebrow, title, slogan, image, backgroundImage, sh
       </Container>
       {image && !backgroundImage && (
         <Box sx={styles.heroImageBox}>
-          <Image src={image} alt={title} />
+          <Image src={image} alt={title} width="1080" height="1080" loading="eager" />
         </Box>
       )}
     </section>

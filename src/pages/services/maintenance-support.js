@@ -1,5 +1,5 @@
 import ServicePage from '../../components/service-page';
-import BannerImg from 'assets/we2Tech/maintenance.png';
+import BannerImg from 'assets/we2Tech/maintenance.webp';
 import {
   FaBug,
   FaHeartbeat,

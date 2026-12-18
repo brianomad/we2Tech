@@ -1,5 +1,5 @@
 import ServicePage from '../../components/service-page';
-import BannerImg from 'assets/we2Tech/UIUX.png';
+import BannerImg from 'assets/we2Tech/UIUX.webp';
 import {
   FaSearch,
   FaDrawPolygon,

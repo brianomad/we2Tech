@@ -1,5 +1,5 @@
 import ServicePage from '../../components/service-page';
-import BannerImg from 'assets/we2Tech/website.png';
+import BannerImg from 'assets/we2Tech/website.webp';
 import {
   FaGlobe,
   FaShoppingCart,
