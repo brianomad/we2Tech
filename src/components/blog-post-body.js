@@ -8,7 +8,7 @@ import { extraServices, EXTRA_SERVICE_SLUGS } from '../data/extra-services';
 import { postsByLocale } from '../data/blog-data';
 import { getTeamMember } from '../data/team';
 
-function Block({ block, index }) {
+function Block({ block, index, locale }) {
   if (block.type === 'h2') {
     return <Heading as="h2" sx={styles.h2}>{block.text}</Heading>;
   }
@@ -17,6 +17,17 @@ function Block({ block, index }) {
       <Box as="ul" sx={styles.ul}>
         {block.items.map((item, i) => (
           <Box as="li" key={i} sx={styles.li}>{item}</Box>
+        ))}
+      </Box>
+    );
+  }
+  if (block.type === 'links') {
+    return (
+      <Box sx={styles.inlineLinks}>
+        {block.items.map((item) => (
+          <Link key={item.path} href={localizedPath(locale, item.path)} passHref>
+            <a sx={styles.inlineLink}>{item.label} ↗</a>
+          </Link>
         ))}
       </Box>
     );
@@ -78,7 +89,7 @@ export default function PostBody({ post }) {
         <Reveal delay={0.15}>
           <Box sx={styles.body}>
             {post.content.map((block, index) => (
-              <Block key={index} block={block} index={index} />
+              <Block key={index} block={block} index={index} locale={locale} />
             ))}
           </Box>
         </Reveal>
@@ -225,6 +236,30 @@ const styles = {
     mb: 2,
     '::marker': {
       color: 'teal',
+    },
+  },
+  inlineLinks: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: 2,
+    mt: 3,
+    mb: 3,
+  },
+  inlineLink: {
+    display: 'inline-block',
+    px: 3,
+    py: 2,
+    borderRadius: 30,
+    backgroundColor: 'rgba(0,139,139,0.08)',
+    color: 'teal',
+    fontSize: 0,
+    fontWeight: 700,
+    fontFamily: 'Ubuntu',
+    textDecoration: 'none',
+    transition: 'all 0.2s ease',
+    '&:hover': {
+      backgroundColor: 'teal',
+      color: 'white',
     },
   },
   sourceBox: {

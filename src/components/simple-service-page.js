@@ -111,6 +111,15 @@ export default function SimpleServicePage({ content }) {
             <Text as="p" sx={styles.intro}>{content.intro}</Text>
           </Reveal>
 
+          {content.audience ? (
+            <Reveal delay={0.03}>
+              <Box sx={styles.audience}>
+                <Heading as="h2" sx={styles.audienceTitle}>{content.audience.title}</Heading>
+                <Text as="p" sx={styles.audienceText}>{content.audience.text}</Text>
+              </Box>
+            </Reveal>
+          ) : null}
+
           <Reveal delay={0.05}>
             <Box sx={styles.twoCol}>
             <Box sx={styles.col}>
@@ -365,6 +374,31 @@ const styles = {
     fontFamily: 'Ubuntu',
     maxWidth: '860px',
     mb: [5, null, 7],
+  },
+  audience: {
+    mb: [5, null, 7],
+    p: [4, null, 5],
+    maxWidth: '860px',
+    borderRadius: 12,
+    backgroundColor: 'background_secondary',
+    borderLeft: '4px solid',
+    borderLeftColor: 'teal',
+  },
+  audienceTitle: {
+    fontSize: 1,
+    fontWeight: 700,
+    color: 'teal',
+    fontFamily: 'Ubuntu',
+    textTransform: 'uppercase',
+    letterSpacing: '1px',
+    mb: 2,
+  },
+  audienceText: {
+    fontSize: 1,
+    lineHeight: 1.8,
+    color: 'text',
+    fontFamily: 'Ubuntu',
+    m: 0,
   },
   twoCol: {
     display: 'grid',

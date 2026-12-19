@@ -326,12 +326,12 @@ export const extraServices = {
   'it-consulting-security': {
     en: {
       name: 'IT Consulting & Security',
-      hubBlurb: 'Cloud architecture, DevOps, security reviews and practical IT advisory.',
+      hubBlurb: 'IT consulting in Hong Kong: cloud architecture, security reviews and practical advisory.',
       seo: {
         path: paths.consulting,
-        title: 'IT Consulting, Cloud & Security Services | we2Tech',
+        title: 'IT Consulting & Security Services in Hong Kong | we2Tech',
         description:
-          'Cloud architecture, DevOps, security reviews and practical IT advisory for businesses that need a reliable technology partner.',
+          'IT consulting for Hong Kong SMEs: IT assessment, cloud migration, security reviews, monitoring and vendor advice — with a plan your team can execute.',
       },
       hero: {
         eyebrow: 'IT Consulting & Security',
@@ -340,16 +340,22 @@ export const extraServices = {
           'We review what you have, identify the risks that matter, and give you a plan you can execute.',
       },
       intro:
-        'No 200-page reports nobody reads. We look at your architecture, delivery process and security posture, then work alongside your team to fix the highest-risk items first.',
+        'No 200-page reports nobody reads. We look at your architecture, delivery process and security posture, then work alongside your team to fix the highest-risk items first. Built for Hong Kong SMEs, startups and operations teams that need a practical second opinion.',
+      audience: {
+        title: 'Who this is for',
+        text: 'Hong Kong SMEs without an in-house CTO, startups preparing to scale, and operations teams dealing with cloud costs, security questions or an ageing system. If you need a decision rather than a long report, this is the right starting point.',
+      },
       bullets: {
         title: 'What we cover',
         items: [
+          'IT assessment and a prioritised action plan',
           'Architecture and infrastructure reviews',
           'Cloud migration and cost optimisation',
-          'CI/CD, monitoring and incident readiness',
+          'CI/CD, monitoring and alerting',
           'Security reviews and hardening',
           'Backup, disaster recovery and access control',
           'Vendor and technology selection',
+          'On-site support in Hong Kong when the work requires it',
         ],
       },
       deliverables: {
@@ -371,20 +377,32 @@ export const extraServices = {
           q: 'Is this a penetration test?',
           a: 'We run security reviews and hardening. For formal penetration testing we bring in a specialist partner.',
         },
+        {
+          q: 'What is the difference between IT consulting and IT outsourcing?',
+          a: 'Consulting gives you an assessment, a roadmap and advice your team can execute. Outsourcing means we take on delivery work, such as a dedicated developer or a managed support scope. We can do either; the scope is agreed before work starts.',
+        },
+        {
+          q: 'How much does IT consulting cost in Hong Kong?',
+          a: 'It depends on the size of your environment and how much implementation you want us to handle. Share your systems, timeline and budget range and we will scope the smallest useful review first, then give you a fixed proposal.',
+        },
+        {
+          q: 'Do you provide on-site support?',
+          a: 'Most reviews and implementation work can be done remotely. If you need on-site time in Hong Kong, tell us the requirement when you enquire and we will include it in the scope.',
+        },
       ],
       cta: {
-        title: 'Need a second opinion?',
+        title: 'Need a second opinion in Hong Kong?',
         text: 'Tell us what is worrying you about your stack, costs or security. We will suggest a focused review.',
       },
     },
     zh: {
       name: 'IT 顧問與保安',
-      hubBlurb: '雲端架構、DevOps、保安評估與實用的 IT 顧問服務。',
+      hubBlurb: '香港 IT 顧問：雲端架構、保安評估與實用技術建議。',
       seo: {
         path: paths.consulting,
-        title: 'IT 顧問、雲端與保安服務 | we2Tech',
+        title: '香港 IT 顧問與保安服務 | we2Tech',
         description:
-          '雲端架構、DevOps、保安評估與實用 IT 顧問服務，協助企業建立可靠的技術基礎。',
+          '為香港中小企業提供 IT 顧問：系統評估、雲端遷移、保安審視、監控與供應商建議，並給出團隊可執行的計劃。',
       },
       hero: {
         eyebrow: 'IT 顧問與保安',
@@ -392,16 +410,22 @@ export const extraServices = {
         slogan: '我們檢視你現有的系統，找出真正重要的風險，並給出可執行的計劃。',
       },
       intro:
-        '沒有無人閱讀的二百頁報告。我們檢視你的架構、交付流程與保安狀況，再與你的團隊並肩，優先處理最高風險的項目。',
+        '沒有無人閱讀的二百頁報告。我們檢視你的架構、交付流程與保安狀況，再與你的團隊並肩，優先處理最高風險的項目。特別適合需要實用第二意見的香港中小企業、初創與營運團隊。',
+      audience: {
+        title: '適合誰',
+        text: '適合沒有內部技術總監的香港中小企業、準備擴張的初創，以及正處理雲端成本、保安問題或老舊系統的營運團隊。如果你需要的是決策建議，而不是一份冗長報告，這就是合適的起點。',
+      },
       bullets: {
         title: '我們涵蓋的範圍',
         items: [
+          'IT 評估與優先次序行動計劃',
           '架構與基礎設施檢視',
           '雲端遷移與成本優化',
-          'CI/CD、監控與事故應變準備',
+          'CI/CD、監控與警報',
           '保安評估與加固',
           '備份、災難復原與存取控制',
           '供應商與技術選型',
+          '有需要時在香港提供現場支援',
         ],
       },
       deliverables: {
@@ -418,20 +442,32 @@ export const extraServices = {
           q: '這是滲透測試嗎？',
           a: '我們進行保安評估與加固。正式滲透測試會由專門的合作夥伴負責。',
         },
+        {
+          q: 'IT 顧問與 IT 外判有甚麼分別？',
+          a: '顧問提供評估、路線圖與建議，由你的團隊或我們執行。外判則是我們承擔交付工作，例如專屬開發人員或託管支援範圍。兩種方式都可以，範圍會在開始前約定。',
+        },
+        {
+          q: '香港 IT 顧問服務費用如何計算？',
+          a: '取決於你的系統規模，以及希望我們參與多少實作。提供系統資料、時間與預算範圍後，我們會先界定最小而有用的評估範圍，再給你固定報價。',
+        },
+        {
+          q: '你們提供現場支援嗎？',
+          a: '大部分評估與實作可遠端進行。如你需要在香港的現場時間，請在查詢時說明，我們會把它寫入工作範圍。',
+        },
       ],
       cta: {
-        title: '需要第二意見？',
+        title: '需要在香港取得第二意見？',
         text: '告訴我們你對架構、成本或保安的疑慮，我們會建議一個聚焦的檢視範圍。',
       },
     },
     'zh-cn': {
       name: 'IT 咨询与安全',
-      hubBlurb: '云端架构、DevOps、安全评估与实用的 IT 咨询服务。',
+      hubBlurb: '香港 IT 咨询：云端架构、安全评估与实用技术建议。',
       seo: {
         path: paths.consulting,
-        title: 'IT 咨询、云端与安全服务 | we2Tech',
+        title: '香港 IT 咨询与安全服务 | we2Tech',
         description:
-          '云端架构、DevOps、安全评估与实用 IT 咨询服务，帮助企业建立可靠的技术基础。',
+          '为香港中小企业提供 IT 咨询：系统评估、云端迁移、安全审查、监控与供应商建议，并给出团队可执行的计划。',
       },
       hero: {
         eyebrow: 'IT 咨询与安全',
@@ -439,16 +475,22 @@ export const extraServices = {
         slogan: '我们检视你现有的系统，找出真正重要的风险，并给出可执行的计划。',
       },
       intro:
-        '没有无人阅读的二百页报告。我们检视你的架构、交付流程与安全状况，再与你的团队并肩，优先处理最高风险的项目。',
+        '没有无人阅读的二百页报告。我们检视你的架构、交付流程与安全状况，再与你的团队并肩，优先处理最高风险的项目。特别适合需要实用第二意见的香港中小企业、初创与运营团队。',
+      audience: {
+        title: '适合谁',
+        text: '适合没有内部技术总监的香港中小企业、准备扩张的初创，以及正在处理云端成本、安全问题或老旧系统的运营团队。如果你需要的是决策建议，而不是一份冗长报告，这就是合适的起点。',
+      },
       bullets: {
         title: '我们涵盖的范围',
         items: [
+          'IT 评估与优先级行动计划',
           '架构与基础设施检视',
           '云端迁移与成本优化',
-          'CI/CD、监控与事故响应准备',
+          'CI/CD、监控与告警',
           '安全评估与加固',
           '备份、灾难恢复与访问控制',
           '供应商与技术选型',
+          '需要时在香港提供现场支持',
         ],
       },
       deliverables: {
@@ -465,9 +507,21 @@ export const extraServices = {
           q: '这是渗透测试吗？',
           a: '我们进行安全评估与加固。正式渗透测试会由专门的合作伙伴负责。',
         },
+        {
+          q: 'IT 咨询与 IT 外包有什么区别？',
+          a: '咨询提供评估、路线图与建议，可由你的团队或我们执行。外包则是我们承担交付工作，例如专属开发人员或托管支持范围。两种方式都可以，范围会在开始前约定。',
+        },
+        {
+          q: '香港 IT 咨询服务费用如何计算？',
+          a: '取决于你的系统规模，以及希望我们参与多少实施。提供系统资料、时间与预算范围后，我们会先界定最小而有用的评估范围，再给你固定报价。',
+        },
+        {
+          q: '你们提供现场支持吗？',
+          a: '大部分评估与实施可远程进行。如果你需要在香港的现场时间，请在查询时说明，我们会把它写入工作范围。',
+        },
       ],
       cta: {
-        title: '需要第二意见？',
+        title: '需要在香港取得第二意见？',
         text: '告诉我们你对架构、成本或安全的顾虑，我们会建议一个聚焦的检视范围。',
       },
     },
@@ -476,12 +530,12 @@ export const extraServices = {
   'it-staffing-outsourcing': {
     en: {
       name: 'IT Staffing & Outsourcing',
-      hubBlurb: 'Dedicated developers, designers and DevOps engineers, embedded in your team.',
+      hubBlurb: 'IT outsourcing in Hong Kong: dedicated developers, designers and DevOps engineers.',
       seo: {
         path: paths.staffing,
-        title: 'IT Staffing & Dedicated Development Teams | we2Tech',
+        title: 'IT Outsourcing & Staffing in Hong Kong | we2Tech',
         description:
-          'Extend your engineering team with vetted developers, designers and DevOps engineers — dedicated teams or project-based delivery.',
+          'IT outsourcing and staffing for Hong Kong teams: vetted developers, designers, QA and DevOps engineers, embedded in your process with clear reporting.',
       },
       hero: {
         eyebrow: 'IT Staffing & Outsourcing',
@@ -490,16 +544,21 @@ export const extraServices = {
           'Hiring takes months. We provide vetted engineers who join your existing process, with clear reporting and a replacement guarantee.',
       },
       intro:
-        'Whether you need one specialist or a small dedicated team, we scope the role, screen candidates and embed them in your tools and ceremonies so delivery does not slow down.',
+        'Whether you need one specialist or a small dedicated team, we scope the role, screen candidates and embed them in your tools and ceremonies so delivery does not slow down. A practical option for Hong Kong teams that need extra capacity without a long recruitment cycle.',
+      audience: {
+        title: 'Who this is for',
+        text: 'Hong Kong product teams with a full roadmap and a short-handed engineering team, founders who need a focused build team, and companies that want a trial engagement before committing to permanent headcount.',
+      },
       bullets: {
         title: 'How we work',
         items: [
-          'Dedicated developers, designers and QA',
+          'Dedicated developers, designers, QA and DevOps',
           'Embedded in your tools and ceremonies',
           'Flexible engagement: monthly or project-based',
           'Technical screening and a trial period',
-          'Time zone overlap with your team',
+          'Time zone overlap with your Hong Kong team',
           'Clear reporting and code ownership',
+          'Replacement guarantee if the fit is not right',
         ],
       },
       deliverables: {
@@ -521,20 +580,32 @@ export const extraServices = {
           q: 'How fast can someone start?',
           a: 'Typically two to four weeks from role scoping to a first trial sprint.',
         },
+        {
+          q: 'What is IT outsourcing and how does it work?',
+          a: 'IT outsourcing means an external team takes on agreed delivery work. You keep control of priorities, access and code ownership; we provide the people, reporting and delivery discipline. It can cover one role, a small squad or a defined project.',
+        },
+        {
+          q: 'Can you work with Hong Kong time zones?',
+          a: 'Yes. We agree the overlap hours your team needs during role scoping, so stand-ups and reviews happen when your team is working.',
+        },
+        {
+          q: 'Do you provide IT staffing for both short-term and long-term needs?',
+          a: 'Yes. Engagements can be monthly (dedicated capacity) or project-based. We recommend starting with a trial sprint so both sides can confirm the fit before a longer commitment.',
+        },
       ],
       cta: {
-        title: 'Need more engineering capacity?',
+        title: 'Need more engineering capacity in Hong Kong?',
         text: 'Tell us the role, stack and time zone overlap you need. We will suggest a screening and trial plan.',
       },
     },
     zh: {
       name: 'IT 人才外派與外判',
-      hubBlurb: '專屬開發人員、設計師與 DevOps 工程師，直接融入你的團隊。',
+      hubBlurb: '香港 IT 外判：專屬開發人員、設計師與 DevOps 工程師。',
       seo: {
         path: paths.staffing,
-        title: 'IT 人才外派與專屬開發團隊 | we2Tech',
+        title: '香港 IT 外判與人才派遣 | we2Tech',
         description:
-          '以經驗證的開發人員、設計師與 DevOps 工程師擴充你的團隊，提供專屬團隊或項目制交付。',
+          '為香港團隊提供 IT 外判與人才派遣：經驗證的開發、設計、QA 與 DevOps 人員，融入你的流程並提供清晰匯報。',
       },
       hero: {
         eyebrow: 'IT 人才外派與外判',
@@ -543,16 +614,21 @@ export const extraServices = {
           '招聘往往需要數月。我們提供經驗證的工程師，融入你現有的流程，並提供清晰匯報與替換保證。',
       },
       intro:
-        '無論你需要一位專才或一個小型專屬團隊，我們會界定職位、篩選人選，並讓對方融入你的工具與流程，確保交付不會減慢。',
+        '無論你需要一位專才或一個小型專屬團隊，我們會界定職位、篩選人選，並讓對方融入你的工具與流程，確保交付不會減慢。特別適合需要增加產能、但不想經歷漫長招聘的香港團隊。',
+      audience: {
+        title: '適合誰',
+        text: '適合路線圖排滿但工程團隊人手不足的香港產品團隊、需要專注交付團隊的創辦人，以及希望先試用合作再決定長期聘用的公司。',
+      },
       bullets: {
         title: '我們的工作方式',
         items: [
-          '專屬開發、設計與 QA 人員',
+          '專屬開發、設計、QA 與 DevOps 人員',
           '融入你的工具與團隊流程',
           '彈性合作：按月或按項目',
           '技術篩選與試用期',
-          '與你的團隊有時區重疊',
+          '與你的香港團隊有時區重疊',
           '清晰匯報與程式碼擁有權',
+          '不合適可更換的人員保證',
         ],
       },
       deliverables: {
@@ -569,20 +645,32 @@ export const extraServices = {
           q: '多久可以開始？',
           a: '一般由界定職位到首個試用衝刺，約需兩至四星期。',
         },
+        {
+          q: 'IT 外判是甚麼？如何運作？',
+          a: 'IT 外判是由外部團隊承擔約定的交付工作。你保留優先次序、存取權與程式碼擁有權；我們提供人員、匯報與交付紀律。可以涵蓋單一職位、小型團隊或特定項目。',
+        },
+        {
+          q: '可以配合香港時區嗎？',
+          a: '可以。我們會在界定職位時約定你團隊所需的時區重疊時間，確保站立會議與評審都在你團隊的工作時間內進行。',
+        },
+        {
+          q: '你們同時提供短期與長期的 IT 人才派遣嗎？',
+          a: '有。合作可以按月（專屬產能）或按項目進行。我們建議先由試用衝刺開始，讓雙方在長期承諾前確認合作是否合適。',
+        },
       ],
       cta: {
-        title: '需要更多工程產能？',
+        title: '需要在香港增加工程產能？',
         text: '告訴我們職位、技術組合與所需的時區重疊，我們會建議篩選與試用方案。',
       },
     },
     'zh-cn': {
       name: 'IT 人才派遣与外包',
-      hubBlurb: '专属开发人员、设计师与 DevOps 工程师，直接融入你的团队。',
+      hubBlurb: '香港 IT 外包：专属开发人员、设计师与 DevOps 工程师。',
       seo: {
         path: paths.staffing,
-        title: 'IT 人才派遣与专属开发团队 | we2Tech',
+        title: '香港 IT 外包与人才派遣 | we2Tech',
         description:
-          '以经验证的开发人员、设计师与 DevOps 工程师扩充你的团队，提供专属团队或项目制交付。',
+          '为香港团队提供 IT 外包与人才派遣：经验证的开发、设计、QA 与 DevOps 人员，融入你的流程并提供清晰汇报。',
       },
       hero: {
         eyebrow: 'IT 人才派遣与外包',
@@ -591,16 +679,21 @@ export const extraServices = {
           '招聘往往需要数月。我们提供经验证的工程师，融入你现有的流程，并提供清晰汇报与替换保证。',
       },
       intro:
-        '无论你需要一位专才或一个小型专属团队，我们会界定职位、筛选人选，并让对方融入你的工具与流程，确保交付不会减慢。',
+        '无论你需要一位专才或一个小型专属团队，我们会界定职位、筛选人选，并让对方融入你的工具与流程，确保交付不会减慢。特别适合需要增加产能、但不想经历漫长招聘的香港团队。',
+      audience: {
+        title: '适合谁',
+        text: '适合路线图排满但工程团队人手不足的香港产品团队、需要专注交付团队的创始人，以及希望先试用合作再决定长期聘用的公司。',
+      },
       bullets: {
         title: '我们的工作方式',
         items: [
-          '专属开发、设计与 QA 人员',
+          '专属开发、设计、QA 与 DevOps 人员',
           '融入你的工具与团队流程',
           '灵活合作：按月或按项目',
           '技术筛选与试用期',
-          '与你的团队有时区重叠',
+          '与你的香港团队有时区重叠',
           '清晰汇报与代码所有权',
+          '不合适可更换的人员保证',
         ],
       },
       deliverables: {
@@ -617,9 +710,21 @@ export const extraServices = {
           q: '多久可以开始？',
           a: '一般由界定职位到首个试用冲刺，约需两到四周。',
         },
+        {
+          q: 'IT 外包是什么？如何运作？',
+          a: 'IT 外包是由外部团队承担约定的交付工作。你保留优先级、访问权与代码所有权；我们提供人员、汇报与交付纪律。可以涵盖单一职位、小型团队或特定项目。',
+        },
+        {
+          q: '可以配合香港时区吗？',
+          a: '可以。我们会在界定职位时约定你团队所需的时区重叠时间，确保站会与评审都在你团队的工作时间内进行。',
+        },
+        {
+          q: '你们同时提供短期与长期的 IT 人才派遣吗？',
+          a: '有。合作可以按月（专属产能）或按项目进行。我们建议先由试用冲刺开始，让双方在长期承诺前确认合作是否合适。',
+        },
       ],
       cta: {
-        title: '需要更多工程产能？',
+        title: '需要在香港增加工程产能？',
         text: '告诉我们职位、技术栈与所需的时区重叠，我们会建议筛选与试用方案。',
       },
     },

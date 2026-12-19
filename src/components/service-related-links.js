@@ -41,14 +41,14 @@ const RELATED = {
     { path: '/services/mobile-app-development', key: 'mobile' },
   ],
   'it-consulting-security': [
-    { path: '/blog/wordpress-vs-custom-web-development', key: 'wordpress' },
-    { path: '/blog/iot-hardware-product-development-guide', key: 'iot' },
+    { path: '/blog/it-consulting-outsourcing-hong-kong-guide', key: 'itGuide' },
+    { path: '/services/it-staffing-outsourcing', key: 'outsourcing' },
     { path: '/services/server-deployment', key: 'deployment' },
   ],
   'it-staffing-outsourcing': [
-    { path: '/industries', key: 'industries' },
+    { path: '/blog/it-consulting-outsourcing-hong-kong-guide', key: 'itGuide' },
     { path: '/services/it-consulting-security', key: 'security' },
-    { path: '/services/maintenance-support', key: 'maintenance' },
+    { path: '/industries', key: 'industries' },
   ],
 };
 
@@ -66,6 +66,8 @@ const LABELS = {
     mobile: 'Mobile app development',
     hardware: 'Hardware & IoT development',
     logistics: 'Logistics industry',
+    itGuide: 'IT consulting & outsourcing guide for Hong Kong SMEs',
+    outsourcing: 'IT staffing & outsourcing',
   },
   zh: {
     eyebrow: '延伸閱讀',
@@ -80,6 +82,8 @@ const LABELS = {
     mobile: '手機應用程式開發',
     hardware: '硬件與物聯網開發',
     logistics: '物流行業',
+    itGuide: '香港中小企 IT 顧問與外判指南',
+    outsourcing: 'IT 人才外派與外判',
   },
   'zh-cn': {
     eyebrow: '延伸阅读',
@@ -94,6 +98,8 @@ const LABELS = {
     mobile: '移动应用开发',
     hardware: '硬件与物联网开发',
     logistics: '物流行业',
+    itGuide: '香港中小企业 IT 咨询与外包指南',
+    outsourcing: 'IT 人才派遣与外包',
   },
 };
 

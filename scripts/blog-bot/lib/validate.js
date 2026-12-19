@@ -1,6 +1,6 @@
 'use strict';
 
-const BLOCK_TYPES = ['p', 'h2', 'ul'];
+const BLOCK_TYPES = ['p', 'h2', 'ul', 'links'];
 
 // Topics a B2B agency should not auto-publish without a human deciding to.
 const BANNED_TOPICS = [
@@ -43,6 +43,16 @@ function validateContent(content, { locale } = {}) {
     if (block.type === 'ul') {
       if (!Array.isArray(block.items) || block.items.length < 2) {
         errs.push(`block ${i} ul needs 2+ items`);
+      }
+    } else if (block.type === 'links') {
+      if (!Array.isArray(block.items) || block.items.length < 1) {
+        errs.push(`block ${i} links needs 1+ items`);
+      } else if (
+        block.items.some(
+          (item) => !item || !isString(item.label) || !/^\/(?!\/)/.test(item.path || '')
+        )
+      ) {
+        errs.push(`block ${i} links items need label and internal path`);
       }
     } else if (!isString(block.text)) {
       errs.push(`block ${i} ${block.type} needs text`);

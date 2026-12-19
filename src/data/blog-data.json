@@ -1594,5 +1594,136 @@
     ],
     "date": "2026-12-17",
     "readingTime": "4 min read"
+  },
+  {
+    "slug": "it-consulting-outsourcing-hong-kong-guide",
+    "title": "IT Consulting and IT Outsourcing in Hong Kong: A Practical Guide for SMEs",
+    "description": "IT consulting, IT outsourcing and managed support explained for Hong Kong SMEs — when to hire internally, what an assessment should cover, and how to choose a partner.",
+    "category": "Strategy",
+    "tags": [
+      "IT consulting",
+      "IT outsourcing",
+      "Hong Kong",
+      "SME",
+      "cloud",
+      "security"
+    ],
+    "content": [
+      {
+        "type": "p",
+        "text": "Most Hong Kong SMEs do not wake up wanting “IT consulting”. They have a specific problem: a system that is slow or fragile, a cloud bill that keeps rising, a security question from a client, or a roadmap that is moving faster than the team. This guide explains the main ways an external IT partner can help, and how to choose the right model without overcommitting."
+      },
+      {
+        "type": "h2",
+        "text": "Consulting vs outsourcing vs managed support"
+      },
+      {
+        "type": "p",
+        "text": "These terms are often mixed up, but they describe different kinds of help. Decide which one you actually need before you talk to vendors."
+      },
+      {
+        "type": "ul",
+        "items": [
+          "IT consulting: an assessment, a prioritised plan and advice on architecture, cloud, security or vendor choices. Your team or the consultant can execute the plan.",
+          "IT outsourcing: an external team takes on agreed delivery work, such as a dedicated developer, a small squad or a defined project.",
+          "Managed support: ongoing monitoring, maintenance and fixes for systems already in production, usually under a monthly scope."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "When internal IT makes sense — and when it does not"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "Hire internally when you have steady day-to-day needs, sensitive systems that require constant on-site access, and enough work for a full-time role.",
+          "Use external help when the need is project-based, specialist, or urgent — for example a cloud migration, a security review or a short-term delivery push.",
+          "A common pattern for SMEs is a small internal team that owns the business systems, plus an external partner for specialist reviews and extra engineering capacity."
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "What a practical IT assessment should cover"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "Systems and dependencies: what you run, who owns each account, and what breaks if it goes down",
+          "Cloud and infrastructure: where workloads live, how they are backed up, and where costs are leaking",
+          "Delivery process: how code or configuration changes reach production, and how incidents are handled",
+          "Security posture: access control, multi-factor authentication, patching, logging and vendor access",
+          "A prioritised roadmap: what to fix now, what can wait, and who does the work"
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Cloud migration checklist"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "List every application, database and integration, with owners and usage",
+          "Agree the target architecture and what stays on-premise",
+          "Plan data migration, rollback and a test period before cutover",
+          "Set budgets and alerts so cloud costs do not surprise you",
+          "Document access, backups and recovery steps after migration"
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "Security basics every SME should confirm"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "Multi-factor authentication on email, cloud consoles and remote access",
+          "Least-privilege access, with a leaver process that removes accounts promptly",
+          "Backups that are tested, not just scheduled",
+          "A patch cadence for servers, devices and dependencies",
+          "A simple incident contact list and decision owner"
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "How to choose an IT partner in Hong Kong"
+      },
+      {
+        "type": "ul",
+        "items": [
+          "Ask who will actually do the work, and whether any part is subcontracted",
+          "Ask for a small, fixed first step rather than a large upfront commitment",
+          "Confirm who owns the code, documentation and accounts",
+          "Agree communication cadence, language and time-zone overlap",
+          "Check that support after handover is defined, not assumed"
+        ]
+      },
+      {
+        "type": "h2",
+        "text": "How costs are usually scoped"
+      },
+      {
+        "type": "p",
+        "text": "There is no single price for IT consulting or outsourcing. Cost depends on the size of your environment, how urgent the work is, how much implementation you want the partner to handle, and whether you need on-site time. A sensible approach is to scope a small assessment or trial sprint first, then decide on a larger engagement with a clear proposal. Avoid anyone who quotes a fixed price before understanding your systems."
+      },
+      {
+        "type": "h2",
+        "text": "Next step"
+      },
+      {
+        "type": "p",
+        "text": "If you are weighing up IT consulting or outsourcing in Hong Kong, start with a focused conversation about the problem you need solved. we2Tech can run an assessment, support your team on implementation, or provide dedicated engineering capacity."
+      },
+      {
+        "type": "links",
+        "items": [
+          { "label": "IT consulting & security", "path": "/services/it-consulting-security" },
+          { "label": "IT staffing & outsourcing", "path": "/services/it-staffing-outsourcing" },
+          { "label": "Cloud & server deployment", "path": "/services/server-deployment" },
+          { "label": "Talk to the team", "path": "/contact" }
+        ]
+      }
+    ],
+    "date": "2026-12-19",
+    "readingTime": "5 min read"
   }
 ]

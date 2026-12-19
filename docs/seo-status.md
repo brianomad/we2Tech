@@ -19,20 +19,22 @@ Owner-confirmed: contact test email received; GSC sitemap discovered 285; Bing s
 - [x] Contact form: on-page success confirmed; **test email delivery confirmed received** by owner.
 - [x] Directory profiles fixed by owner (DesignRush/GoodFirms).
 - [x] PageSpeed mobile baseline (2026-12-18): Home 96 / Service 88 / Case 99 / Blog 100 (SEO 100 all; Accessibility 96 all).
+- [x] GSC “Not indexed” reasons reviewed: 14 noindex (expected case/event pages), 2 redirects (`/zh/`, `/zh-cn/` 308s), 1 404 (literal placeholder), 21 crawled-not-indexed (normal backlog). No code fix needed.
+- [x] Team decision: keep generic “By the we2Tech team” byline; keep `/team` unused/noindex.
+- [x] IT service pages strengthened for Hong Kong intent (`/services/it-consulting-security`, `/services/it-staffing-outsourcing`, all 3 locales): HK titles/descriptions, audience block, expanded scope, 5 FAQs each, cross-links.
+- [x] Pillar guide added in all 3 locales: `/blog/it-consulting-outsourcing-hong-kong-guide` (consulting vs outsourcing vs managed support, internal vs external IT, assessment scope, cloud migration, security basics, partner selection, cost scoping, internal links to IT services + contact).
 
 ## TO DO (owner)
 
-- [ ] **GSC “Not indexed” reasons** — open Indexing → Pages → “Why pages aren’t indexed”, record reason + count. (Needed to know if remaining URLs are expected noindex/duplicates or real issues.)
-- [ ] **Request indexing (important pages only)** — URL Inspection for: `/`, 2 key service pages, 3 new blog guides. Only if “URL is not on Google”.
-- [ ] **Team decision** — default: **keep generic “By the we2Tech team” byline, no `/team` page** (recommended when team is only you). If you want a founder profile instead, provide approved name/role/bio/photo/permission.
+- [ ] **Request indexing (important pages only)** — URL Inspection for: `/`, `/services/it-consulting-security`, `/services/it-staffing-outsourcing`, `/blog/it-consulting-outsourcing-hong-kong-guide` (and zh equivalents). Only if “URL is not on Google”.
 - [ ] **Optional 5th review** — only if you paste original Italian text for `Ip Hang Tsz葉杏梓` (no Google translation).
+- [ ] **GSC query review** — sort Queries by Impressions, find positions 5–20, tune matching titles/H1/content.
 
 ## TO DO (code, only if requested)
 
-- [ ] Improve mobile service LCP (88, LCP 3.8s) — image delivery / render-blocking JS.
 - [ ] Fix Lighthouse contrast issues (Accessibility 96) — needs design-safe colors.
 - [ ] Investigate blog console error (BP 96). `llms.txt`/ARD manifest = low priority.
-- [ ] Next pillar guides based on real GSC queries.
+- [ ] Further pillar guides based on real GSC queries.
 
 ## NOT DOING (unless asked)
 
