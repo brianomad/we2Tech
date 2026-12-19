@@ -296,6 +296,10 @@ const styles = {
       fontSize: 1,
       fontWeight: 500,
       whiteSpace: 'nowrap',
+      textDecoration: 'none',
+      '&:hover, &:focus': {
+        textDecoration: 'none',
+      },
       '&:hover': {
         color: 'teal',
         backgroundColor: 'background_secondary',
