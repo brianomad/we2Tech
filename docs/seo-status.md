@@ -1,6 +1,6 @@
 # SEO Status (single source) — we2tech.pro
 
-Last updated: 2026-12-19  
+Last updated: 2026-12-20  
 Owner-confirmed: contact test email received; GSC sitemap discovered 285 (before new guides; live sitemap now 288 URLs).
 
 ## DONE
@@ -32,6 +32,7 @@ Owner-confirmed: contact test email received; GSC sitemap discovered 285 (before
 - [x] Automated audit added: `npm run seo:audit` (`scripts/seo-audit.js`) checks sitemap URLs, status, noindex leaks, title/description/canonical/H1/JSON-LD/hreflang, duplicates, overlong meta and thin EN pages. Latest run: **288/288 OK, 0 critical issues**.
 - [x] Auto-fixable Lighthouse items fixed in code: footer language-switcher contrast (white on teal), blog meta text contrast (`text_secondary`), tech-stack SVG icons marked aria-hidden, LCP images `fetchpriority=high`, header logo resized 56KB → 14KB; 3 overlong descriptions trimmed.
 - [x] Nav/footer updated: key pages as nav buttons (Services, IT Consulting, IT Outsourcing, Cases, Insights, About), footer Explore + reordered Services + guide link; dropdown underlines removed.
+- [x] Related cover images generated for all 200 cases (800 output files: case-<id> and -400, JPG + WebP) from each case's title + primary/secondary tags; repo image size reduced 33MB → 10MB. Reusable script: `npm run images:cases` (`scripts/generate-case-images.py`).
 - [x] `/cases` (Cases & Projects) unified into ONE grid in all 3 locales: 206 real projects/cases (6 featured project cards with thematic related images + 200 existing cases) merged into a single card grid, single filter set, single pagination; real projects included in category filters. No separate REAL PROJECTS or demo sections/headings. Removed demo wording across cards/headings/titles (“Demo blueprints” removed, “View live demo” → “View project”, “Photo for reference” removed, alt text cleaned). Detail pages: `/cases/projects/<slug>` (18 URLs) + `/cases/<slug>` (existing 200); back link to `/cases#real-projects`. Old `/work` URLs redirect to `/cases` or detail pages; `/cases/projects` hub redirects to `/cases`. Sitemap 306 URLs. No client/brand names or branded screenshots.
 
 ## TO DO (manual — owner only)
