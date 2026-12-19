@@ -22,6 +22,15 @@ const allCategories = ['All', ...Array.from(new Set(cases.flatMap((c) => c.tags)
 
 const PAGE_SIZE = 12;
 
+const REAL_FILTER_TAGS = {
+  'pet-care-marketplace': ['Booking', 'Membership', 'Mobile App'],
+  'candle-brand-storefront': ['eCommerce', 'Web/Website'],
+  'driving-school-marketplace': ['Mobile App', 'Booking', 'Cloud System'],
+  'student-community-app': ['Mobile App', 'Cloud System'],
+  'qimen-dun-jia-app': ['Mobile App', 'Cloud System'],
+  'couples-private-space-app': ['Mobile App', 'Cloud System', 'Membership', 'Loyalty'],
+};
+
 export default function Cases() {
   const { locale, t } = useLocale();
   const router = useRouter();
@@ -31,14 +40,49 @@ export default function Cases() {
   const [active, setActive] = useState('All');
   const [page, setPage] = useState(1);
 
+  const realItems = realProjects.map((project) => {
+    const title = localizedField(project, 'title', locale);
+    const type = localizedField(project, 'type', locale);
+    const summary = localizedField(project, 'summary', locale);
+    return {
+      key: `real-${project.slug}`,
+      href: localizedPath(locale, `/cases/projects/${project.slug}`),
+      webpSrcSet: project.image,
+      imgSrc: project.image,
+      imgSrcSet: undefined,
+      sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw',
+      title,
+      summary,
+      displayTags: [type, ...project.tech.slice(0, 3)],
+      filterTags: REAL_FILTER_TAGS[project.slug] || [],
+    };
+  });
+
+  const caseItems = data.map((item) => ({
+    key: `case-${item.id}`,
+    href: localizedPath(locale, `/cases/${caseSlug(item)}`),
+    webpSrcSet: `/images/cases/case-${item.id}-400.webp 400w, /images/cases/case-${item.id}.webp 800w`,
+    imgSrc: `/images/cases/case-${item.id}.jpg`,
+    imgSrcSet: `/images/cases/case-${item.id}-400.jpg 400w, /images/cases/case-${item.id}.jpg 800w`,
+    sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw',
+    title: item.title,
+    summary: item.summary,
+    displayTags: item.tags.map((tag) => localizedTag(tag)),
+    filterTags: item.tags,
+  }));
+
+  const allItems = [...realItems, ...caseItems];
+
   const filtered =
-    active === 'All' ? data : data.filter((c) => c.tags.includes(active));
+    active === 'All'
+      ? allItems
+      : allItems.filter((item) => item.filterTags.includes(active));
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const startIndex = (page - 1) * PAGE_SIZE;
   const paginated = filtered.slice(startIndex, startIndex + PAGE_SIZE);
 
-  const openDemo = (item) => router.push(localizedPath(locale, `/cases/${caseSlug(item)}`));
+  const openItem = (item) => router.push(item.href);
 
   useEffect(() => {
     setPage(1);
@@ -64,59 +108,9 @@ export default function Cases() {
           title={t('cases.title')}
           slogan={t('cases.slogan')}
           icColor={true} />
-        <Box id="real-projects" sx={styles.realProjectsBlock}>
-          <Box sx={styles.grid}>
-            {realProjects.map((project, index) => {
-              const title = localizedField(project, 'title', locale);
-              const type = localizedField(project, 'type', locale);
-              const summary = localizedField(project, 'summary', locale);
-              const href = localizedPath(locale, `/cases/projects/${project.slug}`);
-              const tags = [type, ...project.tech.slice(0, 3)];
-              return (
-                <Reveal key={project.slug} delay={(index % 3) * 0.08}>
-                  <Box sx={styles.card} onClick={() => router.push(href)}>
-                    <Box sx={styles.cardImageBg}>
-                      <img
-                        src={project.image}
-                        alt={title}
-                        width="1200"
-                        height="630"
-                        loading="lazy"
-                        decoding="async"
-                        sx={styles.cardImg}
-                      />
-                      <Box sx={styles.cardImgOverlay} />
-                    </Box>
-                    <Box sx={styles.cardContent}>
-                      <Box sx={styles.cardTags}>
-                        {tags.map((tag) => (
-                          <Text key={tag} sx={styles.cardTag}>{tag}</Text>
-                        ))}
-                      </Box>
-                      <Heading as="h3" sx={styles.cardTitle}>
-                        <Link href={href} passHref>
-                          <a sx={styles.cardTitleLink}>{title}</a>
-                        </Link>
-                      </Heading>
-                      <Text sx={styles.cardSummary}>{summary}</Text>
-                      <Box sx={styles.viewDemo} onClick={(e) => e.stopPropagation()}>
-                        <a href={href} sx={styles.cardLink}>
-                          {t('work.viewProject')} <FaArrowRight />
-                        </a>
-                      </Box>
-                    </Box>
-                  </Box>
-                </Reveal>
-              );
-            })}
-          </Box>
-        </Box>
-        <Box sx={styles.demoHeader}>
-          <Heading as="h2" sx={styles.demoTitle}>{t('cases.demoTitle')}</Heading>
-        </Box>
         <Box sx={styles.stats}>
           <Box sx={styles.stat}>
-            <Text sx={styles.statValue}>{data.length + realProjects.length}</Text>
+            <Text sx={styles.statValue}>{allItems.length}</Text>
             <Text sx={styles.statLabel}>{t('cases.casesLabel')}</Text>
           </Box>
           <Box sx={styles.stat}>
@@ -137,20 +131,17 @@ export default function Cases() {
             </Box>
           ))}
         </Box>
-        <Box sx={styles.grid}>
+        <Box id="real-projects" sx={styles.grid}>
           {paginated.map((item, index) => (
-            <Reveal key={item.id} delay={(index % 3) * 0.08}>
-              <Box sx={styles.card} onClick={() => openDemo(item)}>
+            <Reveal key={item.key} delay={(index % 3) * 0.08}>
+              <Box sx={styles.card} onClick={() => openItem(item)}>
                 <Box sx={styles.cardImageBg}>
                   <picture sx={styles.picture}>
-                    <source
-                      srcSet={`/images/cases/case-${item.id}-400.webp 400w, /images/cases/case-${item.id}.webp 800w`}
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      type="image/webp" />
+                    <source srcSet={item.webpSrcSet} sizes={item.sizes} type="image/webp" />
                     <img
-                      src={`/images/cases/case-${item.id}.jpg`}
-                      srcSet={`/images/cases/case-${item.id}-400.jpg 400w, /images/cases/case-${item.id}.jpg 800w`}
-                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                      src={item.imgSrc}
+                      srcSet={item.imgSrcSet}
+                      sizes={item.sizes}
                       alt={item.title}
                       width="800"
                       height="500"
@@ -162,18 +153,18 @@ export default function Cases() {
                 </Box>
                 <Box sx={styles.cardContent}>
                   <Box sx={styles.cardTags}>
-                    {item.tags.map((tag) => (
-                      <Text key={tag} sx={styles.cardTag}>{localizedTag(tag)}</Text>
+                    {item.displayTags.map((tag) => (
+                      <Text key={tag} sx={styles.cardTag}>{tag}</Text>
                     ))}
                   </Box>
                   <Heading as="h3" sx={styles.cardTitle}>
-                    <Link href={localizedPath(locale, `/cases/${caseSlug(item)}`)} passHref>
+                    <Link href={item.href} passHref>
                       <a sx={styles.cardTitleLink}>{item.title}</a>
                     </Link>
                   </Heading>
                   <Text sx={styles.cardSummary}>{item.summary}</Text>
                   <Box sx={styles.viewDemo} onClick={(e) => e.stopPropagation()}>
-                    <a href={localizedPath(locale, `/cases/${caseSlug(item)}`)} sx={styles.cardLink}>
+                    <a href={item.href} sx={styles.cardLink}>
                       {t('cases.viewDemo')} <FaArrowRight />
                     </a>
                   </Box>
