@@ -13,7 +13,7 @@ import { tagNames as zhTagNames } from '../data/case-data-zh';
 import { tagNames as zhCnTagNames } from '../data/case-data-zh-cn';
 import { useLocale, localizedPath } from '../locales';
 import { caseSlug } from '../data/case-url';
-import RealProjectsShowcase from '../components/real-projects-showcase';
+import { realProjects, localizedField } from '../data/real-projects';
 
 const casesByLocale = { en: cases, zh: zhCases, 'zh-cn': zhCnCases };
 const tagNamesByLocale = { en: {}, zh: zhTagNames, 'zh-cn': zhCnTagNames };
@@ -64,7 +64,53 @@ export default function Cases() {
           title={t('cases.title')}
           slogan={t('cases.slogan')}
           icColor={true} />
-        <RealProjectsShowcase embedded />
+        <Box id="real-projects" sx={styles.realProjectsBlock}>
+          <Box sx={styles.grid}>
+            {realProjects.map((project, index) => {
+              const title = localizedField(project, 'title', locale);
+              const type = localizedField(project, 'type', locale);
+              const summary = localizedField(project, 'summary', locale);
+              const href = localizedPath(locale, `/cases/projects/${project.slug}`);
+              const tags = [type, ...project.tech.slice(0, 3)];
+              return (
+                <Reveal key={project.slug} delay={(index % 3) * 0.08}>
+                  <Box sx={styles.card} onClick={() => router.push(href)}>
+                    <Box sx={styles.cardImageBg}>
+                      <img
+                        src={project.image}
+                        alt={title}
+                        width="1200"
+                        height="630"
+                        loading="lazy"
+                        decoding="async"
+                        sx={styles.cardImg}
+                      />
+                      <Box sx={styles.cardImgOverlay} />
+                    </Box>
+                    <Box sx={styles.cardContent}>
+                      <Box sx={styles.cardTags}>
+                        {tags.map((tag) => (
+                          <Text key={tag} sx={styles.cardTag}>{tag}</Text>
+                        ))}
+                      </Box>
+                      <Heading as="h3" sx={styles.cardTitle}>
+                        <Link href={href} passHref>
+                          <a sx={styles.cardTitleLink}>{title}</a>
+                        </Link>
+                      </Heading>
+                      <Text sx={styles.cardSummary}>{summary}</Text>
+                      <Box sx={styles.viewDemo} onClick={(e) => e.stopPropagation()}>
+                        <a href={href} sx={styles.cardLink}>
+                          {t('work.viewProject')} <FaArrowRight />
+                        </a>
+                      </Box>
+                    </Box>
+                  </Box>
+                </Reveal>
+              );
+            })}
+          </Box>
+        </Box>
         <Box sx={styles.demoHeader}>
           <Heading as="h2" sx={styles.demoTitle}>{t('cases.demoTitle')}</Heading>
         </Box>
@@ -192,8 +238,15 @@ const styles = {
     pb: [7, null, 9],
     backgroundColor: 'background_secondary',
   },
+  realProjectsBlock: {
+    mt: [4, null, 5],
+    mb: [6, null, 7],
+  },
   demoHeader: {
     mb: [3, null, 4],
+    pt: [5, null, 6],
+    borderTop: '1px solid',
+    borderColor: 'border_color',
   },
   demoTitle: {
     fontSize: [3, null, 4],
