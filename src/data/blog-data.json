@@ -169,7 +169,7 @@
   },
   {
     "slug": "nextjs-vs-react-for-hong-kong-startups",
-    "title": "Next.js vs React: Choosing a Framework for Your Hong Kong Startup",
+    "title": "Next.js vs React for Hong Kong Startups: Which Wins?",
     "description": "React builds your interface; Next.js adds structure, speed and SEO. What the difference means for a startup building its first web product.",
     "category": "Web",
     "tags": [
@@ -334,7 +334,7 @@
   },
   {
     "slug": "website-design-vs-website-development",
-    "title": "Website Design vs Website Development: What's the Difference?",
+    "title": "Website Design vs Development: Key Differences",
     "description": "Design and development are two different jobs that people treat as one. Here is what each does, why both matter, and how to brief them properly.",
     "category": "Web",
     "tags": [
@@ -498,6 +498,7 @@
       }
     ],
     "date": "2026-10-01",
+    "updated": "2026-12-19",
     "readingTime": "1 min read"
   },
   {
@@ -1230,7 +1231,7 @@
   },
   {
     "slug": "choose-software-development-company-hong-kong",
-    "title": "How to Choose a Software Development Company in Hong Kong",
+    "title": "Choosing a Software Development Company in Hong Kong",
     "description": "10 questions to ask before hiring an app or web development company in Hong Kong. A practical checklist to avoid expensive mistakes.",
     "category": "Strategy",
     "tags": [
@@ -1239,6 +1240,7 @@
       "Hong Kong"
     ],
     "date": "2026-06-01",
+    "updated": "2026-12-19",
     "readingTime": "5 min read",
     "content": [
       {
@@ -1613,7 +1615,7 @@
   },
   {
     "slug": "it-consulting-outsourcing-hong-kong-guide",
-    "title": "IT Consulting and IT Outsourcing in Hong Kong: A Practical Guide for SMEs",
+    "title": "IT Consulting & IT Outsourcing in Hong Kong: SME Guide",
     "description": "IT consulting, IT outsourcing and managed support explained for Hong Kong SMEs — when to hire internally, what an assessment should cover, and how to choose a partner.",
     "category": "Strategy",
     "tags": [

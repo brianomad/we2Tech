@@ -202,7 +202,7 @@ const en = {
     },
     contact: {
       title: 'Contact Us | we2Tech',
-      desc: 'Talk to your technology partner in Hong Kong. Share your business goal, current workflow and constraints — we review your project stage, risks and next step free of charge.',
+      desc: 'Talk to your technology partner in Hong Kong. Share your business goal and current workflow — we review project stage, risks and next step free of charge.',
     },
     faq: {
       title: 'FAQ | we2Tech',

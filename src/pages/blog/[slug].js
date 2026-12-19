@@ -14,7 +14,8 @@ export default function BlogPost({ post }) {
         title={`${post.title} | we2Tech`}
         description={post.description}
         type="article"
-        publishedTime={post.date} />
+        publishedTime={post.date}
+        modifiedTime={post.updated || post.date} />
       <JsonLd
         type="article"
         locale="en"

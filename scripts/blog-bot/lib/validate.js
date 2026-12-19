@@ -90,6 +90,12 @@ function validatePost(post, { requireSource = false, locale = 'en' } = {}) {
   if (!isString(post.date) || Number.isNaN(Date.parse(post.date))) {
     errs.push('missing/invalid date');
   }
+  if (
+    post.updated !== undefined &&
+    (!isString(post.updated) || Number.isNaN(Date.parse(post.updated)))
+  ) {
+    errs.push('invalid updated date');
+  }
   if (requireSource) {
     if (!post.source || !isString(post.source.name) || !isString(post.source.url)) {
       errs.push('sourced posts must include source.name and source.url');

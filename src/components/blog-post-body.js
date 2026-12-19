@@ -55,6 +55,11 @@ export default function PostBody({ post }) {
     zh: '常見問題',
     'zh-cn': '常见问题',
   };
+  const updatedLabels = {
+    en: 'Last updated',
+    zh: '最後更新',
+    'zh-cn': '最后更新',
+  };
   const allPosts = postsByLocale[locale] || postsByLocale.en;
   const currentTags = post.tags || [];
   const relatedPosts = allPosts
@@ -79,6 +84,14 @@ export default function PostBody({ post }) {
         <Reveal delay={0.1}>
           <Box sx={styles.metaRow}>
             <Text sx={styles.date}>{post.date}</Text>
+            {post.updated && post.updated !== post.date ? (
+              <>
+                <Text sx={styles.dot}>·</Text>
+                <Text sx={styles.updated}>
+                  {updatedLabels[locale] || updatedLabels.en} {post.updated}
+                </Text>
+              </>
+            ) : null}
             <Text sx={styles.dot}>·</Text>
             <Text sx={styles.readingTime}>{post.readingTime}</Text>
             <Text sx={styles.dot}>·</Text>
@@ -200,6 +213,11 @@ const styles = {
     flexWrap: 'wrap',
   },
   date: {
+    fontSize: 0,
+    fontFamily: 'Ubuntu',
+    color: 'muted',
+  },
+  updated: {
     fontSize: 0,
     fontFamily: 'Ubuntu',
     color: 'muted',

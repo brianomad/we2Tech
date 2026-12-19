@@ -25,6 +25,10 @@ Owner-confirmed: contact test email received; GSC sitemap discovered 285; Bing s
 - [x] Pillar guide added in all 3 locales: `/blog/it-consulting-outsourcing-hong-kong-guide` (consulting vs outsourcing vs managed support, internal vs external IT, assessment scope, cloud migration, security basics, partner selection, cost scoping, internal links to IT services + contact).
 - [x] IT guide FAQ added in all 3 locales with visible FAQ + `FAQPage` JSON-LD; blog validator supports optional post FAQ.
 - [x] Internal links strengthened: blog posts now include all 4 extra services (including IT staffing & outsourcing) in related links; `choose-software-development-company-hong-kong` and `how-to-choose-a-web-development-company-in-hong-kong` link to both IT services and the guide in all 3 locales.
+- [x] Schema/local consistency fixed: ProfessionalService hours `Mo-Fr 09:00-17:00`, real Cheung Sha Wan geo coordinates, updated description, `sameAs` includes LinkedIn + Google Maps; Organization `sameAs` updated.
+- [x] Content freshness: posts support `updated` date; visible “Last updated” on edited posts; `modifiedTime` meta, Article `dateModified`, and sitemap `lastmod` use `updated`; two edited posts updated to 2026-12-19.
+- [x] Duplicate/overlong meta fixed: 8 duplicate zh/zh-cn titles differentiated (careers + 7 case pages); 4 overlong EN blog titles shortened; contact description trimmed; validator checks `updated` date.
+- [ ] **Case-page strategy (owner decision)** — 48 demo case pages per locale = 144 URLs (~half of sitemap), avg ~311 EN words. Options: curate to 6–12 strong cases and noindex rest, or upgrade top cases with real detail/proof.
 
 ## TO DO (owner)
 

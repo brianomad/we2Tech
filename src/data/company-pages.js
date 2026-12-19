@@ -108,7 +108,7 @@ export const careersPage = {
   },
   zh: {
     seo: {
-      title: '加入 we2Tech | 招聘',
+      title: '加入 we2Tech | 香港招聘',
       description:
         'we2Tech 香港團隊的職位與自薦申請，歡迎開發人員、設計師與項目負責人。',
     },
@@ -134,7 +134,7 @@ export const careersPage = {
   },
   'zh-cn': {
     seo: {
-      title: '加入 we2Tech | 招聘',
+      title: '加入我们 | we2Tech 招聘',
       description:
         'we2Tech 香港团队的职位与自荐申请，欢迎开发人员、设计师与项目负责人。',
     },

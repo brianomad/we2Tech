@@ -7,6 +7,13 @@ const SITE_URL = 'https://we2tech.pro';
 const PHONE = '+85253968435';
 const EMAIL = 'enquiry@we2tech.pro';
 
+const SAME_AS = [
+  'https://www.instagram.com/we2tech/',
+  'https://www.linkedin.com/company/we2tech/',
+  'https://wa.me/85253968435',
+  'https://maps.app.goo.gl/wXp7nY4eehW1LuKb9',
+];
+
 const organization = {
   '@context': 'https://schema.org',
   '@type': 'Organization',
@@ -28,10 +35,7 @@ const organization = {
     areaServed: 'HK',
     availableLanguage: ['en', 'zh-Hant', 'zh-Hans'],
   },
-  sameAs: [
-    'https://www.instagram.com/we2tech/',
-    'https://wa.me/85253968435',
-  ],
+  sameAs: SAME_AS,
 };
 
 const NAV_LINKS = [
@@ -94,7 +98,7 @@ const localBusiness = {
   '@type': 'ProfessionalService',
   name: 'we2Tech Ltd',
   description:
-    'Hong Kong-based software development company building mobile apps, websites, UI/UX design and cloud systems.',
+    'Hong Kong-based software development and IT consulting team building mobile apps, websites, UI/UX design, cloud systems, event technology and hardware/IoT — offering IT assessment, security reviews, cloud migration and IT outsourcing.',
   url: SITE_URL,
   image: `${SITE_URL}/og-image.png`,
   telephone: PHONE,
@@ -109,18 +113,15 @@ const localBusiness = {
   },
   geo: {
     '@type': 'GeoCoordinates',
-    latitude: 22.3193,
-    longitude: 114.1694,
+    latitude: 22.3358058,
+    longitude: 114.1479763,
   },
   areaServed: [
     { '@type': 'Place', name: 'Hong Kong' },
     { '@type': 'Place', name: 'Worldwide' },
   ],
-  openingHours: 'Mo-Fr 09:00-18:00',
-  sameAs: [
-    'https://www.instagram.com/we2tech/',
-    'https://wa.me/85253968435',
-  ],
+  openingHours: 'Mo-Fr 09:00-17:00',
+  sameAs: SAME_AS,
 };
 
 const webSite = {

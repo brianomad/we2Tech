@@ -52,7 +52,7 @@ module.exports = {
       const post = (blogByLocale[locale] || []).find(
         (item) => `/blog/${item.slug}` === rest
       );
-      if (post) lastmod = post.date;
+      if (post) lastmod = post.updated || post.date;
     } else if (rest.startsWith('/cases/')) {
       const slug = rest.slice('/cases/'.length);
       if (!indexableCaseSlugs.has(slug)) return null;
