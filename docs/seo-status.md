@@ -1,18 +1,18 @@
 # SEO Status (single source) — we2tech.pro
 
 Last updated: 2026-12-19  
-Owner-confirmed: contact test email received; GSC sitemap discovered 285; Bing sitemap discovered 285.
+Owner-confirmed: contact test email received; GSC sitemap discovered 285 (before new guides; live sitemap now 288 URLs).
 
 ## DONE
 
 - [x] Reviews live on `/`, `/zh/`, `/zh-cn/`, `/about`, `/zh/about`, `/zh-cn/about` (4 approved GBP reviews + Google link + `Review`/`ItemList` schema). No fabricated data; dates omitted.
 - [x] 5th review excluded (Google-translated text only; needs original Italian if ever added).
 - [x] GBP public link: `https://maps.app.goo.gl/wXp7nY4eehW1LuKb9`.
-- [x] Sitemap live: `https://we2tech.pro/sitemap.xml` (**285 URLs**). `/team` excluded while empty.
-- [x] RSS live: `https://we2tech.pro/feed.xml` (**23 items**).
-- [x] GSC sitemap: **Success**, last read **2026-12-18**, discovered **285**.
+- [x] Sitemap live: `https://we2tech.pro/sitemap.xml` (**288 URLs**). `/team` excluded while empty.
+- [x] RSS live: `https://we2tech.pro/feed.xml` (**24 items**).
+- [x] GSC sitemap: **Success**, last read **2026-12-18**, discovered **285** (resubmitted 2026-12-19; expect 288 on next read).
 - [x] Bing sitemap: **Success**, last crawl **2026-12-17**, discovered **285**.
-- [x] GSC indexing snapshot: **136 indexed** (last update 2026-12-14). Not-indexed reasons not reviewed yet.
+- [x] GSC indexing snapshot: **136 indexed** (last update 2026-12-14).
 - [x] Crawl/SEO basics: branded 404, `www`→apex 308, robots points to sitemap, canonicals/hreflang (`en-HK`/`zh-HK`/`zh-CN`/`x-default`) OK.
 - [x] Structured data: FAQPage + visible FAQ, Article, Service, Breadcrumb, Organization/ProfessionalService/WebSite/Review schema.
 - [x] Perf/UX code: 412 WebP assets, hero WebP preload, service hero WebP imports, header/service hero width+height set, webpack supports `.webp`.
@@ -29,22 +29,31 @@ Owner-confirmed: contact test email received; GSC sitemap discovered 285; Bing s
 - [x] Content freshness: posts support `updated` date; visible “Last updated” on edited posts; `modifiedTime` meta, Article `dateModified`, and sitemap `lastmod` use `updated`; two edited posts updated to 2026-12-19.
 - [x] Duplicate/overlong meta fixed: 8 duplicate zh/zh-cn titles differentiated (careers + 7 case pages); 4 overlong EN blog titles shortened; contact description trimmed; validator checks `updated` date.
 - [x] Case pages strengthened (owner chose to keep all 144): all 48 indexable cases × 3 locales now have module-by-module “What we built”, solution blueprint cards derived from tags, production scope + customisation checklists, related service links, 4 visible FAQs + FAQPage schema, and ~600–660 English words (previously ~311). Non-indexable cases also receive the richer template but remain noindex.
+- [x] Automated audit added: `npm run seo:audit` (`scripts/seo-audit.js`) checks sitemap URLs, status, noindex leaks, title/description/canonical/H1/JSON-LD/hreflang, duplicates, overlong meta and thin EN pages. Latest run: **288/288 OK, 0 critical issues**.
+- [x] Auto-fixable Lighthouse items fixed in code: footer language-switcher contrast (white on teal), blog meta text contrast (`text_secondary`), tech-stack SVG icons marked aria-hidden, LCP images `fetchpriority=high`, header logo resized 56KB → 14KB; 3 overlong descriptions trimmed.
+- [x] Nav/footer updated: key pages as nav buttons (Services, IT Consulting, IT Outsourcing, Cases, Insights, About), footer Explore + reordered Services + guide link; dropdown underlines removed.
 
-## TO DO (owner)
+## TO DO (manual — owner only)
 
 - [ ] **Request indexing — PENDING only (URL Inspection quota reset needed)**. All other requested URLs are done; these 4 are **not yet requested** (GSC: “URL is unknown to Google”; live 200 and present in sitemap):
   - [ ] https://we2tech.pro/blog/choose-software-development-company-hong-kong
   - [ ] https://we2tech.pro/zh/blog/choose-software-development-company-hong-kong
   - [ ] https://we2tech.pro/blog/how-to-choose-a-web-development-company-in-hong-kong
   - [ ] https://we2tech.pro/zh-cn/blog/how-to-choose-a-web-development-company-in-hong-kong
+- [ ] **Check Google Maps public profile** reflects `https://we2tech.pro/` and categories `Software company` + additional categories.
+- [ ] **Google reviews** — ask 2–4 real clients/month, reply to all reviews.
+- [ ] **GBP posts/photos** — post weekly, add logo/cover/real office photos.
+- [ ] **Directory consistency** — Clutch, GoodFirms, The Manifest, TechBehemoths, Sortlist, DesignRush: same name, website, phone, address, description.
+- [ ] **Real proof** — 2–3 approved real case studies/testimonials when clients permit (no fabrication).
+- [ ] **Backlinks** — HK business/startup directories, partner pages, guest posts, client credits with permission.
+- [ ] **GSC query review** — after 7–14 days sort Queries by Impressions, find positions 5–20, send queries to coder for next content.
 - [ ] **Optional 5th review** — only if you paste original Italian text for `Ip Hang Tsz葉杏梓` (no Google translation).
-- [ ] **GSC query review** — sort Queries by Impressions, find positions 5–20, tune matching titles/H1/content.
 
 ## TO DO (code, only if requested)
 
-- [ ] Fix Lighthouse contrast issues (Accessibility 96) — needs design-safe colors.
-- [ ] Investigate blog console error (BP 96). `llms.txt`/ARD manifest = low priority.
 - [ ] Further pillar guides based on real GSC queries.
+- [ ] Expand thin industry pages (4 EN pages ~290–300 words; hub ~234) and other thin pages flagged by `seo:audit`.
+- [ ] `llms.txt`/ARD manifest = low priority.
 
 ## NOT DOING (unless asked)
 

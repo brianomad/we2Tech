@@ -16,7 +16,7 @@ export default function IndexPage() {
   return (
     <Layout>
       <Head>
-        <link rel="preload" as="image" href="/images/home-hero.webp" type="image/webp" />
+        <link rel="preload" as="image" href="/images/home-hero.webp" type="image/webp" fetchpriority="high" />
       </Head>
       <SEO
         path="/"

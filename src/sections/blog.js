@@ -156,7 +156,7 @@ const styles = {
   date: {
     fontSize: 0,
     fontFamily: 'Ubuntu',
-    color: 'muted',
+    color: 'text_secondary',
   },
   title: {
     display: 'block',
@@ -190,6 +190,6 @@ const styles = {
   readingTime: {
     fontSize: 0,
     fontFamily: 'Ubuntu',
-    color: 'muted',
+    color: 'text_secondary',
   },
 };

@@ -215,17 +215,17 @@ const styles = {
   date: {
     fontSize: 0,
     fontFamily: 'Ubuntu',
-    color: 'muted',
+    color: 'text_secondary',
   },
   updated: {
     fontSize: 0,
     fontFamily: 'Ubuntu',
-    color: 'muted',
+    color: 'text_secondary',
   },
   readingTime: {
     fontSize: 0,
     fontFamily: 'Ubuntu',
-    color: 'muted',
+    color: 'text_secondary',
   },
   tags: {
     fontSize: 0,
@@ -234,7 +234,7 @@ const styles = {
     fontWeight: 600,
   },
   dot: {
-    color: 'muted',
+    color: 'text_secondary',
   },
   body: {
     mt: [4, null, 5],
@@ -317,7 +317,7 @@ const styles = {
   sourceText: {
     fontSize: 0,
     fontFamily: 'Ubuntu',
-    color: 'muted',
+    color: 'text_secondary',
   },
   sourceLink: {
     color: 'teal',
@@ -336,7 +336,7 @@ const styles = {
   byline: {
     fontSize: 0,
     fontFamily: 'Ubuntu',
-    color: 'muted',
+    color: 'text_secondary',
     textAlign: 'center',
     mt: 2,
   },

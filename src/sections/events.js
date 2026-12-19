@@ -161,7 +161,7 @@ const styles = {
   metaItem: {
     fontSize: 0,
     fontFamily: 'Ubuntu',
-    color: 'muted',
+    color: 'text_secondary',
   },
   price: {
     fontSize: 0,
@@ -179,7 +179,7 @@ const styles = {
   source: {
     fontSize: 0,
     fontFamily: 'Ubuntu',
-    color: 'muted',
+    color: 'text_secondary',
   },
   register: {
     fontSize: 1,
@@ -201,6 +201,6 @@ const styles = {
     borderColor: 'border_color',
     fontSize: 1,
     fontFamily: 'Ubuntu',
-    color: 'muted',
+    color: 'text_secondary',
   },
 };

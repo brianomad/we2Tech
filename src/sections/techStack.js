@@ -1,4 +1,5 @@
 /** @jsx jsx */
+import { cloneElement } from 'react';
 import { jsx, Container, Grid, Box, Text } from 'theme-ui';
 import { motion } from 'framer-motion';
 import SectionHeader from '../components/section-header';
@@ -244,7 +245,12 @@ export default function TechStack() {
                       whileHover={{ scale: 1.08, y: -4 }}
                       transition={{ duration: 0.2 }}>
                       <Box sx={styles.chip}>
-                        <Box sx={styles.icon}>{item.icon}</Box>
+                        <Box sx={styles.icon}>
+                          {cloneElement(item.icon, {
+                            'aria-hidden': 'true',
+                            focusable: 'false',
+                          })}
+                        </Box>
                         <Text>{item.name}</Text>
                       </Box>
                     </motion.div>

@@ -92,7 +92,7 @@ const styles = {
   short: (light) => ({
     fontSize: '13px',
     fontWeight: 700,
-    color: light ? 'cyan' : 'teal',
+    color: light ? 'white' : 'teal',
     lineHeight: 1,
   }),
   full: (light) => ({

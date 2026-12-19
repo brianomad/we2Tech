@@ -21,6 +21,7 @@ export default function Home() {
           width="1600"
           height="900"
           loading="eager"
+          fetchpriority="high"
           decoding="async"
           sx={styles.heroImg}
         />

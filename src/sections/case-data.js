@@ -10,7 +10,7 @@ const cases = [
     id: 2,
     title: 'Hong Kong groceries chain',
     summary:
-      'A grocery group with more than 30 stores and over 500 staff needed a cloud ordering and fulfilment platform to coordinate frontline operations, stock and home delivery.',
+      'A grocery group with 30+ stores and 500+ staff needed a cloud ordering and fulfilment platform to coordinate operations, stock and home delivery.',
     tags: ['Cloud System', 'eCommerce', 'Order Placement', 'Web/Website'],
   },
   {

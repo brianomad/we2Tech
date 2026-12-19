@@ -86,6 +86,7 @@ export default function SimpleServicePage({ content }) {
                   alt={content.hero.title}
                   width="800"
                   height="600"
+                  fetchpriority="high"
                   sx={styles.mediaImg}
                 />
               </Box>
