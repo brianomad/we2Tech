@@ -1,6 +1,6 @@
 # SEO Status — we2tech.pro
 
-Last updated: 2026-12-19 (live checks + owner screenshots/PageSpeed)
+Last updated: 2026-12-19 (live checks + owner screenshots/PageSpeed + GSC/Bing refresh)
 
 ## DONE
 
@@ -9,14 +9,14 @@ Last updated: 2026-12-19 (live checks + owner screenshots/PageSpeed)
 - [x] **GBP public link set:** `https://maps.app.goo.gl/wXp7nY4eehW1LuKb9` (verified to we2Tech listing).
 - [x] **Sitemap live:** `https://we2tech.pro/sitemap.xml` contains **285 URLs**; `/team` excluded while empty.
 - [x] **RSS live:** `https://we2tech.pro/feed.xml` contains **23 items**.
-- [x] **GSC sitemap submitted:** Success (owner confirmed). Last read shown as Dec 16, 2026; discovered pages shown as **276** (stale; sitemap now has 285).
-- [x] **Bing sitemap submitted:** No errors/warnings (owner confirmed). Discovered URLs shown as **276** (stale; needs refresh).
-- [x] **GSC index snapshot (owner):** 136 indexed pages (last update 12/14/26). Examples include home, services, blog, cases, locale pages.
+- [x] **GSC sitemap submitted/refreshed:** Success. Last read **Dec 18, 2026**; discovered pages **285** (matches live sitemap).
+- [x] **Bing sitemap submitted/refreshed:** Success, no errors/warnings. Last crawl **Dec 17, 2026**; discovered URLs **285**.
+- [x] **GSC index snapshot (owner):** **136 indexed pages** (last update 12/14/26). Examples include home, services, blog, cases, locale pages. “Not indexed” reasons not yet reviewed.
 - [x] **Crawl/UX basics:** custom branded 404 works; `www` → apex 308 redirect works; robots points to sitemap; canonicals/hreflang (`en-HK`, `zh-HK`, `zh-CN`, `x-default`) present.
 - [x] **Structured data/content:** FAQPage + visible FAQ on service pages; Article schema on blog posts; Service/Breadcrumb/Organization/ProfessionalService/WebSite/Review schema present.
 - [x] **Performance/UX code fixes:** WebP assets generated (412 files); hero WebP preloaded; service hero images switched to WebP; header logo and service hero images have explicit width/height; Next webpack handles `.webp` imports.
 - [x] **Directory profile cleanup:** DesignRush/GoodFirms inconsistencies reported fixed by owner.
-- [x] **Contact form front-end test:** owner submitted `/contact` and saw on-page success message (“Thank you! We’ll get back to you within one business day.”). Inbox delivery still needs confirmation.
+- [x] **Contact form front-end test:** owner submitted `/contact` test (Name: Brian Chong, plchong166@gmail.com, 53968435, Mobile App, “testing”) and saw on-page success message (“Thank you! We’ll get back to you within one business day.”). **Inbox delivery still needs confirmation by owner.**
 - [x] **PageSpeed baseline (mobile, owner run 2026-12-18):**
   - `/` — Performance **96**, Accessibility 96, Best Practices 100, SEO 100 (FCP 1.1s, LCP 2.3s, TBT 130ms, CLS 0, SI 2.9s)
   - `/services/mobile-app-development` — Performance **88**, Accessibility 96, Best Practices 100, SEO 100 (FCP 0.9s, LCP 3.8s, TBT 120ms, CLS 0, SI 1.1s)
@@ -25,26 +25,45 @@ Last updated: 2026-12-19 (live checks + owner screenshots/PageSpeed)
 
 ## TO DO (owner) — do in this order
 
-- [ ] **1. Confirm contact email arrived**
-  - Check `enquiry@we2tech.pro` inbox/spam for the test submission you just sent.
-  - If it did **not** arrive: tell me the exact on-page error (if any) and check Vercel env vars / function logs for `/api/submit`.
-- [ ] **2. GSC sitemap refresh (check, don’t panic)**
-  - Open Search Console → Sitemaps.
-  - Confirm `https://we2tech.pro/sitemap.xml` still shows **Success**.
-  - Wait for “Discovered pages” to refresh from **276 → 285** (Google can lag after last read).
-  - If it stays stuck after a few days: URL Inspection → enter `https://we2tech.pro/sitemap.xml` → confirm Google can fetch it.
-- [ ] **3. GSC indexing review**
-  - Open Search Console → Indexing → Pages.
-  - Review **Not indexed** reasons.
-  - Prioritise important URLs: `/`, services, industries, blog guides, key case studies.
-  - Use URL Inspection and click **Request indexing** only for important URLs that are not indexed / need recrawl. Do not spam requests.
-- [ ] **4. Bing refresh**
-  - Open Bing Webmaster Tools → Sitemaps.
-  - Confirm sitemap still has no errors.
-  - Check whether discovered URLs move past **276** after processing.
+- [ ] **1. Confirm contact email arrived (2 min)**
+  - Check the inbox for `enquiry@we2tech.pro` (and Spam/Junk/Promotions/All Mail).
+  - Search for `plchong166@gmail.com` or subject/body containing `testing`.
+  - If found: mark as done (form delivery works).
+  - If not found: open Vercel → Project `we2Tech` → Logs/Functions and look for `/api/submit` around the time you submitted. Tell me the error/reason shown.
+
+- [ ] **2. GSC indexing review (10 min)**
+  - Open Search Console → `we2tech.pro` → **Indexing → Pages**.
+  - Scroll to **Why pages aren’t indexed**.
+  - Note each reason + count (examples: Crawled - currently not indexed, Discovered - currently not indexed, Duplicate without user-selected canonical, Alternate page with proper canonical tag, Blocked by robots.txt, Excluded by ‘noindex’ tag, Not found (404), Soft 404).
+  - This tells us whether the remaining ~149 URLs are expected (duplicates/noindex case pages) or real problems.
+  - For important pages only (`/`, `/services/*`, `/industries/*`, main blog guides), use **URL Inspection**:
+    1. Paste URL
+    2. Check “URL is on Google” / indexing status
+    3. If valid but not indexed, click **Request indexing** (only for important URLs)
+
+- [ ] **3. Request indexing for new/priority pages (5 min, optional but useful)**
+  - Inspect and request indexing for:
+    - `https://we2tech.pro/blog/wordpress-vs-custom-web-development`
+    - `https://we2tech.pro/blog/iot-hardware-product-development-guide`
+    - `https://we2tech.pro/blog/event-app-checklist`
+    - `https://we2tech.pro/services/mobile-app-development`
+    - `https://we2tech.pro/services/web-app-development`
+  - Skip URLs already indexed.
+
+- [ ] **4. Bing check (1 min)**
+  - Bing already shows **285 discovered / Success**. No action now.
+  - Recheck later only if important pages never appear in Bing search.
+
 - [ ] **5. Team decision (reply with one option)**
-  - Option A: reply **“Keep generic byline”** (leave `/team` off).
-  - Option B: send approved data for each person: Name, Role (EN/ZH/ZH-CN), Bio (EN/ZH/ZH-CN), square photo (400×400+), LinkedIn (optional), publish permission.
+  - **Option A (recommended if team is only you):** keep generic “By the we2Tech team” byline and **do not** publish a personal `/team` page. No code change needed.
+  - **Option B (publish yourself as founder):** send approved data and I’ll add it:
+    - Name to display (e.g. `Brian Chong`)
+    - Role (EN/ZH/ZH-CN)
+    - Short bio (EN/ZH/ZH-CN, 1–2 sentences, factual only)
+    - Square photo (400×400+, permission to publish) or say “no photo”
+    - LinkedIn URL (optional)
+    - Confirm: “I approve publishing this profile on we2tech.pro”
+
 - [ ] **6. Optional 5th review**
   - If you want `Ip Hang Tsz葉杏梓` included: open the review in Google, click **查看原文 (義大利文)**, paste the original Italian text + name/rating/date shown.
   - Do not use the Google-translated text.
