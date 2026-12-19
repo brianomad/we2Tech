@@ -28,7 +28,11 @@ Owner-confirmed: contact test email received; GSC sitemap discovered 285; Bing s
 
 ## TO DO (owner)
 
-- [ ] **Request indexing (important pages only)** — URL Inspection for: `/`, `/services/it-consulting-security`, `/services/it-staffing-outsourcing`, `/blog/it-consulting-outsourcing-hong-kong-guide` (and zh equivalents). Only if “URL is not on Google”.
+- [ ] **Request indexing — PENDING only (URL Inspection quota reset needed)**. All other requested URLs are done; these 4 are **not yet requested** (GSC: “URL is unknown to Google”; live 200 and present in sitemap):
+  - [ ] https://we2tech.pro/blog/choose-software-development-company-hong-kong
+  - [ ] https://we2tech.pro/zh/blog/choose-software-development-company-hong-kong
+  - [ ] https://we2tech.pro/blog/how-to-choose-a-web-development-company-in-hong-kong
+  - [ ] https://we2tech.pro/zh-cn/blog/how-to-choose-a-web-development-company-in-hong-kong
 - [ ] **Optional 5th review** — only if you paste original Italian text for `Ip Hang Tsz葉杏梓` (no Google translation).
 - [ ] **GSC query review** — sort Queries by Impressions, find positions 5–20, tune matching titles/H1/content.
 
