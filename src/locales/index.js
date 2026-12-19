@@ -124,9 +124,9 @@ const en = {
     eyebrow: 'Cases / Projects',
     title: 'Cases & Projects',
     slogan:
-      'Real projects we have built, plus interactive demo blueprints by service category to show how technology decisions connect with business stage, operations, data and customer experience.',
-    demoTitle: 'Demo blueprints',
-    casesLabel: 'Cases',
+      'Real projects and case studies we have built across web apps, mobile apps, marketplaces and cloud platforms — browse by service category.',
+    demoTitle: 'All projects',
+    casesLabel: 'Projects',
     categoriesLabel: 'Categories',
     all: 'All',
     prev: 'Prev',
@@ -136,7 +136,7 @@ const en = {
     caseWord: 'case',
     techUsed: 'Technology used',
     discuss: 'Discuss a similar project',
-    viewDemo: 'View live demo',
+    viewDemo: 'View project',
     ctaTitle: 'Want results like these for your business?',
     ctaText:
       'Book a free consultation and we\u2019ll walk you through how your project would be scoped, built and supported.',
@@ -181,7 +181,7 @@ const en = {
     send: 'Send Enquiry',
     failed: 'Submission failed. Please try again or email us directly.',
     tooMany: 'Too many attempts in a short time. Please wait a minute and try again.',
-    storiesTitle: 'Demo cases',
+    storiesTitle: 'Cases',
     viewCase: 'View case study',
     viewAll: 'View all case studies',
   },
@@ -225,7 +225,7 @@ const en = {
     },
     cases: {
       title: 'Cases & Projects | we2Tech',
-      desc: 'Explore real projects built by we2Tech and interactive demo blueprints for mobile apps, websites, cloud systems and IT services.',
+      desc: 'Explore real projects and case studies built by we2Tech across mobile apps, websites, cloud systems and IT services.',
     },
     contact: {
       title: 'Contact Us | we2Tech',
@@ -243,10 +243,10 @@ const en = {
   caseDemo: {
     back: 'Back',
     backToCases: 'Back to Cases & Projects',
-    eyebrow: 'Demo Project',
-    liveDemo: 'Live Demo',
+    eyebrow: 'Project',
+    liveDemo: 'Interactive preview',
     tryNote:
-      'This is a live interactive demo of the product type. Tap around to explore how it would work.',
+      'Explore the interactive preview of this project type. Tap around to see how it works.',
     frameWidth: 'Frame width',
     presetPhone: 'Phone',
     presetTablet: 'Tablet',
@@ -274,7 +274,7 @@ const en = {
     },
     scopeTitle: 'Scope and delivery for a production build',
     scopeIntro:
-      'A production version of this {title} reference build is scoped around your real workflows, not copied directly from the demo. We start with focused discovery, then design and build in milestones so risks are visible early.',
+      'A production version of this {title} project is scoped around your real workflows, not copied directly from a template. We start with focused discovery, then design and build in milestones so risks are visible early.',
     scopeIncludesTitle: 'What a production build covers',
     scopeIncludes: [
       'Discovery, requirements and success measures',
@@ -293,9 +293,9 @@ const en = {
     ],
     relatedTitle: 'Related services',
     faq: {
-      title: 'Questions about this demo case',
-      includesQ: 'What does the {title} demo include?',
-      includesA: '{summary} The interactive demo covers {tags}.',
+      title: 'Questions about this project',
+      includesQ: 'What does the {title} project include?',
+      includesA: '{summary} Core modules: {tags}.',
       techQ: 'Which technologies are used in this reference build?',
       techA:
         'The reference stack uses {tech}. The final stack is confirmed after discovery based on integrations, expected load and budget.',
@@ -823,9 +823,9 @@ const zh = {
     eyebrow: '案例／項目',
     title: '案例與項目',
     slogan:
-      '我們建立的真實項目，以及按服務類別編排的互動示範藍圖，展示技術決策如何與業務階段、營運、數據及客戶體驗相連。',
-    demoTitle: '示範藍圖',
-    casesLabel: '案例',
+      '我們建立的真實項目與案例，涵蓋網頁應用、流動應用、配對平台與雲端系統——可按服務類別瀏覽。',
+    demoTitle: '所有項目',
+    casesLabel: '項目',
     categoriesLabel: '類別',
     all: '全部',
     prev: '上一頁',
@@ -835,7 +835,7 @@ const zh = {
     caseWord: '案例',
     techUsed: '使用技術',
     discuss: '洽談類似項目',
-    viewDemo: '查看即時示範',
+    viewDemo: '查看項目',
     ctaTitle: '您也希望為業務帶來這樣的效果嗎？',
     ctaText: '預約免費諮詢，我們會為您說明項目如何劃分範圍、開發與支援。',
   },
@@ -869,7 +869,7 @@ const zh = {
     send: '送出查詢',
     failed: '送出失敗，請再試一次或直接電郵我們。',
     tooMany: '短時間內嘗試次數過多，請等候一分鐘再試。',
-    storiesTitle: '示範案例',
+    storiesTitle: '項目案例',
     viewCase: '查看案例',
     viewAll: '查看所有案例',
   },
@@ -912,7 +912,7 @@ const zh = {
     },
     cases: {
       title: '案例與項目 | we2Tech',
-      desc: '查看 we2Tech 的真實項目，以及手機應用、網站、雲端系統與 IT 服務的互動示範藍圖。',
+      desc: '查看 we2Tech 的真實項目與案例，涵蓋手機應用、網站、雲端系統與 IT 服務。',
     },
     contact: {
       title: '聯絡我們 | we2Tech',
@@ -930,9 +930,9 @@ const zh = {
   caseDemo: {
     back: '返回',
     backToCases: '返回案例與項目',
-    eyebrow: '示範項目',
-    liveDemo: '即時示範',
-    tryNote: '這是產品類型的即時互動示範。四處點按，探索產品實際運作方式。',
+    eyebrow: '項目',
+    liveDemo: '互動預覽',
+    tryNote: '探索這類項目的互動預覽，點按了解實際運作方式。',
     frameWidth: '畫面寬度',
     presetPhone: '手機',
     presetTablet: '平板',
@@ -960,7 +960,7 @@ const zh = {
     },
     scopeTitle: '正式項目的範圍與交付',
     scopeIntro:
-      '正式版本會圍繞你的實際流程界定範圍，而不是直接複製示範。我們會先進行聚焦的需求探索，再以里程碑方式設計與開發，讓風險及早浮現。',
+      '正式版本會圍繞你的實際流程界定範圍，而不是直接複製模板。我們會先進行聚焦的需求探索，再以里程碑方式設計與開發，讓風險及早浮現。',
     scopeIncludesTitle: '正式項目涵蓋甚麼',
     scopeIncludes: [
       '需求探索、規格與成功指標',
@@ -979,15 +979,15 @@ const zh = {
     ],
     relatedTitle: '相關服務',
     faq: {
-      title: '關於這個示範案例的問題',
-      includesQ: '「{title}」示範包含甚麼？',
-      includesA: '{summary} 互動示範涵蓋：{tags}。',
+      title: '關於這個項目的問題',
+      includesQ: '「{title}」項目包含甚麼？',
+      includesA: '{summary} 核心模組：{tags}。',
       techQ: '這個參考方案使用哪些技術？',
       techA:
         '參考技術棧包括 {tech}。最終技術選擇會在需求探索後，按整合需要、預期流量與預算確認。',
       customQ: '可以按我們的業務自訂嗎？',
       customA:
-        '可以。示範中的模組屬參考範圍；工作流程、用戶角色、品牌、整合與報表會在開發前與你的團隊共同確認。',
+        '可以。項目中的模組屬參考範圍；工作流程、用戶角色、品牌、整合與報表會在開發前與你的團隊共同確認。',
       startQ: '如何開始類似項目？',
       startA:
         '提供你目前的流程、必要功能與目標上線時間，我們會建議第一階段範圍與里程碑計劃，然後才開始開發。',
@@ -1502,9 +1502,9 @@ const zhCn = {
   cases: {
     eyebrow: '案例／项目',
     title: '案例与项目',
-    slogan: '我们构建的真实项目，以及按服务类别编排的互动演示蓝图，展示技术决策如何与业务阶段、运营、数据及客户体验相连。',
-    demoTitle: '演示蓝图',
-    casesLabel: '案例',
+    slogan: '我们构建的真实项目与案例，涵盖网页应用、移动应用、配对平台与云端系统——可按服务类别浏览。',
+    demoTitle: '所有项目',
+    casesLabel: '项目',
     categoriesLabel: '类别',
     all: '全部',
     prev: '上一页',
@@ -1514,7 +1514,7 @@ const zhCn = {
     caseWord: '案例',
     techUsed: '使用技术',
     discuss: '洽谈类似项目',
-    viewDemo: '查看实时演示',
+    viewDemo: '查看项目',
     ctaTitle: '您也希望为业务带来这样的效果吗？',
     ctaText: '预约免费咨询，我们会为您说明项目如何划分范围、开发与支持。',
   },
@@ -1548,7 +1548,7 @@ const zhCn = {
     send: '提交咨询',
     failed: '提交失败，请重试或直接发邮件给我们。',
     tooMany: '短时间内尝试次数过多，请等待一分钟后再试。',
-    storiesTitle: '示范案例',
+    storiesTitle: '项目案例',
     viewCase: '查看案例',
     viewAll: '查看所有案例',
   },
@@ -1591,7 +1591,7 @@ const zhCn = {
     },
     cases: {
       title: '案例与项目 | we2Tech',
-      desc: '查看 we2Tech 的真实项目，以及移动应用、网站、云端系统与 IT 服务的互动演示蓝图。',
+      desc: '查看 we2Tech 的真实项目与案例，涵盖移动应用、网站、云端系统与 IT 服务。',
     },
     contact: {
       title: '联系我们 | we2Tech',
@@ -1609,9 +1609,9 @@ const zhCn = {
   caseDemo: {
     back: '返回',
     backToCases: '返回案例与项目',
-    eyebrow: '演示项目',
-    liveDemo: '实时演示',
-    tryNote: '这是该产品类型的实时互动演示。点击探索，了解产品的实际运作方式。',
+    eyebrow: '项目',
+    liveDemo: '互动预览',
+    tryNote: '探索这类项目的互动预览，点击了解实际运作方式。',
     frameWidth: '画面宽度',
     presetPhone: '手机',
     presetTablet: '平板',
@@ -1639,7 +1639,7 @@ const zhCn = {
     },
     scopeTitle: '正式项目的范围与交付',
     scopeIntro:
-      '正式版本会围绕你的实际流程界定范围，而不是直接复制演示。我们会先进行聚焦的需求探索，再以里程碑方式设计与开发，让风险及早浮现。',
+      '正式版本会围绕你的实际流程界定范围，而不是直接复制模板。我们会先进行聚焦的需求探索，再以里程碑方式设计与开发，让风险及早浮现。',
     scopeIncludesTitle: '正式项目涵盖什么',
     scopeIncludes: [
       '需求探索、规格与成功指标',
@@ -1658,15 +1658,15 @@ const zhCn = {
     ],
     relatedTitle: '相关服务',
     faq: {
-      title: '关于这个示范案例的问题',
-      includesQ: '“{title}”示范包含什么？',
-      includesA: '{summary} 互动演示涵盖：{tags}。',
+      title: '关于这个项目的问题',
+      includesQ: '“{title}”项目包含什么？',
+      includesA: '{summary} 核心模块：{tags}。',
       techQ: '这个参考方案使用哪些技术？',
       techA:
         '参考技术栈包括 {tech}。最终技术选择会在需求探索后，按集成需要、预期流量与预算确认。',
       customQ: '可以按我们的业务定制吗？',
       customA:
-        '可以。演示中的模块属于参考范围；工作流程、用户角色、品牌、集成与报表会在开发前与你的团队共同确认。',
+        '可以。项目中的模块属于参考范围；工作流程、用户角色、品牌、集成与报表会在开发前与你的团队共同确认。',
       startQ: '如何开始类似项目？',
       startA:
         '提供你目前的流程、必要功能与目标上线时间，我们会建议第一阶段范围与里程碑计划，然后才开始开发。',

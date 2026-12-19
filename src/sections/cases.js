@@ -116,7 +116,7 @@ export default function Cases() {
         </Box>
         <Box sx={styles.stats}>
           <Box sx={styles.stat}>
-            <Text sx={styles.statValue}>{data.length}</Text>
+            <Text sx={styles.statValue}>{data.length + realProjects.length}</Text>
             <Text sx={styles.statLabel}>{t('cases.casesLabel')}</Text>
           </Box>
           <Box sx={styles.stat}>
@@ -151,7 +151,7 @@ export default function Cases() {
                       src={`/images/cases/case-${item.id}.jpg`}
                       srcSet={`/images/cases/case-${item.id}-400.jpg 400w, /images/cases/case-${item.id}.jpg 800w`}
                       sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      alt={`${item.title} — interactive demo`}
+                      alt={item.title}
                       width="800"
                       height="500"
                       loading="lazy"
@@ -160,7 +160,6 @@ export default function Cases() {
                   </picture>
                   <Box sx={styles.cardImgOverlay} />
                 </Box>
-                <Text sx={styles.refNote}>{t('cases.photo')}</Text>
                 <Box sx={styles.cardContent}>
                   <Box sx={styles.cardTags}>
                     {item.tags.map((tag) => (

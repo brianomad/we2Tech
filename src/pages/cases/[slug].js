@@ -17,7 +17,7 @@ export default function CaseDemoPage({ item, demoCopy }) {
       <SEO
         path={`/cases/${slug}`}
         locale={locale}
-        title={`${item.title} Demo | we2Tech`}
+        title={`${item.title} | we2Tech`}
         description={item.summary}
         noindex={!isCaseIndexable(item.id)} />
       <JsonLd
