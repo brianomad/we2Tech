@@ -131,7 +131,7 @@ const webSite = {
   url: SITE_URL,
 };
 
-export default function JsonLd({ type, items, service, post, event, locale = 'en' }) {
+export default function JsonLd({ type, items, service, post, event, project, locale = 'en' }) {
   const info = getLocaleInfo(locale);
   let data = null;
 
@@ -261,6 +261,18 @@ export default function JsonLd({ type, items, service, post, event, locale = 'en
         ...(free ? { price: '0' } : {}),
         availability: 'https://schema.org/InStock',
       },
+    };
+  } else if (type === 'caseStudy' && project) {
+    data = {
+      '@context': 'https://schema.org',
+      '@type': 'CreativeWork',
+      name: project.title,
+      description: project.summary,
+      url: project.url,
+      genre: 'Case study',
+      inLanguage: info.htmlLang,
+      creator: { '@type': 'Organization', name: 'we2Tech Ltd', url: SITE_URL },
+      keywords: (project.tech || []).join(', '),
     };
   } else if (type === 'breadcrumb' && items) {
     data = {

@@ -8,7 +8,7 @@ Owner-confirmed: contact test email received; GSC sitemap discovered 285 (before
 - [x] Reviews live on `/`, `/zh/`, `/zh-cn/`, `/about`, `/zh/about`, `/zh-cn/about` (4 approved GBP reviews + Google link + `Review`/`ItemList` schema). No fabricated data; dates omitted.
 - [x] 5th review excluded (Google-translated text only; needs original Italian if ever added).
 - [x] GBP public link: `https://maps.app.goo.gl/wXp7nY4eehW1LuKb9`.
-- [x] Sitemap live: `https://we2tech.pro/sitemap.xml` (**288 URLs**). `/team` excluded while empty.
+- [x] Sitemap live: `https://we2tech.pro/sitemap.xml` (**309 URLs**). `/team` excluded while empty.
 - [x] RSS live: `https://we2tech.pro/feed.xml` (**24 items**).
 - [x] GSC sitemap: **Success**, last read **2026-12-18**, discovered **285** (resubmitted 2026-12-19; expect 288 on next read).
 - [x] Bing sitemap: **Success**, last crawl **2026-12-17**, discovered **285**.
@@ -32,6 +32,7 @@ Owner-confirmed: contact test email received; GSC sitemap discovered 285 (before
 - [x] Automated audit added: `npm run seo:audit` (`scripts/seo-audit.js`) checks sitemap URLs, status, noindex leaks, title/description/canonical/H1/JSON-LD/hreflang, duplicates, overlong meta and thin EN pages. Latest run: **288/288 OK, 0 critical issues**.
 - [x] Auto-fixable Lighthouse items fixed in code: footer language-switcher contrast (white on teal), blog meta text contrast (`text_secondary`), tech-stack SVG icons marked aria-hidden, LCP images `fetchpriority=high`, header logo resized 56KB → 14KB; 3 overlong descriptions trimmed.
 - [x] Nav/footer updated: key pages as nav buttons (Services, IT Consulting, IT Outsourcing, Cases, Insights, About), footer Explore + reordered Services + guide link; dropdown underlines removed.
+- [x] Real projects added (6 anonymised cases from `Projects` folder, all 3 locales): `/work` hub + `/work/<slug>` pages (pet care marketplace, candle brand storefront, driving-school marketplace, student community app, Qi Men Dun Jia app, couples app). Includes challenge/solution, real features, tech stack, related services, CTA, CreativeWork schema, breadcrumbs; no client/brand names or branded screenshots. Nav `Cases` now points to `/work`; `/cases` shows Real Projects first + demo blueprints; footer links both. Sitemap now 309 URLs.
 
 ## TO DO (manual — owner only)
 
@@ -41,6 +42,8 @@ Owner-confirmed: contact test email received; GSC sitemap discovered 285 (before
   - [ ] https://we2tech.pro/blog/how-to-choose-a-web-development-company-in-hong-kong
   - [ ] https://we2tech.pro/zh-cn/blog/how-to-choose-a-web-development-company-in-hong-kong
 - [ ] **Check Google Maps public profile** reflects `https://we2tech.pro/` and categories `Software company` + additional categories.
+- [ ] **Resubmit sitemap** after deploy (now 309 URLs) and request indexing for `/work` + top real project pages if quota allows.
+- [ ] **Backlinks from owned projects** — confirm which projects in `Projects` folder you own/control and allow a visible “Built by we2Tech” footer link; client projects need client permission.
 - [ ] **Google reviews** — ask 2–4 real clients/month, reply to all reviews.
 - [ ] **GBP posts/photos** — post weekly, add logo/cover/real office photos.
 - [ ] **Directory consistency** — Clutch, GoodFirms, The Manifest, TechBehemoths, Sortlist, DesignRush: same name, website, phone, address, description.

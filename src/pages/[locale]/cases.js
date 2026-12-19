@@ -2,6 +2,7 @@ import SEO from 'components/seo';
 import Layout from 'components/layout';
 import Cases from '../../sections/cases';
 import JsonLd from '../../components/json-ld';
+import RealProjectsShowcase from '../../components/real-projects-showcase';
 import { useLocale } from '../../locales';
 
 export default function LocaleCases() {
@@ -16,6 +17,7 @@ export default function LocaleCases() {
           { name: t('nav.home'), path: '/' },
           { name: t('nav.cases'), path: '/cases' },
         ]} />
+      <RealProjectsShowcase compact />
       <Cases />
     </Layout>
   );

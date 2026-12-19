@@ -39,7 +39,8 @@ export default function Footer() {
 
   const exploreLinks = [
     { path: '/blog/it-consulting-outsourcing-hong-kong-guide', label: t('footer.itGuide') },
-    { path: '/cases', label: t('nav.cases') },
+    { path: '/work', label: t('footer.realProjects') },
+    { path: '/cases', label: t('footer.demoCases') },
     { path: '/blog', label: t('nav.insights') },
     { path: '/industries', label: getServicesCopy(locale).industries },
     { path: '/about', label: t('nav.about') },
