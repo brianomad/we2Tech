@@ -9,10 +9,10 @@ export default {
     background_secondary: '#F9FBFD', // secondary background color
     border_color: '#E5ECF4', // border color
     yellow: '#FFA740', // border color
-    primary: '#008B8B', // primary button and link color (brand teal)
+    primary: '#006D6D', // primary button and link color (accessible teal)
     secondary: '#005555', // secondary color - can be used for hover states
-    teal: '#008B8B', // brand teal/dark cyan - header bg, accents
-    cyan: '#00FFFF', // bright cyan - hover states, accents
+    teal: '#006D6D', // brand teal - darkened for WCAG AA contrast on white
+    cyan: '#7FFDFD', // soft cyan - hover/accent on dark teal backgrounds (WCAG AA)
     muted: '#E4E4E4', // muted color
     accent: '#609', // a contrast color for emphasizing UI
 

@@ -10,13 +10,15 @@ import { useLocale, localizedPath } from '../locales';
 
 export function ServiceHero({ eyebrow, title, slogan, image, backgroundImage, showBookButton = true }) {
   const { locale, t } = useLocale();
+  const showImage = Boolean(image);
+  const bg = showImage ? null : backgroundImage;
   return (
     <section
       sx={
-        backgroundImage
+        bg
           ? {
               ...styles.hero,
-              backgroundImage: `linear-gradient(180deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.84) 55%, rgba(255,255,255,0.9) 100%), url(${backgroundImage})`,
+              backgroundImage: `linear-gradient(180deg, rgba(255,255,255,0.94) 0%, rgba(255,255,255,0.84) 55%, rgba(255,255,255,0.9) 100%), url(${bg})`,
               backgroundSize: 'cover, cover',
               backgroundPosition: 'center, center',
               backgroundRepeat: 'no-repeat, no-repeat',
@@ -44,9 +46,16 @@ export function ServiceHero({ eyebrow, title, slogan, image, backgroundImage, sh
           </Box>
         </Reveal>
       </Container>
-      {image && !backgroundImage && (
+      {showImage && (
         <Box sx={styles.heroImageBox}>
-          <Image src={image} alt={title} width="1080" height="1080" loading="eager" />
+          <Image
+            src={image}
+            alt={title}
+            width="1080"
+            height="1080"
+            loading="eager"
+            decoding="async"
+          />
         </Box>
       )}
     </section>

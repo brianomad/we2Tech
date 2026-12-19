@@ -112,8 +112,9 @@ const styles = {
   },
   date: {
     fontFamily: 'Ubuntu',
-    color: 'muted',
+    color: 'text_secondary',
     fontSize: 0,
+    opacity: 0.75,
   },
   link: {
     display: 'inline-block',
