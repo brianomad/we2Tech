@@ -1,5 +1,5 @@
 /** @jsx jsx */
-import { jsx, Container, Box, Text, Button } from 'theme-ui';
+import { jsx, Container, Box, Text, Heading, Button } from 'theme-ui';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { FaArrowLeft, FaArrowRight, FaWhatsapp, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
@@ -9,6 +9,12 @@ import { DemoGlobalStyles } from '../components/demo/anim';
 import { S } from '../components/demo/shared';
 import cases from './case-data';
 import { caseSlug } from '../data/case-url';
+import {
+  caseBlueprintGroups,
+  caseFaqs,
+  caseRelatedServices,
+  formatCaseTemplate,
+} from '../data/case-content';
 
 // The interactive demo bundle (all demo modules + per-case copy) is ~1.5 MB.
 // Load it after hydration instead of blocking the case page's first paint.
@@ -32,6 +38,11 @@ export default function CaseDemo({ item, locale, t, tagNames = {}, demoCopy }) {
   const prevItem = cases.find((c) => c.id === prevId);
   const nextItem = cases.find((c) => c.id === nextId);
   const label = (tag) => tagNames[tag] || tag;
+  const groups = caseBlueprintGroups(tags);
+  const faqs = caseFaqs(item, locale, t, tagNames);
+  const related = caseRelatedServices(item, locale, t);
+  const scopeIncludes = t('caseDemo.scopeIncludes') || [];
+  const scopeCustom = t('caseDemo.scopeCustom') || [];
 
   return (
     <section sx={styles.section}>
@@ -95,9 +106,15 @@ export default function CaseDemo({ item, locale, t, tagNames = {}, demoCopy }) {
         <Box sx={styles.detailsGrid}>
           <Box>
             <Text as="h2" sx={styles.detailHeading}>{t('caseDemo.whatWeBuilt')}</Text>
-            {item.detail.map((p, i) => (
-              <Text key={i} as="p" sx={styles.detailText}>{p}</Text>
+            {tags.map((tag, i) => (
+              <Box key={tag} sx={styles.module}>
+                <Heading as="h3" sx={styles.moduleTitle}>{label(tag)}</Heading>
+                <Text as="p" sx={styles.detailText}>{item.detail[i]}</Text>
+              </Box>
             ))}
+            {item.detail.length > tags.length ? (
+              <Text as="p" sx={styles.detailText}>{item.detail[tags.length]}</Text>
+            ) : null}
           </Box>
           <Box>
             <Text as="h2" sx={styles.detailHeading}>{t('caseDemo.techStack')}</Text>
@@ -114,6 +131,90 @@ export default function CaseDemo({ item, locale, t, tagNames = {}, demoCopy }) {
                 </Button>
               </a>
             </Box>
+          </Box>
+        </Box>
+
+        <Box sx={styles.blueprintSection}>
+          <Heading as="h2" sx={styles.sectionHeading}>
+            {t('caseDemo.blueprintTitle')}
+          </Heading>
+          <Box sx={styles.blueprintGrid}>
+            {groups.map((group) => (
+              <Box key={group.key} sx={styles.blueprintCard}>
+                <Heading as="h3" sx={styles.blueprintTitle}>
+                  {t(`caseDemo.blueprint.${group.key}Title`)}
+                </Heading>
+                <Text as="p" sx={styles.blueprintText}>
+                  {t(`caseDemo.blueprint.${group.key}Text`)}
+                </Text>
+                <Box sx={styles.groupTags}>
+                  {group.tags.map((tag) => (
+                    <Box key={tag} sx={styles.groupTag}>{label(tag)}</Box>
+                  ))}
+                </Box>
+              </Box>
+            ))}
+          </Box>
+        </Box>
+
+        <Box sx={styles.scopeSection}>
+          <Heading as="h2" sx={styles.sectionHeading}>
+            {t('caseDemo.scopeTitle')}
+          </Heading>
+          <Text as="p" sx={styles.scopeIntro}>
+            {formatCaseTemplate(t('caseDemo.scopeIntro'), { title: item.title })}
+          </Text>
+          <Box sx={styles.scopeGrid}>
+            <Box sx={styles.scopeCard}>
+              <Heading as="h3" sx={styles.scopeCardTitle}>
+                {t('caseDemo.scopeIncludesTitle')}
+              </Heading>
+              <Box as="ul" sx={styles.scopeList}>
+                {scopeIncludes.map((point) => (
+                  <Box as="li" key={point} sx={styles.scopeItem}>{point}</Box>
+                ))}
+              </Box>
+            </Box>
+            <Box sx={styles.scopeCard}>
+              <Heading as="h3" sx={styles.scopeCardTitle}>
+                {t('caseDemo.scopeCustomTitle')}
+              </Heading>
+              <Box as="ul" sx={styles.scopeList}>
+                {scopeCustom.map((point) => (
+                  <Box as="li" key={point} sx={styles.scopeItem}>{point}</Box>
+                ))}
+              </Box>
+            </Box>
+          </Box>
+        </Box>
+
+        <Box sx={styles.relatedSection}>
+          <Heading as="h2" sx={styles.sectionHeading}>
+            {t('caseDemo.relatedTitle')}
+          </Heading>
+          <Box sx={styles.relatedLinks}>
+            {related.map((service) => (
+              <Link
+                key={service.slug}
+                href={localizedPath(locale, `/services/${service.slug}`)}
+                passHref>
+                <a sx={styles.relatedLink}>{service.name} ↗</a>
+              </Link>
+            ))}
+          </Box>
+        </Box>
+
+        <Box sx={styles.faqSection}>
+          <Heading as="h2" sx={styles.sectionHeading}>
+            {t('caseDemo.faq.title')}
+          </Heading>
+          <Box sx={styles.faqGrid}>
+            {faqs.map((faq) => (
+              <Box key={faq.q} sx={styles.faqCard}>
+                <Heading as="h3" sx={styles.faqQ}>{faq.q}</Heading>
+                <Text as="p" sx={styles.faqA}>{faq.a}</Text>
+              </Box>
+            ))}
           </Box>
         </Box>
 
@@ -313,6 +414,176 @@ const styles = {
     lineHeight: 1.9,
     color: 'text',
     mb: 3,
+    fontFamily: 'Ubuntu',
+  },
+  module: {
+    pb: 3,
+    mb: 3,
+    borderBottom: '1px solid',
+    borderColor: 'border_color',
+    '&:last-of-type': {
+      borderBottom: 'none',
+    },
+  },
+  moduleTitle: {
+    fontSize: 2,
+    fontWeight: 700,
+    color: 'heading',
+    mb: 2,
+    fontFamily: 'Ubuntu',
+  },
+  sectionHeading: {
+    fontSize: [2, null, 3],
+    fontWeight: 700,
+    color: 'heading',
+    mb: 4,
+    fontFamily: 'Ubuntu',
+  },
+  blueprintSection: {
+    mb: [6, null, 8],
+  },
+  blueprintGrid: {
+    display: 'grid',
+    gridTemplateColumns: ['1fr', null, 'repeat(2, 1fr)'],
+    gap: 4,
+  },
+  blueprintCard: {
+    p: [4, null, 5],
+    borderRadius: 16,
+    backgroundColor: 'white',
+    border: '1px solid',
+    borderColor: 'border_color',
+    borderTop: '3px solid',
+    borderTopColor: 'teal',
+  },
+  blueprintTitle: {
+    fontSize: 2,
+    fontWeight: 700,
+    color: 'heading',
+    mb: 2,
+    fontFamily: 'Ubuntu',
+  },
+  blueprintText: {
+    fontSize: 1,
+    lineHeight: 1.8,
+    color: 'text',
+    mb: 3,
+    fontFamily: 'Ubuntu',
+  },
+  groupTags: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: '6px',
+  },
+  groupTag: {
+    px: 3,
+    py: '4px',
+    borderRadius: 16,
+    backgroundColor: 'rgba(0,109,109,0.08)',
+    color: 'teal',
+    fontSize: 0,
+    fontWeight: 700,
+    fontFamily: 'Ubuntu',
+  },
+  scopeSection: {
+    mb: [6, null, 8],
+  },
+  scopeIntro: {
+    fontSize: 1,
+    lineHeight: 1.9,
+    color: 'text',
+    maxWidth: '820px',
+    mb: 4,
+    fontFamily: 'Ubuntu',
+  },
+  scopeGrid: {
+    display: 'grid',
+    gridTemplateColumns: ['1fr', null, 'repeat(2, 1fr)'],
+    gap: 4,
+  },
+  scopeCard: {
+    p: [4, null, 5],
+    borderRadius: 16,
+    backgroundColor: 'white',
+    border: '1px solid',
+    borderColor: 'border_color',
+  },
+  scopeCardTitle: {
+    fontSize: 2,
+    fontWeight: 700,
+    color: 'heading',
+    mb: 3,
+    fontFamily: 'Ubuntu',
+  },
+  scopeList: {
+    m: 0,
+    pl: 4,
+  },
+  scopeItem: {
+    fontSize: 1,
+    lineHeight: 1.8,
+    color: 'text',
+    mb: 2,
+    fontFamily: 'Ubuntu',
+    '::marker': {
+      color: 'teal',
+    },
+  },
+  relatedSection: {
+    mb: [6, null, 8],
+  },
+  relatedLinks: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: 3,
+  },
+  relatedLink: {
+    display: 'inline-block',
+    px: 4,
+    py: 3,
+    borderRadius: 30,
+    backgroundColor: 'white',
+    border: '1px solid',
+    borderColor: 'border_color',
+    color: 'teal',
+    fontSize: 1,
+    fontWeight: 700,
+    fontFamily: 'Ubuntu',
+    textDecoration: 'none',
+    transition: 'all 0.2s ease',
+    '&:hover': {
+      backgroundColor: 'teal',
+      color: 'white',
+      borderColor: 'teal',
+    },
+  },
+  faqSection: {
+    mb: [6, null, 8],
+  },
+  faqGrid: {
+    display: 'grid',
+    gridTemplateColumns: ['1fr', null, 'repeat(2, 1fr)'],
+    gap: 4,
+  },
+  faqCard: {
+    p: [4, null, 5],
+    borderRadius: 16,
+    backgroundColor: 'white',
+    border: '1px solid',
+    borderColor: 'border_color',
+  },
+  faqQ: {
+    fontSize: 2,
+    fontWeight: 700,
+    color: 'heading',
+    mb: 2,
+    fontFamily: 'Ubuntu',
+  },
+  faqA: {
+    fontSize: 1,
+    lineHeight: 1.8,
+    color: 'text',
+    m: 0,
     fontFamily: 'Ubuntu',
   },
   techList: {

@@ -230,6 +230,55 @@ const en = {
     startProject: 'Start a project like this',
     prevCase: 'Previous case',
     nextCase: 'Next case',
+    blueprintTitle: 'How this type of system fits together',
+    blueprint: {
+      captureTitle: 'Capture and access',
+      captureText:
+        'Customer, member, visitor or attendee steps are digitised so staff are not re-entering the same information into separate tools.',
+      transactTitle: 'Orders, payments and rewards',
+      transactText:
+        'Orders, payments and loyalty records connect to one backend so every transaction updates stock, status and reporting.',
+      channelTitle: 'Customer and staff channels',
+      channelText:
+        'Web and mobile experiences share one backend, so customers self-serve while staff manage the same records.',
+      operateTitle: 'Operations and insight',
+      operateText:
+        'Cloud infrastructure, inventory, logistics and dashboards keep daily operations visible and give managers reliable data to act on.',
+    },
+    scopeTitle: 'Scope and delivery for a production build',
+    scopeIntro:
+      'A production version of this {title} reference build is scoped around your real workflows, not copied directly from the demo. We start with focused discovery, then design and build in milestones so risks are visible early.',
+    scopeIncludesTitle: 'What a production build covers',
+    scopeIncludes: [
+      'Discovery, requirements and success measures',
+      'UI/UX flows, wireframes and clickable prototype',
+      'Frontend, backend, APIs and integrations',
+      'QA, UAT and launch preparation',
+      'Monitoring, backups and post-launch support',
+    ],
+    scopeCustomTitle: 'Typical customisation points',
+    scopeCustom: [
+      'Branding, content and user roles',
+      'Workflow rules and approval steps',
+      'Payments, CRM and third-party integrations',
+      'Reports, exports and admin dashboards',
+      'Phased rollout or pilot launch',
+    ],
+    relatedTitle: 'Related services',
+    faq: {
+      title: 'Questions about this demo case',
+      includesQ: 'What does the {title} demo include?',
+      includesA: '{summary} The interactive demo covers {tags}.',
+      techQ: 'Which technologies are used in this reference build?',
+      techA:
+        'The reference stack uses {tech}. The final stack is confirmed after discovery based on integrations, expected load and budget.',
+      customQ: 'Can this be customised for our business?',
+      customA:
+        'Yes. The modules shown are a reference scope; workflows, user roles, branding, integrations and reporting are agreed with your team before build.',
+      startQ: 'How do we start a project like this?',
+      startA:
+        'Share your current workflow, must-have features and target launch. We will recommend a first-phase scope and a milestone plan before any build starts.',
+    },
     booking: {
       title: 'Book your appointment',
       stepService: 'Service',
@@ -840,6 +889,55 @@ const zh = {
     startProject: '開始類似項目',
     prevCase: '上一個案例',
     nextCase: '下一個案例',
+    blueprintTitle: '這類系統如何協同運作',
+    blueprint: {
+      captureTitle: '登記與出入管理',
+      captureText:
+        '將客戶、會員、訪客或參加者的步驟數碼化，員工毋須在多個工具重複輸入同一份資料。',
+      transactTitle: '訂單、付款與獎賞',
+      transactText:
+        '訂單、付款與忠誠紀錄連接至同一後端，每筆交易同步更新庫存、狀態與報表。',
+      channelTitle: '客戶與員工渠道',
+      channelText:
+        '網頁與流動體驗共用同一後端，客戶可自助處理，員工亦可管理同一批紀錄。',
+      operateTitle: '營運與數據洞察',
+      operateText:
+        '雲端基建、庫存、物流與儀表板讓日常營運清晰可見，並為管理層提供可靠數據。',
+    },
+    scopeTitle: '正式項目的範圍與交付',
+    scopeIntro:
+      '正式版本會圍繞你的實際流程界定範圍，而不是直接複製示範。我們會先進行聚焦的需求探索，再以里程碑方式設計與開發，讓風險及早浮現。',
+    scopeIncludesTitle: '正式項目涵蓋甚麼',
+    scopeIncludes: [
+      '需求探索、規格與成功指標',
+      'UI/UX 流程、線框圖與可點擊原型',
+      '前端、後端、API 與系統整合',
+      'QA、UAT 與上線準備',
+      '監控、備份與上線後支援',
+    ],
+    scopeCustomTitle: '常見自訂範圍',
+    scopeCustom: [
+      '品牌、內容與用戶角色',
+      '工作流程規則與審批步驟',
+      '付款、CRM 與第三方整合',
+      '報表、匯出與管理儀表板',
+      '分階段推出或試點上線',
+    ],
+    relatedTitle: '相關服務',
+    faq: {
+      title: '關於這個示範案例的問題',
+      includesQ: '「{title}」示範包含甚麼？',
+      includesA: '{summary} 互動示範涵蓋：{tags}。',
+      techQ: '這個參考方案使用哪些技術？',
+      techA:
+        '參考技術棧包括 {tech}。最終技術選擇會在需求探索後，按整合需要、預期流量與預算確認。',
+      customQ: '可以按我們的業務自訂嗎？',
+      customA:
+        '可以。示範中的模組屬參考範圍；工作流程、用戶角色、品牌、整合與報表會在開發前與你的團隊共同確認。',
+      startQ: '如何開始類似項目？',
+      startA:
+        '提供你目前的流程、必要功能與目標上線時間，我們會建議第一階段範圍與里程碑計劃，然後才開始開發。',
+    },
     booking: {
       title: '預約服務',
       stepService: '服務',
@@ -1443,6 +1541,55 @@ const zhCn = {
     startProject: '开始类似项目',
     prevCase: '上一个案例',
     nextCase: '下一个案例',
+    blueprintTitle: '这类系统如何协同运作',
+    blueprint: {
+      captureTitle: '登记与出入管理',
+      captureText:
+        '将客户、会员、访客或参与者的步骤数字化，员工无需在多个工具重复输入同一份资料。',
+      transactTitle: '订单、支付与奖励',
+      transactText:
+        '订单、支付与忠诚记录连接到同一个后端，每笔交易同步更新库存、状态与报表。',
+      channelTitle: '客户与员工渠道',
+      channelText:
+        '网页与移动体验共用同一个后端，客户可以自助处理，员工也可以管理同一批记录。',
+      operateTitle: '运营与数据洞察',
+      operateText:
+        '云端基础设施、库存、物流与仪表盘让日常运营清晰可见，并为管理层提供可靠数据。',
+    },
+    scopeTitle: '正式项目的范围与交付',
+    scopeIntro:
+      '正式版本会围绕你的实际流程界定范围，而不是直接复制演示。我们会先进行聚焦的需求探索，再以里程碑方式设计与开发，让风险及早浮现。',
+    scopeIncludesTitle: '正式项目涵盖什么',
+    scopeIncludes: [
+      '需求探索、规格与成功指标',
+      'UI/UX 流程、线框图与可点击原型',
+      '前端、后端、API 与系统集成',
+      'QA、UAT 与上线准备',
+      '监控、备份与上线后支持',
+    ],
+    scopeCustomTitle: '常见定制范围',
+    scopeCustom: [
+      '品牌、内容与用户角色',
+      '工作流程规则与审批步骤',
+      '支付、CRM 与第三方集成',
+      '报表、导出与管理仪表盘',
+      '分阶段推出或试点上线',
+    ],
+    relatedTitle: '相关服务',
+    faq: {
+      title: '关于这个示范案例的问题',
+      includesQ: '“{title}”示范包含什么？',
+      includesA: '{summary} 互动演示涵盖：{tags}。',
+      techQ: '这个参考方案使用哪些技术？',
+      techA:
+        '参考技术栈包括 {tech}。最终技术选择会在需求探索后，按集成需要、预期流量与预算确认。',
+      customQ: '可以按我们的业务定制吗？',
+      customA:
+        '可以。演示中的模块属于参考范围；工作流程、用户角色、品牌、集成与报表会在开发前与你的团队共同确认。',
+      startQ: '如何开始类似项目？',
+      startA:
+        '提供你目前的流程、必要功能与目标上线时间，我们会建议第一阶段范围与里程碑计划，然后才开始开发。',
+    },
     booking: {
       title: '预约服务',
       stepService: '服务',

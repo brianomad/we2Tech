@@ -5,11 +5,13 @@ import JsonLd from '../../components/json-ld';
 import cases from '../../sections/case-data';
 import { caseSlug, findCaseBySlug } from '../../data/case-url';
 import { isCaseIndexable } from '../../data/case-indexing';
+import { caseFaqs } from '../../data/case-content';
 import { useLocale } from '../../locales';
 
 export default function CaseDemoPage({ item, demoCopy }) {
   const { locale, t } = useLocale();
   const slug = caseSlug(item);
+  const faqs = caseFaqs(item, locale, t, {});
   return (
     <Layout>
       <SEO
@@ -26,6 +28,12 @@ export default function CaseDemoPage({ item, demoCopy }) {
           { name: t('nav.cases'), path: '/cases' },
           { name: item.title, path: `/cases/${slug}` },
         ]} />
+      {isCaseIndexable(item.id) ? (
+        <JsonLd
+          type="faqItems"
+          locale={locale}
+          items={faqs.map((faq) => ({ question: faq.q, answer: faq.a }))} />
+      ) : null}
       <CaseDemo item={item} locale={locale} t={t} tagNames={{}} demoCopy={demoCopy} />
     </Layout>
   );

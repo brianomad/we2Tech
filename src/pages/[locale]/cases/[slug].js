@@ -6,6 +6,7 @@ import zhCases, { tagNames as zhTagNames } from '../../../data/case-data-zh';
 import zhCnCases, { tagNames as zhCnTagNames } from '../../../data/case-data-zh-cn';
 import { caseSlug, findCaseBySlug } from '../../../data/case-url';
 import { isCaseIndexable } from '../../../data/case-indexing';
+import { caseFaqs } from '../../../data/case-content';
 import { useLocale } from '../../../locales';
 
 const byLocale = { zh: zhCases, 'zh-cn': zhCnCases };
@@ -14,6 +15,7 @@ const tagNamesByLocale = { zh: zhTagNames, 'zh-cn': zhCnTagNames };
 export default function LocaleCaseDemo({ item, tagNames, demoCopy }) {
   const { locale, t } = useLocale();
   const slug = caseSlug(item);
+  const faqs = caseFaqs(item, locale, t, tagNames);
   return (
     <Layout>
       <SEO
@@ -30,6 +32,12 @@ export default function LocaleCaseDemo({ item, tagNames, demoCopy }) {
           { name: t('nav.cases'), path: '/cases' },
           { name: item.title, path: `/cases/${slug}` },
         ]} />
+      {isCaseIndexable(item.id) ? (
+        <JsonLd
+          type="faqItems"
+          locale={locale}
+          items={faqs.map((faq) => ({ question: faq.q, answer: faq.a }))} />
+      ) : null}
       <CaseDemo item={item} locale={locale} t={t} tagNames={tagNames} demoCopy={demoCopy} />
     </Layout>
   );

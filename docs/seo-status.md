@@ -28,7 +28,7 @@ Owner-confirmed: contact test email received; GSC sitemap discovered 285; Bing s
 - [x] Schema/local consistency fixed: ProfessionalService hours `Mo-Fr 09:00-17:00`, real Cheung Sha Wan geo coordinates, updated description, `sameAs` includes LinkedIn + Google Maps; Organization `sameAs` updated.
 - [x] Content freshness: posts support `updated` date; visible “Last updated” on edited posts; `modifiedTime` meta, Article `dateModified`, and sitemap `lastmod` use `updated`; two edited posts updated to 2026-12-19.
 - [x] Duplicate/overlong meta fixed: 8 duplicate zh/zh-cn titles differentiated (careers + 7 case pages); 4 overlong EN blog titles shortened; contact description trimmed; validator checks `updated` date.
-- [ ] **Case-page strategy (owner decision)** — 48 demo case pages per locale = 144 URLs (~half of sitemap), avg ~311 EN words. Options: curate to 6–12 strong cases and noindex rest, or upgrade top cases with real detail/proof.
+- [x] Case pages strengthened (owner chose to keep all 144): all 48 indexable cases × 3 locales now have module-by-module “What we built”, solution blueprint cards derived from tags, production scope + customisation checklists, related service links, 4 visible FAQs + FAQPage schema, and ~600–660 English words (previously ~311). Non-indexable cases also receive the richer template but remain noindex.
 
 ## TO DO (owner)
 
