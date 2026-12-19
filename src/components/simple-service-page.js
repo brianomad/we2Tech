@@ -120,6 +120,23 @@ export default function SimpleServicePage({ content }) {
             </Reveal>
           ) : null}
 
+          {content.scenarios ? (
+            <Reveal delay={0.04}>
+              <Box sx={styles.scenarios}>
+                <Heading as="h2" sx={styles.scenariosTitle}>{content.scenarios.title}</Heading>
+                <Box sx={styles.scenariosGrid}>
+                  {content.scenarios.items.map((item, index) => (
+                    <Box key={item.title} sx={styles.scenario}>
+                      <Text sx={styles.scenarioIndex}>{String(index + 1).padStart(2, '0')}</Text>
+                      <Heading as="h3" sx={styles.scenarioTitle}>{item.title}</Heading>
+                      <Text as="p" sx={styles.scenarioText}>{item.text}</Text>
+                    </Box>
+                  ))}
+                </Box>
+              </Box>
+            </Reveal>
+          ) : null}
+
           <Reveal delay={0.05}>
             <Box sx={styles.twoCol}>
             <Box sx={styles.col}>
@@ -396,6 +413,53 @@ const styles = {
   audienceText: {
     fontSize: 1,
     lineHeight: 1.8,
+    color: 'text',
+    fontFamily: 'Ubuntu',
+    m: 0,
+  },
+  scenarios: {
+    mb: [5, null, 7],
+  },
+  scenariosTitle: {
+    fontSize: [2, null, 3],
+    fontWeight: 700,
+    color: 'heading',
+    fontFamily: 'Ubuntu',
+    mb: 4,
+  },
+  scenariosGrid: {
+    display: 'grid',
+    gridTemplateColumns: ['1fr', null, 'repeat(2, 1fr)'],
+    gap: 4,
+  },
+  scenario: {
+    p: [4, null, 5],
+    borderRadius: 12,
+    backgroundColor: 'background_secondary',
+    border: '1px solid',
+    borderColor: 'border_color',
+    borderTop: '3px solid',
+    borderTopColor: 'teal',
+  },
+  scenarioIndex: {
+    display: 'block',
+    fontSize: 0,
+    fontWeight: 700,
+    color: 'teal',
+    letterSpacing: '1px',
+    mb: 2,
+    fontFamily: 'Ubuntu',
+  },
+  scenarioTitle: {
+    fontSize: 2,
+    fontWeight: 700,
+    color: 'heading',
+    fontFamily: 'Ubuntu',
+    mb: 2,
+  },
+  scenarioText: {
+    fontSize: 1,
+    lineHeight: 1.7,
     color: 'text',
     fontFamily: 'Ubuntu',
     m: 0,

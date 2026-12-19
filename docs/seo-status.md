@@ -21,7 +21,7 @@ Owner-confirmed: contact test email received; GSC sitemap discovered 285; Bing s
 - [x] PageSpeed mobile baseline (2026-12-18): Home 96 / Service 88 / Case 99 / Blog 100 (SEO 100 all; Accessibility 96 all).
 - [x] GSC “Not indexed” reasons reviewed: 14 noindex (expected case/event pages), 2 redirects (`/zh/`, `/zh-cn/` 308s), 1 404 (literal placeholder), 21 crawled-not-indexed (normal backlog). No code fix needed.
 - [x] Team decision: keep generic “By the we2Tech team” byline; keep `/team` unused/noindex.
-- [x] IT service pages strengthened for Hong Kong intent (`/services/it-consulting-security`, `/services/it-staffing-outsourcing`, all 3 locales): HK titles/descriptions, audience block, expanded scope, 5 FAQs each, cross-links.
+- [x] IT service pages strengthened for Hong Kong intent (`/services/it-consulting-security`, `/services/it-staffing-outsourcing`, all 3 locales): HK titles/descriptions, keyword H1 (“IT Consulting in Hong Kong” / “IT Outsourcing in Hong Kong”), audience block, lower-competition scenario sections (IT assessment, security review, cloud migration, small-business IT support, IT outsourcing/staffing for HK SMEs), expanded scope, 5 FAQs each, cross-links.
 - [x] Pillar guide added in all 3 locales: `/blog/it-consulting-outsourcing-hong-kong-guide` (consulting vs outsourcing vs managed support, internal vs external IT, assessment scope, cloud migration, security basics, partner selection, cost scoping, internal links to IT services + contact).
 
 ## TO DO (owner)

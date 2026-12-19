@@ -335,15 +335,36 @@ export const extraServices = {
       },
       hero: {
         eyebrow: 'IT Consulting & Security',
-        title: 'Technology decisions, made with evidence',
+        title: 'IT Consulting in Hong Kong',
         slogan:
-          'We review what you have, identify the risks that matter, and give you a plan you can execute.',
+          'Practical IT assessment, cloud migration and security reviews for Hong Kong SMEs — with a plan your team can execute.',
       },
       intro:
         'No 200-page reports nobody reads. We look at your architecture, delivery process and security posture, then work alongside your team to fix the highest-risk items first. Built for Hong Kong SMEs, startups and operations teams that need a practical second opinion.',
       audience: {
         title: 'Who this is for',
         text: 'Hong Kong SMEs without an in-house CTO, startups preparing to scale, and operations teams dealing with cloud costs, security questions or an ageing system. If you need a decision rather than a long report, this is the right starting point.',
+      },
+      scenarios: {
+        title: 'Common IT consulting needs in Hong Kong',
+        items: [
+          {
+            title: 'IT assessment in Hong Kong',
+            text: 'A focused review of your systems, cloud accounts, access and risks, ending with a prioritised roadmap your team can act on.',
+          },
+          {
+            title: 'IT security review in Hong Kong',
+            text: 'Access control, multi-factor authentication, backups, patching and logging checked against practical SME risks, with fixes ranked by urgency.',
+          },
+          {
+            title: 'Cloud migration consultant in Hong Kong',
+            text: 'Plan and run a migration to AWS, Azure or Google Cloud with cost alerts, rollback planning and documentation.',
+          },
+          {
+            title: 'IT support for small businesses in Hong Kong',
+            text: 'Advice on vendor selection, monitoring and incident readiness so a small team can run reliable systems without a full IT department.',
+          },
+        ],
       },
       bullets: {
         title: 'What we cover',
@@ -406,14 +427,35 @@ export const extraServices = {
       },
       hero: {
         eyebrow: 'IT 顧問與保安',
-        title: '以證據為本的技術決策',
-        slogan: '我們檢視你現有的系統，找出真正重要的風險，並給出可執行的計劃。',
+        title: '香港 IT 顧問服務',
+        slogan: '為香港中小企提供實用的 IT 評估、雲端遷移與保安審視，並給出團隊可執行的計劃。',
       },
       intro:
         '沒有無人閱讀的二百頁報告。我們檢視你的架構、交付流程與保安狀況，再與你的團隊並肩，優先處理最高風險的項目。特別適合需要實用第二意見的香港中小企業、初創與營運團隊。',
       audience: {
         title: '適合誰',
         text: '適合沒有內部技術總監的香港中小企業、準備擴張的初創，以及正處理雲端成本、保安問題或老舊系統的營運團隊。如果你需要的是決策建議，而不是一份冗長報告，這就是合適的起點。',
+      },
+      scenarios: {
+        title: '香港常見的 IT 顧問需求',
+        items: [
+          {
+            title: '香港 IT 評估',
+            text: '聚焦檢視你的系統、雲端帳戶、存取權與風險，最後給出團隊可執行的優先次序路線圖。',
+          },
+          {
+            title: '香港 IT 保安審視',
+            text: '按中小企實際風險檢查存取控制、多重驗證、備份、修補與日誌，並按緊急程度排列修正項目。',
+          },
+          {
+            title: '香港雲端遷移顧問',
+            text: '規劃並執行遷移至 AWS、Azure 或 Google Cloud，包括成本警報、回退方案與文件交接。',
+          },
+          {
+            title: '香港中小企 IT 支援建議',
+            text: '就供應商選擇、監控與事故應變提供建議，讓小型團隊在沒有完整 IT 部門下仍能穩定運作。',
+          },
+        ],
       },
       bullets: {
         title: '我們涵蓋的範圍',
@@ -471,14 +513,35 @@ export const extraServices = {
       },
       hero: {
         eyebrow: 'IT 咨询与安全',
-        title: '以证据为本的技术决策',
-        slogan: '我们检视你现有的系统，找出真正重要的风险，并给出可执行的计划。',
+        title: '香港 IT 咨询服务',
+        slogan: '为香港中小企业提供实用的 IT 评估、云端迁移与安全审查，并给出团队可执行的计划。',
       },
       intro:
         '没有无人阅读的二百页报告。我们检视你的架构、交付流程与安全状况，再与你的团队并肩，优先处理最高风险的项目。特别适合需要实用第二意见的香港中小企业、初创与运营团队。',
       audience: {
         title: '适合谁',
         text: '适合没有内部技术总监的香港中小企业、准备扩张的初创，以及正在处理云端成本、安全问题或老旧系统的运营团队。如果你需要的是决策建议，而不是一份冗长报告，这就是合适的起点。',
+      },
+      scenarios: {
+        title: '香港常见的 IT 咨询需求',
+        items: [
+          {
+            title: '香港 IT 评估',
+            text: '聚焦检视你的系统、云端账户、访问权与风险，最后给出团队可执行的优先级路线图。',
+          },
+          {
+            title: '香港 IT 安全审查',
+            text: '按中小企业实际风险检查访问控制、多重验证、备份、修补与日志，并按紧急程度排列修复项目。',
+          },
+          {
+            title: '香港云端迁移顾问',
+            text: '规划并执行迁移至 AWS、Azure 或 Google Cloud，包括成本告警、回退方案与文档交接。',
+          },
+          {
+            title: '香港中小企业 IT 支持建议',
+            text: '就供应商选择、监控与事故响应提供建议，让小型团队在没有完整 IT 部门的情况下仍能稳定运行。',
+          },
+        ],
       },
       bullets: {
         title: '我们涵盖的范围',
@@ -539,15 +602,36 @@ export const extraServices = {
       },
       hero: {
         eyebrow: 'IT Staffing & Outsourcing',
-        title: 'Add capacity without lowering the bar',
+        title: 'IT Outsourcing in Hong Kong',
         slogan:
-          'Hiring takes months. We provide vetted engineers who join your existing process, with clear reporting and a replacement guarantee.',
+          'Dedicated developers, designers, QA and DevOps engineers for Hong Kong teams — embedded in your process with clear reporting.',
       },
       intro:
         'Whether you need one specialist or a small dedicated team, we scope the role, screen candidates and embed them in your tools and ceremonies so delivery does not slow down. A practical option for Hong Kong teams that need extra capacity without a long recruitment cycle.',
       audience: {
         title: 'Who this is for',
         text: 'Hong Kong product teams with a full roadmap and a short-handed engineering team, founders who need a focused build team, and companies that want a trial engagement before committing to permanent headcount.',
+      },
+      scenarios: {
+        title: 'IT outsourcing for Hong Kong SMEs',
+        items: [
+          {
+            title: 'IT outsourcing in Hong Kong',
+            text: 'Extend your engineering capacity with vetted people who work inside your tools, sprint rhythm and reporting lines.',
+          },
+          {
+            title: 'IT staffing in Hong Kong',
+            text: 'Fill a specific role — developer, designer, QA or DevOps — without a long recruitment cycle or permanent headcount commitment.',
+          },
+          {
+            title: 'Dedicated development teams',
+            text: 'A small squad that owns a defined product area, with a clear lead, milestones and code delivered in your repository.',
+          },
+          {
+            title: 'Trial sprint before commitment',
+            text: 'Start with a scoped trial period, confirm the fit on both sides, then decide whether to extend the engagement.',
+          },
+        ],
       },
       bullets: {
         title: 'How we work',
@@ -609,15 +693,35 @@ export const extraServices = {
       },
       hero: {
         eyebrow: 'IT 人才外派與外判',
-        title: '增加產能，而不降低標準',
-        slogan:
-          '招聘往往需要數月。我們提供經驗證的工程師，融入你現有的流程，並提供清晰匯報與替換保證。',
+        title: '香港 IT 外判服務',
+        slogan: '為香港團隊提供專屬開發、設計、QA 與 DevOps 工程師，融入你的流程並清晰匯報。',
       },
       intro:
         '無論你需要一位專才或一個小型專屬團隊，我們會界定職位、篩選人選，並讓對方融入你的工具與流程，確保交付不會減慢。特別適合需要增加產能、但不想經歷漫長招聘的香港團隊。',
       audience: {
         title: '適合誰',
         text: '適合路線圖排滿但工程團隊人手不足的香港產品團隊、需要專注交付團隊的創辦人，以及希望先試用合作再決定長期聘用的公司。',
+      },
+      scenarios: {
+        title: '香港中小企 IT 外判方案',
+        items: [
+          {
+            title: '香港 IT 外判',
+            text: '以經驗證的人員擴充你的工程產能，直接融入你的工具、衝刺節奏與匯報流程。',
+          },
+          {
+            title: '香港 IT 人才派遣',
+            text: '填補特定職位——開發、設計、QA 或 DevOps——而無需經歷漫長招聘或承諾長期編制。',
+          },
+          {
+            title: '專屬開發團隊',
+            text: '小型團隊負責明確的產品範圍，有清晰負責人、里程碑，並在你的儲存庫交付程式碼。',
+          },
+          {
+            title: '先試用再決定',
+            text: '先以明確範圍的試用期開始，雙方確認合適後，再決定是否延長合作。',
+          },
+        ],
       },
       bullets: {
         title: '我們的工作方式',
@@ -674,15 +778,35 @@ export const extraServices = {
       },
       hero: {
         eyebrow: 'IT 人才派遣与外包',
-        title: '增加产能，而不降低标准',
-        slogan:
-          '招聘往往需要数月。我们提供经验证的工程师，融入你现有的流程，并提供清晰汇报与替换保证。',
+        title: '香港 IT 外包服务',
+        slogan: '为香港团队提供专属开发、设计、QA 与 DevOps 工程师，融入你的流程并清晰汇报。',
       },
       intro:
         '无论你需要一位专才或一个小型专属团队，我们会界定职位、筛选人选，并让对方融入你的工具与流程，确保交付不会减慢。特别适合需要增加产能、但不想经历漫长招聘的香港团队。',
       audience: {
         title: '适合谁',
         text: '适合路线图排满但工程团队人手不足的香港产品团队、需要专注交付团队的创始人，以及希望先试用合作再决定长期聘用的公司。',
+      },
+      scenarios: {
+        title: '香港中小企业 IT 外包方案',
+        items: [
+          {
+            title: '香港 IT 外包',
+            text: '以经验证的人员扩充你的工程产能，直接融入你的工具、冲刺节奏与汇报流程。',
+          },
+          {
+            title: '香港 IT 人才派遣',
+            text: '填补特定职位——开发、设计、QA 或 DevOps——而无需经历漫长招聘或承诺长期编制。',
+          },
+          {
+            title: '专属开发团队',
+            text: '小型团队负责明确的产品范围，有清晰负责人、里程碑，并在你的仓库交付代码。',
+          },
+          {
+            title: '先试用再决定',
+            text: '先以明确范围的试用期开始，双方确认合适后，再决定是否延长合作。',
+          },
+        ],
       },
       bullets: {
         title: '我们的工作方式',
