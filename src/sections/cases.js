@@ -13,6 +13,7 @@ import { tagNames as zhTagNames } from '../data/case-data-zh';
 import { tagNames as zhCnTagNames } from '../data/case-data-zh-cn';
 import { useLocale, localizedPath } from '../locales';
 import { caseSlug } from '../data/case-url';
+import RealProjectsShowcase from '../components/real-projects-showcase';
 
 const casesByLocale = { en: cases, zh: zhCases, 'zh-cn': zhCnCases };
 const tagNamesByLocale = { en: {}, zh: zhTagNames, 'zh-cn': zhCnTagNames };
@@ -63,6 +64,10 @@ export default function Cases() {
           title={t('cases.title')}
           slogan={t('cases.slogan')}
           icColor={true} />
+        <RealProjectsShowcase embedded />
+        <Box sx={styles.demoHeader}>
+          <Heading as="h2" sx={styles.demoTitle}>{t('cases.demoTitle')}</Heading>
+        </Box>
         <Box sx={styles.stats}>
           <Box sx={styles.stat}>
             <Text sx={styles.statValue}>{data.length}</Text>
@@ -186,6 +191,15 @@ const styles = {
     pt: [8, null, 10],
     pb: [7, null, 9],
     backgroundColor: 'background_secondary',
+  },
+  demoHeader: {
+    mb: [3, null, 4],
+  },
+  demoTitle: {
+    fontSize: [3, null, 4],
+    fontWeight: 700,
+    color: 'heading',
+    fontFamily: 'Ubuntu',
   },
   stats: {
     display: 'flex',

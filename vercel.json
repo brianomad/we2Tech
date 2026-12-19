@@ -16,7 +16,7 @@
     },
     {
       "source": "/work",
-      "destination": "/cases/projects",
+      "destination": "/cases",
       "permanent": true
     },
     {
@@ -26,7 +26,7 @@
     },
     {
       "source": "/zh/work",
-      "destination": "/zh/cases/projects",
+      "destination": "/zh/cases",
       "permanent": true
     },
     {
@@ -36,12 +36,27 @@
     },
     {
       "source": "/zh-cn/work",
-      "destination": "/zh-cn/cases/projects",
+      "destination": "/zh-cn/cases",
       "permanent": true
     },
     {
       "source": "/zh-cn/work/:slug",
       "destination": "/zh-cn/cases/projects/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/cases/projects",
+      "destination": "/cases",
+      "permanent": true
+    },
+    {
+      "source": "/zh/cases/projects",
+      "destination": "/zh/cases",
+      "permanent": true
+    },
+    {
+      "source": "/zh-cn/cases/projects",
+      "destination": "/zh-cn/cases",
       "permanent": true
     },
     {

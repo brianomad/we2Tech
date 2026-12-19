@@ -53,9 +53,6 @@ module.exports = {
         (item) => `/blog/${item.slug}` === rest
       );
       if (post) lastmod = post.updated || post.date;
-    } else if (rest === '/cases/projects') {
-      changefreq = 'weekly';
-      priority = 0.8;
     } else if (rest.startsWith('/cases/projects/')) {
       changefreq = 'monthly';
       priority = 0.7;

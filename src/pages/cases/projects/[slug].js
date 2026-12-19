@@ -32,8 +32,7 @@ export default function CaseProjectPage({ slug }) {
         locale={locale}
         items={[
           { name: t('nav.home'), path: '/' },
-          { name: t('nav.cases'), path: '/cases' },
-          { name: t('work.eyebrow'), path: '/cases/projects' },
+          { name: t('cases.title'), path: '/cases' },
           { name: title, path: `/cases/projects/${slug}` },
         ]} />
       <RealProjectPage project={project} />

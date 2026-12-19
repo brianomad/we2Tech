@@ -34,8 +34,8 @@ export default function RealProjectPage({ project }) {
   return (
     <Box as="section" sx={styles.section}>
       <Container sx={styles.container}>
-        <Link href={localizedPath(locale, '/cases/projects')} passHref>
-          <a sx={styles.back}>← {t('work.back')}</a>
+        <Link href={localizedPath(locale, '/cases#real-projects')} passHref>
+          <a sx={styles.back}>← {t('cases.title')}</a>
         </Link>
 
         <Box sx={styles.hero}>

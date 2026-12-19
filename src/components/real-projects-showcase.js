@@ -6,25 +6,20 @@ import Reveal from './reveal';
 import { useLocale, localizedPath } from '../locales';
 import { realProjects, localizedField } from '../data/real-projects';
 
-export default function RealProjectsShowcase({
-  compact = false,
-  headingLevel = 'h1',
-  showDemoCta = false,
-}) {
+export default function RealProjectsShowcase({ embedded = false, headingLevel = 'h2' }) {
   const { locale, t } = useLocale();
 
   return (
-    <section id="real-projects" sx={styles.section}>
-      <Container sx={styles.container}>
-        {compact ? (
-          <Box sx={styles.compactHeader}>
-            <Box>
-              <Text sx={styles.eyebrow}>{t('work.eyebrow')}</Text>
-              <Heading as="h2" sx={styles.compactTitle}>{t('work.heading')}</Heading>
-            </Box>
-            <Link href={localizedPath(locale, '/cases/projects')} passHref>
-              <a sx={styles.allLink}>{t('work.viewProject')} →</a>
-            </Link>
+    <Box
+      as="section"
+      id="real-projects"
+      sx={embedded ? styles.embeddedSection : styles.section}>
+      <Container sx={embedded ? undefined : styles.container}>
+        {embedded ? (
+          <Box sx={styles.embeddedHeader}>
+            <Text sx={styles.eyebrow}>{t('work.eyebrow')}</Text>
+            <Heading as="h2" sx={styles.compactTitle}>{t('work.heading')}</Heading>
+            <Text as="p" sx={styles.embeddedText}>{t('work.slogan')}</Text>
           </Box>
         ) : (
           <SectionHeader
@@ -60,13 +55,11 @@ export default function RealProjectsShowcase({
                     <Text as="p" sx={styles.cardSummary}>
                       {localizedField(project, 'summary', locale)}
                     </Text>
-                    {compact ? null : (
-                      <Box sx={styles.techRow}>
-                        {project.tech.slice(0, 4).map((tech) => (
-                          <Box key={tech} sx={styles.tech}>{tech}</Box>
-                        ))}
-                      </Box>
-                    )}
+                    <Box sx={styles.techRow}>
+                      {project.tech.slice(0, 4).map((tech) => (
+                        <Box key={tech} sx={styles.tech}>{tech}</Box>
+                      ))}
+                    </Box>
                     <Text sx={styles.more}>{t('work.viewProject')} →</Text>
                   </Box>
                 </a>
@@ -74,20 +67,8 @@ export default function RealProjectsShowcase({
             </Reveal>
           ))}
         </Box>
-
-        {showDemoCta ? (
-          <Box sx={styles.demoBox}>
-            <Box>
-              <Heading as="h2" sx={styles.demoTitle}>{t('work.demosTitle')}</Heading>
-              <Text as="p" sx={styles.demoText}>{t('work.demosText')}</Text>
-            </Box>
-            <Link href={localizedPath(locale, '/cases')} passHref>
-              <a sx={styles.demoBtn}>{t('work.demosCta')} →</a>
-            </Link>
-          </Box>
-        ) : null}
       </Container>
-    </section>
+    </Box>
   );
 }
 
@@ -97,16 +78,27 @@ const styles = {
     pb: [7, null, 9],
     backgroundColor: 'background_secondary',
   },
+  embeddedSection: {
+    mt: [4, null, 5],
+    mb: [6, null, 8],
+    pt: [5, null, 6],
+    borderTop: '1px solid',
+    borderColor: 'border_color',
+  },
   container: {
     maxWidth: ['100%', null, null, '1120px'],
   },
-  compactHeader: {
-    display: 'flex',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    flexWrap: 'wrap',
-    gap: 3,
+  embeddedHeader: {
     mb: [4, null, 5],
+  },
+  embeddedText: {
+    fontSize: 1,
+    lineHeight: 1.7,
+    color: 'text',
+    fontFamily: 'Ubuntu',
+    maxWidth: '760px',
+    mt: 2,
+    mb: 0,
   },
   eyebrow: {
     display: 'inline-block',
@@ -124,16 +116,6 @@ const styles = {
     color: 'heading',
     fontFamily: 'Ubuntu',
     lineHeight: 1.3,
-  },
-  allLink: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    color: 'teal',
-    fontWeight: 700,
-    fontSize: 1,
-    fontFamily: 'Ubuntu',
-    textDecoration: 'none',
-    '&:hover': { color: 'secondary' },
   },
   grid: {
     display: 'grid',

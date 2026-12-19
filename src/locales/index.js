@@ -125,6 +125,7 @@ const en = {
     title: 'Cases & Projects',
     slogan:
       'Real projects we have built, plus interactive demo blueprints by service category to show how technology decisions connect with business stage, operations, data and customer experience.',
+    demoTitle: 'Demo blueprints',
     casesLabel: 'Cases',
     categoriesLabel: 'Categories',
     all: 'All',
@@ -823,6 +824,7 @@ const zh = {
     title: '案例與項目',
     slogan:
       '我們建立的真實項目，以及按服務類別編排的互動示範藍圖，展示技術決策如何與業務階段、營運、數據及客戶體驗相連。',
+    demoTitle: '示範藍圖',
     casesLabel: '案例',
     categoriesLabel: '類別',
     all: '全部',
@@ -1501,6 +1503,7 @@ const zhCn = {
     eyebrow: '案例／项目',
     title: '案例与项目',
     slogan: '我们构建的真实项目，以及按服务类别编排的互动演示蓝图，展示技术决策如何与业务阶段、运营、数据及客户体验相连。',
+    demoTitle: '演示蓝图',
     casesLabel: '案例',
     categoriesLabel: '类别',
     all: '全部',
