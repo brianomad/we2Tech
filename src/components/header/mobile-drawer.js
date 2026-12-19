@@ -78,7 +78,13 @@ const MobileDrawer = () => {
     <Box key="services">
       <Box
         sx={styles.submenuTrigger}
-        className={currentBase.startsWith('/services') ? 'active' : undefined}
+        className={
+          currentBase.startsWith('/services') &&
+          currentBase !== '/services/it-consulting-security' &&
+          currentBase !== '/services/it-staffing-outsourcing'
+            ? 'active'
+            : undefined
+        }
         onClick={() => setServicesOpen(!servicesOpen)}>
         <Box as="span">{t('nav.services')}</Box>
         <Box as="span" sx={{ ...styles.caret, ...(servicesOpen ? styles.caretOpen : {}) }}>
@@ -173,7 +179,7 @@ const styles = {
     flexShrink: '0',
     width: '26px',
 
-    '@media screen and (min-width: 1000px)': {
+    '@media screen and (min-width: 1120px)': {
       display: 'none',
     },
   },
@@ -209,19 +215,24 @@ const styles = {
     width: '100%',
     display: 'flex',
     flexDirection: 'column',
-    a: {
+    gap: '8px',
+    '& > a': {
+      display: 'block',
       fontSize: '16px',
-      fontWeight: '500',
+      fontWeight: 600,
       color: 'white',
-      py: '15px',
+      px: '16px',
+      py: '12px',
+      borderRadius: '10px',
+      backgroundColor: 'rgba(255,255,255,0.1)',
+      border: '1px solid rgba(255,255,255,0.2)',
       cursor: 'pointer',
       transition: 'all 0.25s',
       textDecoration: 'none',
-      '&:hover': {
-        color: 'cyan',
-      },
-      '&.active': {
-        color: 'cyan',
+      '&:hover, &.active': {
+        backgroundColor: 'cyan',
+        color: 'teal',
+        borderColor: 'cyan',
       },
     },
   },
@@ -231,16 +242,19 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     fontSize: '16px',
-    fontWeight: '500',
+    fontWeight: 600,
     color: 'white',
-    py: '15px',
+    px: '16px',
+    py: '12px',
+    borderRadius: '10px',
+    backgroundColor: 'rgba(255,255,255,0.1)',
+    border: '1px solid rgba(255,255,255,0.2)',
     cursor: 'pointer',
     transition: 'all 0.25s',
-    '&:hover': {
-      color: 'cyan',
-    },
-    '&.active': {
-      color: 'cyan',
+    '&:hover, &.active': {
+      backgroundColor: 'cyan',
+      color: 'teal',
+      borderColor: 'cyan',
     },
   },
 

@@ -10,6 +10,8 @@ const en = {
   nav: {
     home: 'HOME',
     services: 'SERVICES',
+    itConsulting: 'IT CONSULTING',
+    itOutsourcing: 'IT OUTSOURCING',
     cases: 'CASES',
     insights: 'INSIGHTS',
     events: 'EVENTS',
@@ -82,6 +84,8 @@ const en = {
     blurb:
       'Hong Kong-based development team building mobile apps, websites, UI/UX design and cloud systems that help businesses grow.',
     services: 'Services',
+    explore: 'Explore',
+    itGuide: 'IT Consulting & Outsourcing Guide',
     contactUs: 'Contact Us',
     address: 'Address',
     email: 'Email',
@@ -683,6 +687,8 @@ const zh = {
   nav: {
     home: '首頁',
     services: '服務',
+    itConsulting: 'IT 顧問',
+    itOutsourcing: 'IT 外判',
     cases: '成功案例',
     insights: '洞察',
     events: '活動',
@@ -754,6 +760,8 @@ const zh = {
     blurb:
       '我們是紮根香港的開發團隊，專注打造行動應用程式、網站、UI/UX 設計與雲端系統，助業務持續增長。',
     services: '服務',
+    explore: '探索',
+    itGuide: 'IT 顧問與外判指南',
     contactUs: '聯絡我們',
     address: '地址',
     email: '電郵',
@@ -1336,6 +1344,8 @@ const zhCn = {
   nav: {
     home: '首页',
     services: '服务',
+    itConsulting: 'IT 咨询',
+    itOutsourcing: 'IT 外包',
     cases: '成功案例',
     insights: '洞察',
     events: '活动',
@@ -1343,7 +1353,7 @@ const zhCn = {
     contact: '联系我们',
     about: '关于',
     careers: '招聘',
-    team: '團隊',
+    team: '团队',
   },
   serviceNames: [
     '移动应用开发',
@@ -1407,6 +1417,8 @@ const zhCn = {
     blurb:
       '我们是一家扎根香港的开发团队，专注打造移动应用、网站、UI/UX 设计与云端系统，助力业务持续增长。',
     services: '服务',
+    explore: '探索',
+    itGuide: 'IT 咨询与外包指南',
     contactUs: '联系我们',
     address: '地址',
     email: '邮箱',

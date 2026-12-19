@@ -7,12 +7,14 @@ import { FaInstagram, FaWhatsapp } from "react-icons/fa";
 import { useLocale, localizedPath } from '../../locales';
 import { getServicesCopy } from '../../locales/services-copy';
 import LanguageSwitcher from '../language-switcher';
-import { extraServices, EXTRA_SERVICE_SLUGS } from '../../data/extra-services';
+import { extraServices } from '../../data/extra-services';
 import { getCookieCopy } from '../../locales/cookie-copy';
 import { openCookieSettings } from '../cookie-consent';
 
 export default function Footer() {
   const { locale, t } = useLocale();
+  const extraName = (slug) =>
+    (extraServices[slug][locale] || extraServices[slug].en).name;
 
   const contact = [
     {
@@ -31,16 +33,30 @@ export default function Footer() {
       id: 3,
       icon: <BiPhoneCall size="28px" />,
       title: t('footer.telephone'),
-      text: '+852 53968435'
+      text: '+852 5396 8435'
     }
   ];
 
-  const serviceLinks = [
-    { id: 1, path: '/services/mobile-app-development' },
-    { id: 2, path: '/services/web-app-development' },
-    { id: 3, path: '/services/ui-ux-design' },
-    { id: 4, path: '/services/server-deployment' },
-    { id: 5, path: '/services/maintenance-support' },
+  const exploreLinks = [
+    { path: '/blog/it-consulting-outsourcing-hong-kong-guide', label: t('footer.itGuide') },
+    { path: '/cases', label: t('nav.cases') },
+    { path: '/blog', label: t('nav.insights') },
+    { path: '/industries', label: getServicesCopy(locale).industries },
+    { path: '/about', label: t('nav.about') },
+    { path: '/faq', label: t('nav.faq') },
+    { path: '/contact', label: t('nav.contact') },
+  ];
+
+  const footerServices = [
+    { path: '/services/mobile-app-development', label: t('serviceNames.0') },
+    { path: '/services/web-app-development', label: t('serviceNames.1') },
+    { path: '/services/it-consulting-security', label: extraName('it-consulting-security') },
+    { path: '/services/it-staffing-outsourcing', label: extraName('it-staffing-outsourcing') },
+    { path: '/services/ui-ux-design', label: t('serviceNames.2') },
+    { path: '/services/server-deployment', label: t('serviceNames.3') },
+    { path: '/services/hardware-iot-development', label: extraName('hardware-iot-development') },
+    { path: '/services/event-technology', label: extraName('event-technology') },
+    { path: '/services/maintenance-support', label: t('serviceNames.4') },
   ];
 
   return (
@@ -61,24 +77,8 @@ export default function Footer() {
               </a>
             </Flex>
             <Box sx={styles.companyLinks}>
-              <Link passHref href={localizedPath(locale, '/about')}>
-                <a>{t('nav.about')}</a>
-              </Link>
-              <span>·</span>
               <Link passHref href={localizedPath(locale, '/careers')}>
                 <a>{t('nav.careers')}</a>
-              </Link>
-              <span>·</span>
-              <Link passHref href={localizedPath(locale, '/team')}>
-                <a>{t('nav.team')}</a>
-              </Link>
-              <span>·</span>
-              <Link passHref href={localizedPath(locale, '/services')}>
-                <a>{getServicesCopy(locale).allServices}</a>
-              </Link>
-              <span>·</span>
-              <Link passHref href={localizedPath(locale, '/industries')}>
-                <a>{getServicesCopy(locale).industries}</a>
               </Link>
               <span>·</span>
               <Link passHref href={localizedPath(locale, '/privacy')}>
@@ -95,23 +95,24 @@ export default function Footer() {
           </Box>
 
           <Box sx={styles.links}>
+            <Heading as="h4" sx={styles.heading}>{t('footer.explore')}</Heading>
+            {exploreLinks.map((item) => (
+              <Link key={item.path} passHref href={localizedPath(locale, item.path)}>
+                <a>{item.label}</a>
+              </Link>
+            ))}
+          </Box>
+
+          <Box sx={styles.links}>
             <Heading as="h4" sx={styles.heading}>{t('footer.services')}</Heading>
             <Link passHref href={localizedPath(locale, '/services')}>
               <a>{getServicesCopy(locale).allServices}</a>
             </Link>
-            {serviceLinks.map((item, i) => (
-              <Link key={item.id} passHref href={localizedPath(locale, item.path)}>
-                <a>{t(`serviceNames.${i}`)}</a>
+            {footerServices.map((item) => (
+              <Link key={item.path} passHref href={localizedPath(locale, item.path)}>
+                <a>{item.label}</a>
               </Link>
             ))}
-            {EXTRA_SERVICE_SLUGS.map((slug) => {
-              const entry = extraServices[slug][locale] || extraServices[slug].en;
-              return (
-                <Link key={slug} passHref href={localizedPath(locale, `/services/${slug}`)}>
-                  <a>{entry.name}</a>
-                </Link>
-              );
-            })}
           </Box>
 
           <Box sx={styles.contactBox}>
@@ -156,9 +157,9 @@ const styles = {
     gridTemplateColumns: [
       'repeat(1,1fr)',
       null,
-      null,
       'repeat(2,1fr)',
-      'repeat(3,1fr)',
+      'repeat(2,1fr)',
+      '1.1fr 0.85fr 1fr 1.1fr',
     ],
   },
   about: {

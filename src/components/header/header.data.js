@@ -1,11 +1,15 @@
 export default [
   {
-    path: 'home',
-    labelKey: 'nav.home',
-  },
-  {
     path: 'services',
     labelKey: 'nav.services',
+  },
+  {
+    path: '/services/it-consulting-security',
+    labelKey: 'nav.itConsulting',
+  },
+  {
+    path: '/services/it-staffing-outsourcing',
+    labelKey: 'nav.itOutsourcing',
   },
   {
     path: '/cases',
@@ -16,15 +20,7 @@ export default [
     labelKey: 'nav.insights',
   },
   {
-    path: '/events',
-    labelKey: 'nav.events',
-  },
-  {
-    path: '/faq',
-    labelKey: 'nav.faq',
-  },
-  {
-    path: '/contact',
-    labelKey: 'nav.contact',
+    path: '/about',
+    labelKey: 'nav.about',
   }
 ];

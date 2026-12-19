@@ -68,7 +68,13 @@ export default function Header({ className }) {
     <Box sx={styles.dropdownWrap} onMouseLeave={() => setServicesOpen(false)}>
       <Box
         sx={styles.dropdownTrigger}
-        className={currentBase.startsWith('/services') ? 'active' : undefined}
+        className={
+          currentBase.startsWith('/services') &&
+          currentBase !== '/services/it-consulting-security' &&
+          currentBase !== '/services/it-staffing-outsourcing'
+            ? 'active'
+            : undefined
+        }
         onMouseEnter={() => setServicesOpen(true)}
         onClick={() => setServicesOpen(!servicesOpen)}>
         {t('nav.services')}
@@ -189,26 +195,37 @@ const styles = {
   contextContainer: {
     display: 'flex',
     alignItems: 'center',
-    '@media screen and (max-width: 1000px)': {
+    gap: 2,
+    '@media screen and (max-width: 1120px)': {
       display: 'none',
     },
   },
   nav: {
     alignItems: 'center',
-    a: {
-      position: 'relative',
-      fontSize: 1,
-      fontWeight: 'bold',
+    gap: 2,
+    '& > a': {
+      display: 'inline-flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      fontSize: 0,
+      fontWeight: 700,
       color: 'white',
-      px: 5,
-      py: 2,
+      px: 3,
+      py: '8px',
+      borderRadius: '999px',
+      backgroundColor: 'rgba(255,255,255,0.12)',
+      border: '1px solid',
+      borderColor: 'rgba(255,255,255,0.25)',
       cursor: 'pointer',
-      lineHeight: '1.2',
-      transition: 'color 0.25s',
+      lineHeight: 1.2,
+      whiteSpace: 'nowrap',
+      transition: 'all 0.2s',
       textDecoration: 'none',
       fontFamily: 'Ubuntu',
       '&:hover, &.active': {
-        color: 'cyan',
+        backgroundColor: 'cyan',
+        color: 'teal',
+        borderColor: 'cyan',
       },
     },
   },
@@ -219,19 +236,24 @@ const styles = {
     display: 'flex',
     alignItems: 'center',
     gap: 1,
-    fontSize: 1,
-    fontWeight: 'bold',
+    fontSize: 0,
+    fontWeight: 700,
     color: 'white',
-    px: 5,
+    px: 3,
+    py: '8px',
+    borderRadius: '999px',
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    border: '1px solid',
+    borderColor: 'rgba(255,255,255,0.25)',
     cursor: 'pointer',
-    lineHeight: '1.2',
-    transition: 'all 0.15s',
+    lineHeight: 1.2,
+    whiteSpace: 'nowrap',
+    transition: 'all 0.2s',
     fontFamily: 'Ubuntu',
-    '&:hover': {
-      color: 'cyan',
-    },
-    '&.active': {
-      color: 'cyan',
+    '&:hover, &.active': {
+      backgroundColor: 'cyan',
+      color: 'teal',
+      borderColor: 'cyan',
     },
   },
   caret: {
@@ -288,10 +310,10 @@ const styles = {
     },
   },
   cta: {
-    ml: 3,
-    py: '10px',
-    px: '22px',
-    fontSize: 1,
+    py: '9px',
+    px: '20px',
+    fontSize: 0,
     fontFamily: 'Ubuntu',
+    whiteSpace: 'nowrap',
   },
 };
