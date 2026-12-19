@@ -15,7 +15,7 @@ export default function LocaleCases() {
         locale={locale}
         items={[
           { name: t('nav.home'), path: '/' },
-          { name: t('nav.cases'), path: '/cases' },
+          { name: t('cases.title'), path: '/cases' },
         ]} />
       <RealProjectsShowcase compact />
       <Cases />

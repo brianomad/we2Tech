@@ -1,25 +1,25 @@
 import SEO from 'components/seo';
 import Layout from 'components/layout';
-import JsonLd from '../../components/json-ld';
-import RealProjectPage from '../../components/real-project-page';
+import JsonLd from '../../../../components/json-ld';
+import RealProjectPage from '../../../../components/real-project-page';
 import {
   REAL_PROJECT_SLUGS,
   getRealProject,
   localizedField,
-} from '../../data/real-projects';
-import { useLocale, localizedPath } from '../../locales';
+} from '../../../../data/real-projects';
+import { useLocale, localizedPath } from '../../../../locales';
 
-export default function WorkProjectPage({ slug }) {
+export default function LocaleCaseProjectPage({ slug }) {
   const { locale, t } = useLocale();
   const project = getRealProject(slug);
   if (!project) return null;
   const title = localizedField(project, 'title', locale);
   const summary = localizedField(project, 'summary', locale);
-  const url = `https://we2tech.pro${localizedPath(locale, `/work/${slug}`)}`;
+  const url = `https://we2tech.pro${localizedPath(locale, `/cases/projects/${slug}`)}`;
   return (
     <Layout>
       <SEO
-        path={`/work/${slug}`}
+        path={`/cases/projects/${slug}`}
         locale={locale}
         title={`${title} | we2Tech`}
         description={summary} />
@@ -32,8 +32,9 @@ export default function WorkProjectPage({ slug }) {
         locale={locale}
         items={[
           { name: t('nav.home'), path: '/' },
-          { name: t('work.eyebrow'), path: '/work' },
-          { name: title, path: `/work/${slug}` },
+          { name: t('nav.cases'), path: '/cases' },
+          { name: t('work.eyebrow'), path: '/cases/projects' },
+          { name: title, path: `/cases/projects/${slug}` },
         ]} />
       <RealProjectPage project={project} />
     </Layout>
@@ -41,8 +42,11 @@ export default function WorkProjectPage({ slug }) {
 }
 
 export async function getStaticPaths() {
+  const locales = ['zh', 'zh-cn'];
   return {
-    paths: REAL_PROJECT_SLUGS.map((slug) => ({ params: { slug } })),
+    paths: locales.flatMap((locale) =>
+      REAL_PROJECT_SLUGS.map((slug) => ({ params: { locale, slug } }))
+    ),
     fallback: false,
   };
 }

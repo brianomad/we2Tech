@@ -34,15 +34,27 @@ export default function RealProjectPage({ project }) {
   return (
     <Box as="section" sx={styles.section}>
       <Container sx={styles.container}>
-        <Link href={localizedPath(locale, '/work')} passHref>
+        <Link href={localizedPath(locale, '/cases/projects')} passHref>
           <a sx={styles.back}>← {t('work.back')}</a>
         </Link>
 
         <Box sx={styles.hero}>
-          <Text sx={styles.eyebrow}>{type}</Text>
-          <Heading as="h1" sx={styles.title}>{title}</Heading>
-          <Text as="p" sx={styles.summary}>{summary}</Text>
-          <Text as="p" sx={styles.note}>{t('work.anonymousNote')}</Text>
+          <Box sx={styles.heroCopy}>
+            <Text sx={styles.eyebrow}>{type}</Text>
+            <Heading as="h1" sx={styles.title}>{title}</Heading>
+            <Text as="p" sx={styles.summary}>{summary}</Text>
+            <Text as="p" sx={styles.note}>{t('work.anonymousNote')}</Text>
+          </Box>
+          <Box sx={styles.heroMedia}>
+            <img
+              src={project.image}
+              alt={title}
+              width="1200"
+              height="630"
+              fetchpriority="high"
+              sx={styles.heroImg}
+            />
+          </Box>
         </Box>
 
         <Box sx={styles.twoCol}>
@@ -126,10 +138,29 @@ const styles = {
     '&:hover': { color: 'secondary' },
   },
   hero: {
-    p: [5, null, 7],
+    display: 'grid',
+    gridTemplateColumns: ['1fr', null, '1.1fr 0.9fr'],
+    gap: [4, null, 6],
+    alignItems: 'center',
+    p: [5, null, 6],
     mb: [5, null, 7],
     borderRadius: 16,
     background: 'linear-gradient(135deg, #04211f 0%, #0b5d56 100%)',
+  },
+  heroCopy: {
+    minWidth: 0,
+  },
+  heroMedia: {
+    minWidth: 0,
+  },
+  heroImg: {
+    display: 'block',
+    width: '100%',
+    height: 'auto',
+    aspectRatio: '1200 / 630',
+    objectFit: 'cover',
+    borderRadius: 10,
+    border: '1px solid rgba(255,255,255,0.18)',
   },
   eyebrow: {
     display: 'inline-block',

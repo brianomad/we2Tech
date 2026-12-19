@@ -12,7 +12,7 @@ export default [
     labelKey: 'nav.itOutsourcing',
   },
   {
-    path: '/work',
+    path: '/cases',
     labelKey: 'nav.cases',
   },
   {

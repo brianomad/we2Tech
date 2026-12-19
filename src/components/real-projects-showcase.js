@@ -22,7 +22,7 @@ export default function RealProjectsShowcase({
               <Text sx={styles.eyebrow}>{t('work.eyebrow')}</Text>
               <Heading as="h2" sx={styles.compactTitle}>{t('work.heading')}</Heading>
             </Box>
-            <Link href={localizedPath(locale, '/work')} passHref>
+            <Link href={localizedPath(locale, '/cases/projects')} passHref>
               <a sx={styles.allLink}>{t('work.viewProject')} →</a>
             </Link>
           </Box>
@@ -39,23 +39,36 @@ export default function RealProjectsShowcase({
         <Box sx={styles.grid}>
           {realProjects.map((project, index) => (
             <Reveal key={project.slug} delay={(index % 3) * 0.06}>
-              <Link href={localizedPath(locale, `/work/${project.slug}`)} passHref>
+              <Link href={localizedPath(locale, `/cases/projects/${project.slug}`)} passHref>
                 <a sx={styles.card}>
-                  <Text sx={styles.cardType}>{localizedField(project, 'type', locale)}</Text>
-                  <Heading as="h3" sx={styles.cardTitle}>
-                    {localizedField(project, 'title', locale)}
-                  </Heading>
-                  <Text as="p" sx={styles.cardSummary}>
-                    {localizedField(project, 'summary', locale)}
-                  </Text>
-                  {compact ? null : (
-                    <Box sx={styles.techRow}>
-                      {project.tech.slice(0, 4).map((tech) => (
-                        <Box key={tech} sx={styles.tech}>{tech}</Box>
-                      ))}
-                    </Box>
-                  )}
-                  <Text sx={styles.more}>{t('work.viewProject')} →</Text>
+                  <Box sx={styles.cardMedia}>
+                    <img
+                      src={project.image}
+                      alt={localizedField(project, 'title', locale)}
+                      width="1200"
+                      height="630"
+                      loading="lazy"
+                      decoding="async"
+                      sx={styles.cardImg}
+                    />
+                  </Box>
+                  <Box sx={styles.cardBody}>
+                    <Text sx={styles.cardType}>{localizedField(project, 'type', locale)}</Text>
+                    <Heading as="h3" sx={styles.cardTitle}>
+                      {localizedField(project, 'title', locale)}
+                    </Heading>
+                    <Text as="p" sx={styles.cardSummary}>
+                      {localizedField(project, 'summary', locale)}
+                    </Text>
+                    {compact ? null : (
+                      <Box sx={styles.techRow}>
+                        {project.tech.slice(0, 4).map((tech) => (
+                          <Box key={tech} sx={styles.tech}>{tech}</Box>
+                        ))}
+                      </Box>
+                    )}
+                    <Text sx={styles.more}>{t('work.viewProject')} →</Text>
+                  </Box>
                 </a>
               </Link>
             </Reveal>
@@ -132,19 +145,33 @@ const styles = {
     display: 'flex',
     flexDirection: 'column',
     height: '100%',
-    p: [4, null, 5],
     backgroundColor: 'white',
     borderRadius: 12,
     border: '1px solid',
     borderColor: 'border_color',
-    borderTop: '3px solid',
-    borderTopColor: 'teal',
+    overflow: 'hidden',
     textDecoration: 'none',
     transition: 'transform 0.2s, box-shadow 0.2s',
     '&:hover': {
       transform: 'translateY(-4px)',
       boxShadow: '0 12px 28px rgba(0,109,109,0.12)',
     },
+  },
+  cardMedia: {
+    backgroundColor: '#04211f',
+  },
+  cardImg: {
+    display: 'block',
+    width: '100%',
+    height: 'auto',
+    aspectRatio: '1200 / 630',
+    objectFit: 'cover',
+  },
+  cardBody: {
+    display: 'flex',
+    flexDirection: 'column',
+    flex: 1,
+    p: [4, null, 5],
   },
   cardType: {
     fontSize: 0,

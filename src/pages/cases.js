@@ -9,9 +9,9 @@ export default function CasesPage() {
     <Layout>
       <SEO
         path="/cases"
-        title="Real Projects & Demo Cases | we2Tech"
-        description="See real projects built by we2Tech plus interactive demo cases and blueprints for mobile apps, websites, cloud systems and IT services." />
-      <JsonLd type="breadcrumb" items={[{ name: 'Home', path: '/' }, { name: 'Cases', path: '/cases' }]} />
+        title="Cases & Projects | we2Tech"
+        description="Explore real projects built by we2Tech and interactive demo blueprints for mobile apps, websites, cloud systems and IT services." />
+      <JsonLd type="breadcrumb" items={[{ name: 'Home', path: '/' }, { name: 'Cases & Projects', path: '/cases' }]} />
       <RealProjectsShowcase compact />
       <Cases />
     </Layout>

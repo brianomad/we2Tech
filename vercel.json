@@ -15,6 +15,36 @@
       "permanent": true
     },
     {
+      "source": "/work",
+      "destination": "/cases/projects",
+      "permanent": true
+    },
+    {
+      "source": "/work/:slug",
+      "destination": "/cases/projects/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/zh/work",
+      "destination": "/zh/cases/projects",
+      "permanent": true
+    },
+    {
+      "source": "/zh/work/:slug",
+      "destination": "/zh/cases/projects/:slug",
+      "permanent": true
+    },
+    {
+      "source": "/zh-cn/work",
+      "destination": "/zh-cn/cases/projects",
+      "permanent": true
+    },
+    {
+      "source": "/zh-cn/work/:slug",
+      "destination": "/zh-cn/cases/projects/:slug",
+      "permanent": true
+    },
+    {
       "source": "/cases/:id(\\d+)",
       "destination": "/cases",
       "permanent": true

@@ -1,15 +1,15 @@
 import SEO from 'components/seo';
 import Layout from 'components/layout';
-import JsonLd from '../components/json-ld';
-import RealProjectsShowcase from '../components/real-projects-showcase';
-import { useLocale } from '../locales';
+import JsonLd from '../../components/json-ld';
+import RealProjectsShowcase from '../../components/real-projects-showcase';
+import { useLocale } from '../../locales';
 
-export default function WorkPage() {
+export default function CasesProjectsPage() {
   const { locale, t } = useLocale();
   return (
     <Layout>
       <SEO
-        path="/work"
+        path="/cases/projects"
         locale={locale}
         title={t('work.title')}
         description={t('work.desc')} />
@@ -18,7 +18,8 @@ export default function WorkPage() {
         locale={locale}
         items={[
           { name: t('nav.home'), path: '/' },
-          { name: t('work.eyebrow'), path: '/work' },
+          { name: t('nav.cases'), path: '/cases' },
+          { name: t('work.eyebrow'), path: '/cases/projects' },
         ]} />
       <RealProjectsShowcase headingLevel="h1" showDemoCta />
     </Layout>

@@ -87,7 +87,7 @@ const en = {
     explore: 'Explore',
     itGuide: 'IT Consulting & Outsourcing Guide',
     realProjects: 'Real Projects',
-    demoCases: 'Demo Cases',
+    demoCases: 'Cases & Projects',
     contactUs: 'Contact Us',
     address: 'Address',
     email: 'Email',
@@ -121,10 +121,10 @@ const en = {
     slogan: 'Answers to the questions we hear most often',
   },
   cases: {
-    eyebrow: 'Use Case',
-    title: 'Demo Cases',
+    eyebrow: 'Cases / Projects',
+    title: 'Cases & Projects',
     slogan:
-      'Browse demo cases by service category and see how technology decisions connect with business stage, operations, data and customer experience.',
+      'Real projects we have built, plus interactive demo blueprints by service category to show how technology decisions connect with business stage, operations, data and customer experience.',
     casesLabel: 'Cases',
     categoriesLabel: 'Categories',
     all: 'All',
@@ -223,8 +223,8 @@ const en = {
       desc: 'we2Tech provides professional mobile app development, website development, UI/UX design, and server deployment services in Hong Kong.',
     },
     cases: {
-      title: 'Real Projects & Demo Cases | we2Tech',
-      desc: 'See real projects built by we2Tech plus interactive demo cases and blueprints for mobile apps, websites, cloud systems and IT services.',
+      title: 'Cases & Projects | we2Tech',
+      desc: 'Explore real projects built by we2Tech and interactive demo blueprints for mobile apps, websites, cloud systems and IT services.',
     },
     contact: {
       title: 'Contact Us | we2Tech',
@@ -241,8 +241,8 @@ const en = {
   },
   caseDemo: {
     back: 'Back',
-    backToCases: 'Back to Demo Cases',
-    eyebrow: 'Demo Case',
+    backToCases: 'Back to Cases & Projects',
+    eyebrow: 'Demo Project',
     liveDemo: 'Live Demo',
     tryNote:
       'This is a live interactive demo of the product type. Tap around to explore how it would work.',
@@ -785,7 +785,7 @@ const zh = {
     explore: '探索',
     itGuide: 'IT 顧問與外判指南',
     realProjects: '真實項目',
-    demoCases: '示範案例',
+    demoCases: '案例與項目',
     contactUs: '聯絡我們',
     address: '地址',
     email: '電郵',
@@ -819,10 +819,10 @@ const zh = {
     slogan: '我們最常被問到的問題與解答',
   },
   cases: {
-    eyebrow: '客戶案例',
-    title: '示範案例',
+    eyebrow: '案例／項目',
+    title: '案例與項目',
     slogan:
-      '按服務類別瀏覽示範案例，了解技術決策如何與業務階段、營運、數據及客戶體驗相連。',
+      '我們建立的真實項目，以及按服務類別編排的互動示範藍圖，展示技術決策如何與業務階段、營運、數據及客戶體驗相連。',
     casesLabel: '案例',
     categoriesLabel: '類別',
     all: '全部',
@@ -909,8 +909,8 @@ const zh = {
       desc: 'we2Tech 提供香港專業行動應用程式開發、網站開發、UI/UX 設計及伺服器部署服務。',
     },
     cases: {
-      title: '真實項目與示範案例 | we2Tech',
-      desc: '查看 we2Tech 的真實項目，以及手機應用、網站、雲端系統與 IT 服務的互動示範案例與藍圖。',
+      title: '案例與項目 | we2Tech',
+      desc: '查看 we2Tech 的真實項目，以及手機應用、網站、雲端系統與 IT 服務的互動示範藍圖。',
     },
     contact: {
       title: '聯絡我們 | we2Tech',
@@ -927,8 +927,8 @@ const zh = {
   },
   caseDemo: {
     back: '返回',
-    backToCases: '返回示範案例',
-    eyebrow: '示範案例',
+    backToCases: '返回案例與項目',
+    eyebrow: '示範項目',
     liveDemo: '即時示範',
     tryNote: '這是產品類型的即時互動示範。四處點按，探索產品實際運作方式。',
     frameWidth: '畫面寬度',
@@ -1464,7 +1464,7 @@ const zhCn = {
     explore: '探索',
     itGuide: 'IT 咨询与外包指南',
     realProjects: '真实项目',
-    demoCases: '演示案例',
+    demoCases: '案例与项目',
     contactUs: '联系我们',
     address: '地址',
     email: '邮箱',
@@ -1498,9 +1498,9 @@ const zhCn = {
     slogan: '我们最常被问到的问题与解答',
   },
   cases: {
-    eyebrow: '客户案例',
-    title: '示范案例',
-    slogan: '按服务类别浏览示范案例，了解技术决策如何与业务阶段、运营、数据及客户体验相连。',
+    eyebrow: '案例／项目',
+    title: '案例与项目',
+    slogan: '我们构建的真实项目，以及按服务类别编排的互动演示蓝图，展示技术决策如何与业务阶段、运营、数据及客户体验相连。',
     casesLabel: '案例',
     categoriesLabel: '类别',
     all: '全部',
@@ -1587,8 +1587,8 @@ const zhCn = {
       desc: 'we2Tech 提供香港专业移动应用开发、网站开发、UI/UX 设计及服务器部署服务。',
     },
     cases: {
-      title: '真实项目与演示案例 | we2Tech',
-      desc: '查看 we2Tech 的真实项目，以及移动应用、网站、云端系统与 IT 服务的互动演示案例与蓝图。',
+      title: '案例与项目 | we2Tech',
+      desc: '查看 we2Tech 的真实项目，以及移动应用、网站、云端系统与 IT 服务的互动演示蓝图。',
     },
     contact: {
       title: '联系我们 | we2Tech',
@@ -1605,8 +1605,8 @@ const zhCn = {
   },
   caseDemo: {
     back: '返回',
-    backToCases: '返回示范案例',
-    eyebrow: '示范案例',
+    backToCases: '返回案例与项目',
+    eyebrow: '演示项目',
     liveDemo: '实时演示',
     tryNote: '这是该产品类型的实时互动演示。点击探索，了解产品的实际运作方式。',
     frameWidth: '画面宽度',
