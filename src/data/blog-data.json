@@ -487,6 +487,14 @@
       {
         "type": "p",
         "text": "The right partner understands your business goals, communicates clearly and has a process you trust. Take your time comparing two or three companies before deciding. The we2Tech team is happy to show you how we work before you make a decision."
+      },
+      {
+        "type": "links",
+        "items": [
+          { "label": "IT consulting & security", "path": "/services/it-consulting-security" },
+          { "label": "IT staffing & outsourcing", "path": "/services/it-staffing-outsourcing" },
+          { "label": "IT consulting & outsourcing guide for Hong Kong SMEs", "path": "/blog/it-consulting-outsourcing-hong-kong-guide" }
+        ]
       }
     ],
     "date": "2026-10-01",
@@ -1271,6 +1279,14 @@
       {
         "type": "p",
         "text": "At we2Tech we review your project stage and risks honestly, fix scope into milestones, and keep supporting your product after launch. Talk to us early, even if you are not ready to build."
+      },
+      {
+        "type": "links",
+        "items": [
+          { "label": "IT consulting & security", "path": "/services/it-consulting-security" },
+          { "label": "IT staffing & outsourcing", "path": "/services/it-staffing-outsourcing" },
+          { "label": "IT consulting & outsourcing guide for Hong Kong SMEs", "path": "/blog/it-consulting-outsourcing-hong-kong-guide" }
+        ]
       }
     ]
   },
@@ -1721,6 +1737,28 @@
           { "label": "Cloud & server deployment", "path": "/services/server-deployment" },
           { "label": "Talk to the team", "path": "/contact" }
         ]
+      }
+    ],
+    "faq": [
+      {
+        "q": "What is the difference between IT consulting and IT outsourcing?",
+        "a": "IT consulting gives you an assessment, a prioritised roadmap and advice your team can execute. IT outsourcing means an external team takes on agreed delivery work, such as a dedicated developer or a defined project. Some engagements combine both."
+      },
+      {
+        "q": "How much does IT consulting cost in Hong Kong?",
+        "a": "There is no single price. Cost depends on the size of your environment, urgency and how much implementation you need. We recommend starting with a small scoped assessment, then deciding on further work with a clear proposal."
+      },
+      {
+        "q": "Do Hong Kong SMEs need a full-time IT employee?",
+        "a": "Not always. An internal person suits steady day-to-day system ownership; external help suits project-based, specialist or urgent needs such as cloud migration, security reviews or a short delivery push."
+      },
+      {
+        "q": "Do you provide on-site IT support in Hong Kong?",
+        "a": "Most assessments and implementation work can be done remotely. If you need on-site time in Hong Kong, tell us when you enquire and we will include it in the scope."
+      },
+      {
+        "q": "How do we start an IT assessment?",
+        "a": "Share your systems, timeline and the main concern — cost, security, reliability or an ageing platform. We will propose a focused assessment and a prioritised roadmap your team can act on."
       }
     ],
     "date": "2026-12-19",

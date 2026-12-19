@@ -23,6 +23,8 @@ Owner-confirmed: contact test email received; GSC sitemap discovered 285; Bing s
 - [x] Team decision: keep generic “By the we2Tech team” byline; keep `/team` unused/noindex.
 - [x] IT service pages strengthened for Hong Kong intent (`/services/it-consulting-security`, `/services/it-staffing-outsourcing`, all 3 locales): HK titles/descriptions, keyword H1 (“IT Consulting in Hong Kong” / “IT Outsourcing in Hong Kong”), audience block, lower-competition scenario sections (IT assessment, security review, cloud migration, small-business IT support, IT outsourcing/staffing for HK SMEs), expanded scope, 5 FAQs each, cross-links.
 - [x] Pillar guide added in all 3 locales: `/blog/it-consulting-outsourcing-hong-kong-guide` (consulting vs outsourcing vs managed support, internal vs external IT, assessment scope, cloud migration, security basics, partner selection, cost scoping, internal links to IT services + contact).
+- [x] IT guide FAQ added in all 3 locales with visible FAQ + `FAQPage` JSON-LD; blog validator supports optional post FAQ.
+- [x] Internal links strengthened: blog posts now include all 4 extra services (including IT staffing & outsourcing) in related links; `choose-software-development-company-hong-kong` and `how-to-choose-a-web-development-company-in-hong-kong` link to both IT services and the guide in all 3 locales.
 
 ## TO DO (owner)
 

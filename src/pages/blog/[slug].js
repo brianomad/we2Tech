@@ -26,6 +26,12 @@ export default function BlogPost({ post }) {
           { name: 'Insights & Blog', path: '/blog' },
           { name: post.title, path: `/blog/${post.slug}` },
         ]} />
+      {post.faq && post.faq.length ? (
+        <JsonLd
+          type="faqItems"
+          locale="en"
+          items={post.faq.map((item) => ({ question: item.q, answer: item.a }))} />
+      ) : null}
       <PostBody post={post} />
     </Layout>
   );

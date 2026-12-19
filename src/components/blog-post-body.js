@@ -45,11 +45,16 @@ export default function PostBody({ post }) {
   const related = [
     { slug: 'mobile-app-development', label: t('serviceNames.0') },
     { slug: 'web-app-development', label: t('serviceNames.1') },
-    ...EXTRA_SERVICE_SLUGS.slice(0, 3).map((slug) => ({
+    ...EXTRA_SERVICE_SLUGS.map((slug) => ({
       slug,
       label: (extraServices[slug][locale] || extraServices[slug].en).name,
     })),
   ];
+  const faqLabels = {
+    en: 'Frequently asked questions',
+    zh: '常見問題',
+    'zh-cn': '常见问题',
+  };
   const allPosts = postsByLocale[locale] || postsByLocale.en;
   const currentTags = post.tags || [];
   const relatedPosts = allPosts
@@ -113,6 +118,21 @@ export default function PostBody({ post }) {
                 sx={styles.sourceCta}>
                 {t('blog.readOriginal')}
               </a>
+            </Box>
+          </Reveal>
+        ) : null}
+        {post.faq && post.faq.length ? (
+          <Reveal delay={0.185}>
+            <Box sx={styles.faqBox}>
+              <Text sx={styles.relatedTitle}>
+                {faqLabels[locale] || faqLabels.en}
+              </Text>
+              {post.faq.map((item) => (
+                <Box key={item.q} sx={styles.faqItem}>
+                  <Heading as="h3" sx={styles.faqQ}>{item.q}</Heading>
+                  <Text as="p" sx={styles.faqA}>{item.a}</Text>
+                </Box>
+              ))}
             </Box>
           </Reveal>
         ) : null}
@@ -314,6 +334,41 @@ const styles = {
     border: '1px solid',
     borderColor: 'border_color',
     borderRadius: 12,
+  },
+  faqBox: {
+    mt: 4,
+    p: [4, null, 5],
+    backgroundColor: 'white',
+    border: '1px solid',
+    borderColor: 'border_color',
+    borderRadius: 12,
+  },
+  faqItem: {
+    pt: 3,
+    pb: 3,
+    borderTop: '1px solid',
+    borderColor: 'border_color',
+    '&:first-of-type': {
+      borderTop: 'none',
+      pt: 0,
+    },
+    '&:last-of-type': {
+      pb: 0,
+    },
+  },
+  faqQ: {
+    fontFamily: 'Ubuntu',
+    fontSize: 2,
+    fontWeight: 700,
+    color: 'heading',
+    mb: 2,
+  },
+  faqA: {
+    fontFamily: 'Ubuntu',
+    fontSize: 1,
+    lineHeight: 1.8,
+    color: 'text',
+    m: 0,
   },
   relatedTitle: {
     display: 'block',

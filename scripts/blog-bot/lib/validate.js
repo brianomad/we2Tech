@@ -95,6 +95,13 @@ function validatePost(post, { requireSource = false, locale = 'en' } = {}) {
       errs.push('sourced posts must include source.name and source.url');
     }
   }
+  if (post.faq !== undefined) {
+    if (!Array.isArray(post.faq) || post.faq.length < 2) {
+      errs.push('faq must be an array with 2+ items');
+    } else if (post.faq.some((item) => !item || !isString(item.q) || !isString(item.a))) {
+      errs.push('faq items need q and a text');
+    }
+  }
   errs.push(...validateContent(post.content, { locale }));
   return errs;
 }

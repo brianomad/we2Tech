@@ -30,6 +30,12 @@ export default function LocaleBlogPost({ post }) {
           { name: t('blog.title'), path: '/blog' },
           { name: post.title, path: `/blog/${post.slug}` },
         ]} />
+      {post.faq && post.faq.length ? (
+        <JsonLd
+          type="faqItems"
+          locale={locale}
+          items={post.faq.map((item) => ({ question: item.q, answer: item.a }))} />
+      ) : null}
       <PostBody post={post} />
     </Layout>
   );
