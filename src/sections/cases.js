@@ -360,7 +360,7 @@ const styles = {
     position: 'absolute',
     inset: 0,
     background:
-      'linear-gradient(180deg, rgba(0,51,51,0.10) 0%, rgba(0,51,51,0.88) 100%)',
+      'linear-gradient(180deg, rgba(0,30,30,0.18) 0%, rgba(0,30,30,0.94) 100%)',
   },
   refNote: {
     position: 'absolute',

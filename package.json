@@ -22,7 +22,8 @@
     "check:smtp": "node scripts/check-smtp.js",
     "seo:audit": "node scripts/seo-audit.js",
     "images:webp": "python3 scripts/generate-webp.py",
-    "images:cases": "python3 scripts/generate-case-images.py"
+    "images:cases": "python3 scripts/generate-case-images.py",
+    "images:real-projects": "python3 scripts/generate-real-project-images.py"
   },
   "dependencies": {
     "@emotion/react": "^11.10.4",

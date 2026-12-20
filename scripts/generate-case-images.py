@@ -235,58 +235,35 @@ def draw_icon(draw, tag, cx, cy, scale, white, accent):
 
 def draw_cover(case):
     cid = case['id']
-    title = case['title']
     tags = case['tags'] or ['Web/Website']
     primary = tags[0]
     accent = hex_rgb(ACCENTS.get(primary, '#0E7490'))
-    # vary base gradient slightly per case
     W, H = 800, 500
     img = Image.new('RGB', (W, H), '#04211f')
     draw = ImageDraw.Draw(img, 'RGBA')
-    dark = (4 + (cid * 7) % 9, 30 + (cid * 3) % 12, 29 + (cid * 5) % 11)
-    mid = blend(dark, accent, 0.42)
+    dark = (4 + (cid * 7) % 9, 28 + (cid * 3) % 14, 28 + (cid * 5) % 12)
+    mid = blend(dark, accent, 0.40)
     for y in range(H):
         t = y / H
         draw.line([(0, y), (W, y)], fill=blend(dark, mid, t))
-    # decorative shapes vary by id
-    draw.ellipse([W - 220 - (cid % 5) * 10, -150, W + 120, 190], fill=(127, 253, 253, 18))
-    draw.ellipse([-160, H - 210, 180 + (cid % 4) * 20, H + 140], fill=accent + (34,))
-    for i in range(4):
-        x = 520 + ((cid * 37 + i * 73) % 240)
-        y = 60 + ((cid * 53 + i * 47) % 360)
-        draw.ellipse([x, y, x + 4, y + 4], fill=(255, 255, 255, 55))
-    # left accent and eyebrow
-    draw.rounded_rectangle([44, 70, 100, 76], radius=3, fill=accent + (255,))
-    f_small = load_font(16, True)
-    f_title = load_font(38, True)
-    f_tag = load_font(15, True)
-    f_panel = load_font(17, True)
-    draw.text((44, 88), 'CASE STUDY', font=f_small, fill=(127, 253, 253, 230))
-    # title
-    lines = wrap_text(draw, title, f_title, 470, max_lines=2)
-    y = 122
-    for line in lines:
-        draw.text((44, y), line, font=f_title, fill=(255, 255, 255, 255))
-        y += 46
-    # tag chips
-    x = 44
-    y = max(y + 12, 250)
-    for tag in tags[:3]:
-        label = TAG_LABELS.get(tag, tag)
-        w = int(draw.textlength(label, font=f_tag)) + 26
-        if x + w > 500:
-            break
-        draw.rounded_rectangle([x, y, x + w, y + 30], radius=15, fill=(255, 255, 255, 24), outline=(255, 255, 255, 85), width=1)
-        draw.text((x + 13, y + 6), label, font=f_tag, fill=(255, 255, 255, 240))
-        x += w + 10
-    draw.text((44, 448), 'we2Tech', font=f_small, fill=(255, 255, 255, 170))
-    # right icon panel
-    px0, py0, px1, py1 = 560, 78, 756, 422
-    draw.rounded_rectangle([px0, py0, px1, py1], radius=22, fill=(255, 255, 255, 18), outline=(255, 255, 255, 78), width=2)
-    draw_icon(draw, primary, (px0 + px1) // 2, (py0 + py1) // 2 - 18, 0.92, (255, 255, 255, 238), accent + (255,))
-    label = TAG_LABELS.get(primary, primary)
-    tw = draw.textlength(label, font=f_panel)
-    draw.text(((px0 + px1 - tw) / 2, py1 - 42), label, font=f_panel, fill=(255, 255, 255, 240))
+    # soft glows and subtle shapes (no text; keeps card overlay readable)
+    draw.ellipse([W - 360, -220, W + 140, 300], fill=(127, 253, 253, 20))
+    draw.ellipse([-200, H - 260, 240, H + 180], fill=accent + (30,))
+    # subtle dot grid in upper-right area
+    for gx in range(5):
+        for gy in range(3):
+            x = 520 + gx * 34 + (cid % 3) * 6
+            y = 70 + gy * 34 + (cid % 4) * 4
+            draw.ellipse([x, y, x + 3, y + 3], fill=(255, 255, 255, 32))
+    # large related icon, upper-right, no wording
+    cx = 560 + (cid % 3) * 22
+    cy = 190 + (cid % 2) * 12
+    draw.ellipse([cx - 132, cy - 132, cx + 132, cy + 132], outline=(255, 255, 255, 42), width=2)
+    draw_icon(draw, primary, cx, cy, 1.45, (255, 255, 255, 240), accent + (255,))
+    # bottom darkening for overlay text clarity
+    for y in range(H):
+        t = max(0.0, (y - H * 0.42) / (H * 0.58))
+        draw.line([(0, y), (W, y)], fill=(0, 25, 25, int(120 * t)))
     return img
 
 def main():
