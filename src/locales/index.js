@@ -66,6 +66,7 @@ const en = {
     eyebrow: 'Instagram',
     title: 'Follow Us on Instagram',
     slogan: 'Daily tech insights, project builds and behind-the-scenes from the we2Tech team',
+    galleryNote: 'A look at recent projects from our studio',
     follow: 'Follow @we2tech',
   },
   location: {
@@ -779,6 +780,7 @@ const zh = {
     eyebrow: 'Instagram',
     title: '在 Instagram 上追蹤我們',
     slogan: '來自 we2Tech 團隊的每日科技資訊、項目構建與幕後花絮',
+    galleryNote: '我們工作室近期項目的精選',
     follow: '追蹤 @we2tech',
   },
   location: {
@@ -1468,6 +1470,7 @@ const zhCn = {
     eyebrow: 'Instagram',
     title: '在 Instagram 上关注我们',
     slogan: '来自 we2Tech 团队的每日科技资讯、项目构建与幕后花絮',
+    galleryNote: '我们工作室近期项目的精选',
     follow: '关注 @we2tech',
   },
   location: {
