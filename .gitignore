@@ -26,3 +26,6 @@ yarn-debug.log*
 yarn-error.log*
 
 .vercel
+
+# local-only admin console token/history storage
+/.console-data/

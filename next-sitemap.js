@@ -33,6 +33,9 @@ module.exports = {
     // The team page is noindex until named profiles are approved.
     if (!teamMembers.length && rest === '/team') return null;
 
+    // Local-only admin console (returns 404 in production).
+    if (rest === '/console' || rest.startsWith('/console/')) return null;
+
     let changefreq = 'monthly';
     let priority = 0.6;
     let lastmod;
