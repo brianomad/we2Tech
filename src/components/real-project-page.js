@@ -10,6 +10,20 @@ import { tagNames as zhTagNames } from '../data/case-data-zh';
 import { tagNames as zhCnTagNames } from '../data/case-data-zh-cn';
 import { DemoGlobalStyles } from './demo/anim';
 import PetCarePreview from './pet-care-preview';
+import CandleStorefrontPreview from './previews/candle-storefront-preview';
+import DrivingSchoolPreview from './previews/driving-school-preview';
+import StudentCommunityPreview from './previews/student-community-preview';
+import QimenPreview from './previews/qimen-preview';
+import CouplesPreview from './previews/couples-preview';
+
+const CUSTOM_PREVIEWS = {
+  'pet-care-marketplace': PetCarePreview,
+  'candle-brand-storefront': CandleStorefrontPreview,
+  'driving-school-marketplace': DrivingSchoolPreview,
+  'student-community-app': StudentCommunityPreview,
+  'qimen-dun-jia-app': QimenPreview,
+  'couples-private-space-app': CouplesPreview,
+};
 
 const CaseApp = dynamic(() => import('./demo/case-app'), {
   ssr: false,
@@ -80,6 +94,7 @@ export default function RealProjectPage({ project }) {
     : null;
   const previewDemo = preview ? PREVIEW_DEMOS[preview.demoId] : null;
   const previewTagNames = TAG_NAMES[locale] || {};
+  const CustomPreview = CUSTOM_PREVIEWS[project.slug];
 
   const serviceName = (slug) => {
     const index = CORE_SLUGS.indexOf(slug);
@@ -123,12 +138,12 @@ export default function RealProjectPage({ project }) {
               <Text as="p" sx={styles.previewNote}>
                 {project.slug === 'pet-care-marketplace'
                   ? t('work.previewNotePet')
-                  : t('work.previewNote')}
+                  : t('work.previewNoteFlow')}
               </Text>
             </Box>
             <Box sx={styles.previewBody}>
-              {project.slug === 'pet-care-marketplace' ? (
-                <PetCarePreview locale={locale} />
+              {CustomPreview ? (
+                <CustomPreview locale={locale} />
               ) : (
                 <CaseApp
                   item={previewItem}
