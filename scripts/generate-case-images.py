@@ -267,14 +267,46 @@ def draw_cover(case):
         draw.line([(0, y), (W, y)], fill=(0, 25, 25, int(120 * t)))
     return img
 
+STOP_WORDS = {'a', 'an', 'the', 'and', 'or', 'of', 'for', '&', 'hong', 'kong'}
+
+
+def logo_initials(title):
+    words = [re.sub(r'[^A-Za-z0-9]', '', w) for w in title.split()]
+    words = [w for w in words if w and w.lower() not in STOP_WORDS]
+    if not words:
+        return 'W2'
+    if len(words) == 1:
+        return words[0][:2].upper()
+    return (words[0][0] + words[1][0]).upper()
+
+
 def draw_logo(case):
     tags = case['tags'] or ['Web/Website']
     primary = tags[0]
     accent = hex_rgb(ACCENTS.get(primary, '#0E7490'))
+    cid = case['id']
     size = 128
+    # App-icon style rounded square with category gradient + case initials
+    c1 = accent
+    c2 = blend(accent, (4, 33, 31), 0.42 + (cid % 3) * 0.08)
+    grad = Image.new('RGB', (size, size), c1)
+    gd = ImageDraw.Draw(grad)
+    for y in range(size):
+        gd.line([(0, y), (size, y)], fill=blend(c1, c2, y / (size - 1)))
+    mask = Image.new('L', (size, size), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([1, 1, size - 2, size - 2], radius=28, fill=255)
     img = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    img.paste(grad, (0, 0), mask)
     draw = ImageDraw.Draw(img, 'RGBA')
-    draw_icon(draw, primary, size // 2, size // 2, 0.64, (255, 255, 255, 245), accent + (255,))
+    draw.rounded_rectangle([1, 1, size - 2, size - 2], radius=28, outline=(255, 255, 255, 52), width=2)
+    initials = logo_initials(case['title'])
+    f = load_font(62 if len(initials) == 2 else 72, True)
+    bbox = draw.textbbox((0, 0), initials, font=f)
+    tw = bbox[2] - bbox[0]
+    th = bbox[3] - bbox[1]
+    x = (size - tw) / 2 - bbox[0]
+    y = (size - th) / 2 - bbox[1]
+    draw.text((x, y), initials, font=f, fill=(255, 255, 255, 250))
     return img
 
 
