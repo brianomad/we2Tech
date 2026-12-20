@@ -19,6 +19,7 @@ from PIL import Image, ImageDraw, ImageFont
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'src' / 'sections' / 'case-data.js'
 OUT = ROOT / 'public' / 'images' / 'cases'
+LOGO_OUT = OUT / 'logos'
 
 ACCENTS = {
     'Booking': '#0E7490',
@@ -266,9 +267,21 @@ def draw_cover(case):
         draw.line([(0, y), (W, y)], fill=(0, 25, 25, int(120 * t)))
     return img
 
+def draw_logo(case):
+    tags = case['tags'] or ['Web/Website']
+    primary = tags[0]
+    accent = hex_rgb(ACCENTS.get(primary, '#0E7490'))
+    size = 128
+    img = Image.new('RGBA', (size, size), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(img, 'RGBA')
+    draw_icon(draw, primary, size // 2, size // 2, 0.64, (255, 255, 255, 245), accent + (255,))
+    return img
+
+
 def main():
     cases = parse_cases()
     OUT.mkdir(parents=True, exist_ok=True)
+    LOGO_OUT.mkdir(parents=True, exist_ok=True)
     for case in cases:
         img = draw_cover(case)
         big_jpg = OUT / f"case-{case['id']}.jpg"
@@ -280,7 +293,9 @@ def main():
         img.save(big_webp, 'WEBP', quality=80, method=4)
         small.save(small_jpg, 'JPEG', quality=82, optimize=True)
         small.save(small_webp, 'WEBP', quality=80, method=4)
-    print(f'Generated images for {len(cases)} cases')
+        logo = draw_logo(case)
+        logo.save(LOGO_OUT / f"case-{case['id']}.png", 'PNG', optimize=True)
+    print(f'Generated images and logos for {len(cases)} cases')
 
 if __name__ == '__main__':
     main()

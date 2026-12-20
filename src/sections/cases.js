@@ -68,6 +68,7 @@ export default function Cases() {
     sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw',
     title: item.title,
     summary: item.summary,
+    logo: `/images/cases/logos/case-${item.id}.png`,
     displayTags: item.tags.map((tag) => localizedTag(tag)),
     filterTags: item.tags,
   }));
