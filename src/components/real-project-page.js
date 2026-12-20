@@ -1,10 +1,61 @@
 /** @jsx jsx */
 import { jsx, Container, Box, Heading, Text } from 'theme-ui';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { FaCheck, FaArrowRight } from 'react-icons/fa';
 import { useLocale, localizedPath } from '../locales';
 import { extraServices } from '../data/extra-services';
 import { localizedField } from '../data/real-projects';
+import { tagNames as zhTagNames } from '../data/case-data-zh';
+import { tagNames as zhCnTagNames } from '../data/case-data-zh-cn';
+import { DemoGlobalStyles } from './demo/anim';
+
+const CaseApp = dynamic(() => import('./demo/case-app'), {
+  ssr: false,
+  loading: () => (
+    <Box sx={styles.previewLoading}>
+      <Text sx={styles.previewLoadingText}>Loading interactive preview…</Text>
+    </Box>
+  ),
+});
+
+const TAG_NAMES = { en: {}, zh: zhTagNames, 'zh-cn': zhCnTagNames };
+
+const PREVIEW_CONFIG = {
+  'pet-care-marketplace': {
+    demoId: 4,
+    tags: ['Booking', 'Membership', 'Mobile App'],
+  },
+  'candle-brand-storefront': {
+    demoId: 8,
+    tags: ['eCommerce', 'Web/Website', 'Inventory'],
+  },
+  'driving-school-marketplace': {
+    demoId: 3,
+    tags: ['Mobile App', 'Cloud System', 'Order Placement'],
+  },
+  'student-community-app': {
+    demoId: 64,
+    tags: ['Loyalty', 'Mobile App', 'Cloud System'],
+  },
+  'qimen-dun-jia-app': {
+    demoId: 9,
+    tags: ['Booking', 'Cloud System', 'Mobile App'],
+  },
+  'couples-private-space-app': {
+    demoId: 5,
+    tags: ['Attendance', 'Booking', 'Membership', 'Mobile App', 'Visitor Management'],
+  },
+};
+
+const PREVIEW_DEMOS = {
+  3: require('../data/case-demos/3.json'),
+  4: require('../data/case-demos/4.json'),
+  5: require('../data/case-demos/5.json'),
+  8: require('../data/case-demos/8.json'),
+  9: require('../data/case-demos/9.json'),
+  64: require('../data/case-demos/64.json'),
+};
 
 const CORE_SLUGS = [
   'mobile-app-development',
@@ -22,6 +73,12 @@ export default function RealProjectPage({ project }) {
   const challenge = localizedField(project, 'challenge', locale) || [];
   const solution = localizedField(project, 'solution', locale) || [];
   const features = localizedField(project, 'features', locale) || [];
+  const preview = PREVIEW_CONFIG[project.slug];
+  const previewItem = preview
+    ? { id: preview.demoId, title, summary, tags: preview.tags }
+    : null;
+  const previewDemo = preview ? PREVIEW_DEMOS[preview.demoId] : null;
+  const previewTagNames = TAG_NAMES[locale] || {};
 
   const serviceName = (slug) => {
     const index = CORE_SLUGS.indexOf(slug);
@@ -56,6 +113,25 @@ export default function RealProjectPage({ project }) {
             />
           </Box>
         </Box>
+
+        {previewItem && previewDemo ? (
+          <Box sx={styles.previewSection}>
+            <DemoGlobalStyles />
+            <Box sx={styles.previewHeader}>
+              <Heading as="h2" sx={styles.h2}>{t('work.previewTitle')}</Heading>
+              <Text as="p" sx={styles.previewNote}>{t('work.previewNote')}</Text>
+            </Box>
+            <Box sx={styles.previewBody}>
+              <CaseApp
+                item={previewItem}
+                locale={locale}
+                t={t}
+                tagNames={previewTagNames}
+                demoCopy={previewDemo}
+              />
+            </Box>
+          </Box>
+        ) : null}
 
         <Box sx={styles.twoCol}>
           <Box sx={styles.card}>
@@ -194,6 +270,41 @@ const styles = {
     lineHeight: 1.7,
     fontFamily: 'Ubuntu',
     m: 0,
+  },
+  previewSection: {
+    mb: [5, null, 7],
+    backgroundColor: 'white',
+    border: '1px solid',
+    borderColor: 'border_color',
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
+  previewHeader: {
+    p: [4, null, 5],
+    borderBottom: '1px solid',
+    borderColor: 'border_color',
+  },
+  previewNote: {
+    fontSize: 1,
+    lineHeight: 1.7,
+    color: 'text',
+    fontFamily: 'Ubuntu',
+    m: 0,
+  },
+  previewBody: {
+    p: [3, null, 5],
+    backgroundColor: 'background_secondary',
+  },
+  previewLoading: {
+    minHeight: 320,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  previewLoadingText: {
+    color: 'text_secondary',
+    fontFamily: 'Ubuntu',
+    fontSize: 1,
   },
   twoCol: {
     display: 'grid',
