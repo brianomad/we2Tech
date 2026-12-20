@@ -286,7 +286,7 @@ def draw_logo(case):
     accent = hex_rgb(ACCENTS.get(primary, '#0E7490'))
     cid = case['id']
     size = 128
-    # App-icon style rounded square with category gradient + case initials
+    # App-icon style rounded square with category gradient
     c1 = accent
     c2 = blend(accent, (4, 33, 31), 0.42 + (cid % 3) * 0.08)
     grad = Image.new('RGB', (size, size), c1)
@@ -299,14 +299,27 @@ def draw_logo(case):
     img.paste(grad, (0, 0), mask)
     draw = ImageDraw.Draw(img, 'RGBA')
     draw.rounded_rectangle([1, 1, size - 2, size - 2], radius=28, outline=(255, 255, 255, 52), width=2)
-    initials = logo_initials(case['title'])
-    f = load_font(62 if len(initials) == 2 else 72, True)
-    bbox = draw.textbbox((0, 0), initials, font=f)
-    tw = bbox[2] - bbox[0]
-    th = bbox[3] - bbox[1]
-    x = (size - tw) / 2 - bbox[0]
-    y = (size - th) / 2 - bbox[1]
-    draw.text((x, y), initials, font=f, fill=(255, 255, 255, 250))
+
+    # Rotate between three logo types: number, letters, simple icon
+    style = cid % 3
+    if style == 0:
+        label = str(cid).zfill(2)
+        f = load_font(60 if len(label) <= 2 else 46, True)
+        bbox = draw.textbbox((0, 0), label, font=f)
+        x = (size - (bbox[2] - bbox[0])) / 2 - bbox[0]
+        y = (size - (bbox[3] - bbox[1])) / 2 - bbox[1]
+        draw.text((x, y), label, font=f, fill=(255, 255, 255, 250))
+    elif style == 1:
+        initials = logo_initials(case['title'])
+        f = load_font(58 if len(initials) == 2 else 72, True)
+        bbox = draw.textbbox((0, 0), initials, font=f)
+        x = (size - (bbox[2] - bbox[0])) / 2 - bbox[0]
+        y = (size - (bbox[3] - bbox[1])) / 2 - bbox[1]
+        draw.text((x, y), initials, font=f, fill=(255, 255, 255, 250))
+    else:
+        # simple category image inside the app badge
+        dark_detail = (6, 38, 36, 220)
+        draw_icon(draw, primary, size // 2, size // 2, 0.56, (255, 255, 255, 245), dark_detail)
     return img
 
 
