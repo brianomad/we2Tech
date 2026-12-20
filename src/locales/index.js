@@ -83,6 +83,10 @@ const en = {
   footer: {
     blurb:
       'Hong Kong-based development team building mobile apps, websites, UI/UX design and cloud systems that help businesses grow.',
+    ctaEyebrow: 'Start a project',
+    ctaTitle: 'Have a project in mind?',
+    ctaText:
+      'Tell us what you want to build. We will review the scope and suggest a practical next step.',
     services: 'Services',
     explore: 'Explore',
     itGuide: 'IT Consulting & Outsourcing Guide',
@@ -92,6 +96,8 @@ const en = {
     address: 'Address',
     email: 'Email',
     telephone: 'Telephone Number',
+    hours: 'Hours',
+    hoursValue: 'Mon–Fri · 09:00–17:00',
     privacy: 'Privacy',
     terms: 'Terms',
     copyright: 'Copyright © {year} we2Tech Ltd. All rights reserved.',
@@ -789,6 +795,9 @@ const zh = {
   footer: {
     blurb:
       '我們是紮根香港的開發團隊，專注打造行動應用程式、網站、UI/UX 設計與雲端系統，助業務持續增長。',
+    ctaEyebrow: '開始項目',
+    ctaTitle: '有項目構想？',
+    ctaText: '告訴我們你想建立甚麼，我們會檢視範圍並建議實用的下一步。',
     services: '服務',
     explore: '探索',
     itGuide: 'IT 顧問與外判指南',
@@ -798,6 +807,8 @@ const zh = {
     address: '地址',
     email: '電郵',
     telephone: '電話號碼',
+    hours: '營業時間',
+    hoursValue: '週一至五 · 09:00–17:00',
     privacy: '私隱政策',
     terms: '條款及細則',
     copyright: '版權所有 © {year} we2Tech Ltd. 保留一切權利。',
@@ -1473,6 +1484,9 @@ const zhCn = {
   footer: {
     blurb:
       '我们是一家扎根香港的开发团队，专注打造移动应用、网站、UI/UX 设计与云端系统，助力业务持续增长。',
+    ctaEyebrow: '开始项目',
+    ctaTitle: '有项目想法？',
+    ctaText: '告诉我们你想构建什么，我们会检视范围并建议实用的下一步。',
     services: '服务',
     explore: '探索',
     itGuide: 'IT 咨询与外包指南',
@@ -1482,6 +1496,8 @@ const zhCn = {
     address: '地址',
     email: '邮箱',
     telephone: '电话号码',
+    hours: '营业时间',
+    hoursValue: '周一至周五 · 09:00–17:00',
     privacy: '隐私政策',
     terms: '条款与条件',
     copyright: '版权所有 © {year} we2Tech Ltd. 保留一切权利。',
