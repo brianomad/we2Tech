@@ -1,6 +1,5 @@
 /** @jsx jsx */
 import { jsx, Container, Box, Text, Heading, Button } from 'theme-ui';
-import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { FaArrowLeft, FaArrowRight, FaWhatsapp, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import Reveal from '../components/reveal';
@@ -15,19 +14,7 @@ import {
   caseRelatedServices,
   formatCaseTemplate,
 } from '../data/case-content';
-
-// The interactive demo bundle (all demo modules + per-case copy) is ~1.5 MB.
-// Load it after hydration instead of blocking the case page's first paint.
-const CaseApp = dynamic(() => import('../components/demo/case-app'), {
-  ssr: false,
-  loading: () => (
-    <Box sx={{ minHeight: 320, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <Text sx={{ color: 'text_secondary', fontFamily: 'Ubuntu', fontSize: 1 }}>
-        Loading interactive demo…
-      </Text>
-    </Box>
-  ),
-});
+import CaseFlowPreview from '../components/case-flow-preview';
 
 const TOTAL = 200;
 
@@ -99,7 +86,7 @@ export default function CaseDemo({ item, locale, t, tagNames = {}, demoCopy }) {
             </Box>
           </Box>
           <Box sx={styles.demoBody}>
-            <CaseApp item={item} locale={locale} t={t} tagNames={tagNames} demoCopy={demoCopy} />
+            <CaseFlowPreview item={item} locale={locale} tagNames={tagNames} demoCopy={demoCopy} />
           </Box>
         </Box>
 
