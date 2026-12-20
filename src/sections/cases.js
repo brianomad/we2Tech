@@ -53,6 +53,7 @@ export default function Cases() {
       sizes: '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw',
       title,
       summary,
+      logo: project.logo,
       displayTags: [type, ...project.tech.slice(0, 3)],
       filterTags: REAL_FILTER_TAGS[project.slug] || [],
     };
@@ -163,10 +164,24 @@ export default function Cases() {
                     </Link>
                   </Heading>
                   <Text sx={styles.cardSummary}>{item.summary}</Text>
-                  <Box sx={styles.viewDemo} onClick={(e) => e.stopPropagation()}>
-                    <a href={item.href} sx={styles.cardLink}>
-                      {t('cases.viewDemo')} <FaArrowRight />
-                    </a>
+                  <Box sx={styles.cardBottomRow}>
+                    <Box sx={styles.viewDemo} onClick={(e) => e.stopPropagation()}>
+                      <a href={item.href} sx={styles.cardLink}>
+                        {t('cases.viewDemo')} <FaArrowRight />
+                      </a>
+                    </Box>
+                    {item.logo ? (
+                      <Box sx={styles.cardLogo}>
+                        <img
+                          src={item.logo}
+                          alt={`${item.title} logo`}
+                          width="34"
+                          height="34"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </Box>
+                    ) : null}
                   </Box>
                 </Box>
               </Box>
@@ -527,9 +542,35 @@ const styles = {
     color: 'text',
     fontFamily: 'Ubuntu',
   },
-  viewDemo: {
+  cardBottomRow: {
     mt: 'auto',
     display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 2,
+    width: '100%',
+  },
+  viewDemo: {
+    display: 'flex',
+  },
+  cardLogo: {
+    width: 38,
+    height: 38,
+    flexShrink: 0,
+    borderRadius: 9,
+    backgroundColor: 'white',
+    border: '1px solid rgba(255,255,255,0.75)',
+    boxShadow: '0 4px 12px rgba(0,0,0,0.18)',
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    p: '3px',
+    img: {
+      display: 'block',
+      width: '100%',
+      height: '100%',
+      objectFit: 'contain',
+    },
   },
   ctaCard: {
     mt: [6, null, 8],

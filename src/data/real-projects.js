@@ -5,6 +5,7 @@ export const realProjects = [
   {
     slug: 'pet-care-marketplace',
     image: '/images/real-projects/pet-care-marketplace.webp',
+    logo: '/images/real-projects/logos/pet-care-marketplace.png',
     title: {
       en: 'Hong Kong pet care marketplace',
       zh: '香港寵物護理配對平台',
@@ -91,6 +92,7 @@ export const realProjects = [
   {
     slug: 'candle-brand-storefront',
     image: '/images/real-projects/candle-brand-storefront.webp',
+    logo: '/images/real-projects/logos/candle-brand-storefront.png',
     title: {
       en: 'Bilingual e-commerce storefront for a Hong Kong candle brand',
       zh: '香港香氛蠟燭品牌雙語電子商務網站',
@@ -175,6 +177,7 @@ export const realProjects = [
   {
     slug: 'driving-school-marketplace',
     image: '/images/real-projects/driving-school-marketplace.webp',
+    logo: '/images/real-projects/logos/driving-school-marketplace.png',
     title: {
       en: 'Hong Kong driving-school marketplace',
       zh: '香港駕駛學校配對平台',
@@ -259,6 +262,7 @@ export const realProjects = [
   {
     slug: 'student-community-app',
     image: '/images/real-projects/student-community-app.webp',
+    logo: '/images/real-projects/logos/student-community-app.png',
     title: {
       en: 'Hong Kong university student community app',
       zh: '香港大學生校園社群應用程式',
@@ -343,6 +347,7 @@ export const realProjects = [
   {
     slug: 'qimen-dun-jia-app',
     image: '/images/real-projects/qimen-dun-jia-app.webp',
+    logo: '/images/real-projects/logos/qimen-dun-jia-app.png',
     title: {
       en: 'Qi Men Dun Jia mobile app',
       zh: '奇門遁甲流動應用程式',
@@ -418,6 +423,7 @@ export const realProjects = [
   {
     slug: 'couples-private-space-app',
     image: '/images/real-projects/couples-private-space-app.webp',
+    logo: '/images/real-projects/logos/couples-private-space-app.png',
     title: {
       en: 'Private couples app with subscriptions',
       zh: '私人情侶應用程式與訂閱系統',
