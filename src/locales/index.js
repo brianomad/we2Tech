@@ -112,6 +112,8 @@ const en = {
     previewTitle: 'Interactive preview',
     previewNote:
       'Explore an interactive preview of a matching project type. This is a representative interface, not live client data.',
+    previewNotePet:
+      'Follow the main booking flow: choose a service, pick a verified provider, select a date and confirm the booking.',
     ctaTitle: 'Have a similar project in mind?',
     ctaText: 'Tell us what you need to build. We will review the scope and suggest a practical next step.',
     anonymousNote: 'Client and brand names are withheld. Project details are based on real delivered work.',
@@ -813,6 +815,7 @@ const zh = {
     services: '相關服務',
     previewTitle: '互動預覽',
     previewNote: '探索同類項目的互動預覽。此介面僅作代表性展示，並非真實客戶資料。',
+    previewNotePet: '體驗主要預約流程：選擇服務、挑選已認證服務者、選擇日期並確認預約。',
     ctaTitle: '有類似項目構想？',
     ctaText: '告訴我們你需要建立甚麼，我們會檢視範圍並建議實用的下一步。',
     anonymousNote: '客戶與品牌名稱已隱去。項目內容根據真實交付工作整理。',
@@ -1495,6 +1498,7 @@ const zhCn = {
     services: '相关服务',
     previewTitle: '互动预览',
     previewNote: '探索同类项目的互动预览。此界面仅作代表性展示，并非真实客户数据。',
+    previewNotePet: '体验主要预约流程：选择服务、挑选已认证服务者、选择日期并确认预约。',
     ctaTitle: '有类似项目想法？',
     ctaText: '告诉我们你需要构建什么，我们会检视范围并建议实用的下一步。',
     anonymousNote: '客户与品牌名称已隐去。项目内容根据真实交付工作整理。',

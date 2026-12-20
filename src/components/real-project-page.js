@@ -9,6 +9,7 @@ import { localizedField } from '../data/real-projects';
 import { tagNames as zhTagNames } from '../data/case-data-zh';
 import { tagNames as zhCnTagNames } from '../data/case-data-zh-cn';
 import { DemoGlobalStyles } from './demo/anim';
+import PetCarePreview from './pet-care-preview';
 
 const CaseApp = dynamic(() => import('./demo/case-app'), {
   ssr: false,
@@ -119,16 +120,24 @@ export default function RealProjectPage({ project }) {
             <DemoGlobalStyles />
             <Box sx={styles.previewHeader}>
               <Heading as="h2" sx={styles.h2}>{t('work.previewTitle')}</Heading>
-              <Text as="p" sx={styles.previewNote}>{t('work.previewNote')}</Text>
+              <Text as="p" sx={styles.previewNote}>
+                {project.slug === 'pet-care-marketplace'
+                  ? t('work.previewNotePet')
+                  : t('work.previewNote')}
+              </Text>
             </Box>
             <Box sx={styles.previewBody}>
-              <CaseApp
-                item={previewItem}
-                locale={locale}
-                t={t}
-                tagNames={previewTagNames}
-                demoCopy={previewDemo}
-              />
+              {project.slug === 'pet-care-marketplace' ? (
+                <PetCarePreview locale={locale} />
+              ) : (
+                <CaseApp
+                  item={previewItem}
+                  locale={locale}
+                  t={t}
+                  tagNames={previewTagNames}
+                  demoCopy={previewDemo}
+                />
+              )}
             </Box>
           </Box>
         ) : null}
