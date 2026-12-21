@@ -70,9 +70,12 @@ PUBLIC_SITE_URL=https://we2tech.pro
 - Text-only or image posts. Token lasts about 60 days; use **Refresh token**.
 
 **LinkedIn**
-- In the LinkedIn developer app add **Share on LinkedIn** and **Sign In with LinkedIn using OpenID Connect**, then add this redirect URL in **Auth → Authorized redirect URLs**:
+- In the LinkedIn developer app add **Share on LinkedIn** and **Sign In with LinkedIn using OpenID Connect**. Add the exact redirect URL of the console you use:
   ```
+  # Local Mac dev
   http://localhost:3000/api/console/linkedin/callback
+  # Private Ubuntu console (current primary)
+  http://brian-ubuntu.local:3130/api/console/linkedin/callback
   ```
 - Set in `.env.local`:
   ```bash
@@ -81,6 +84,7 @@ PUBLIC_SITE_URL=https://we2tech.pro
   LINKEDIN_REDIRECT_URI=http://localhost:3000/api/console/linkedin/callback
   LINKEDIN_SCOPES=w_member_social openid profile email
   ```
+  On the Ubuntu console `CONSOLE_BASE_URL=http://brian-ubuntu.local:3130` and `LINKEDIN_REDIRECT_URI=http://brian-ubuntu.local:3130/api/console/linkedin/callback` are already set.
 - Click **Connect with LinkedIn** in `/console` → Connections. The callback saves the access token + `urn:li:person:<sub>`.
 - Manual entry works for company pages: `urn:li:organization:xxxxx` with `w_organization_social`.
 - Images are uploaded via `/rest/images?action=initializeUpload` then published with `/rest/posts`.
@@ -146,12 +150,12 @@ systemd user units are in `scripts/ubuntu/`:
 - `we2tech-console-worker.service` — one-shot worker call
 - `we2tech-console-worker.timer` — runs the worker every minute
 
-**Ubuntu deployment** (private box at `brian-ubuntu.local` / `192.168.0.88` / `100.82.173.18`):
+**Ubuntu deployment** (private box at `brian-ubuntu.local` / `192.168.0.88` / `100.82.173.18`; **currently installed at `~/we2tech`**, console service + worker timer enabled):
 ```bash
 # on brian-ubuntu
 mkdir -p ~/.local/state/we2tech-console
 cd ~
-git clone https://github.com/brianomad/we2Tech.git we2tech
+git clone --depth 1 https://github.com/brianomad/we2Tech.git we2tech
 cd we2tech
 npm ci
 npm run build
@@ -170,7 +174,18 @@ systemctl --user daemon-reload
 systemctl --user enable --now we2tech-console.service
 systemctl --user enable --now we2tech-console-worker.timer
 ```
-Access the private console at `http://brian-ubuntu.local:3130/console` (LAN) or `http://100.82.173.18:3130/console` (Tailscale). It is not deployed to Vercel and returns 404 on the public domain.
+Access the private console at **`http://brian-ubuntu.local:3130/console`** (LAN) or `http://100.82.173.18:3130/console` (Tailscale). It is not deployed to Vercel and returns 404 on the public domain or any unlisted Host header.
+
+Useful Ubuntu commands:
+```bash
+systemctl --user status we2tech-console.service
+systemctl --user list-timers we2tech-console-worker.timer
+journalctl --user -u we2tech-console.service -n 50 --no-pager
+tail -n 30 ~/.local/state/we2tech-console/worker.log
+# after a git push:
+cd ~/we2tech && git pull --ff-only && npm run build && systemctl --user restart we2tech-console.service
+```
+The Ubuntu `.console-data/social.json` and `.env.local` are mode `600` and must be kept in sync manually with the Mac if tokens change (copy via `scp`).
 
 ## API routes & files
 
