@@ -219,7 +219,14 @@ cd ~/we2tech && git pull --ff-only && npm run build && systemctl --user restart 
 ```
 The Ubuntu `.console-data/social.json` and `.env.local` are mode `600` and must be kept in sync manually with the Mac if tokens change (copy via `scp`).
 
-**Mac local `localhost:3000/console` redirect**: Mac `.env.local` sets `CONSOLE_PRIMARY_URL=http://brian-ubuntu.local:3130/console`, so the local Mac console (which has separate empty data and is not polled by the Ubuntu worker) redirects to the primary Ubuntu console. Use `http://localhost:3000/console?local=1` only if you intentionally want the separate Mac dev copy.
+**Mac local `localhost:3000/console` redirect**: Mac `.env.local` sets `CONSOLE_PRIMARY_URL=http://localhost:3130/console`, so the local Mac console (which has separate empty data and is not polled by the Ubuntu worker) redirects to the primary Ubuntu console. Use `http://localhost:3000/console?local=1` only if you intentionally want the separate Mac dev copy.
+
+**Mac localhost tunnel to Ubuntu console**: an SSH tunnel LaunchAgent `~/Library/LaunchAgents/com.we2tech.console-tunnel.plist` forwards Mac `127.0.0.1:3130` → `brian-ubuntu.local:3130`. Open **`http://localhost:3130/console`** on the Mac (works even if `.local` mDNS fails in the browser). Check it with:
+```bash
+launchctl print gui/$(id -u)/com.we2tech.console-tunnel | grep -E 'state =|pid ='
+curl -I http://localhost:3130/console
+```
+Restart `npm run dev` after changing `CONSOLE_PRIMARY_URL` in `.env.local` so `localhost:3000/console` redirects to the tunnel URL.
 
 ## API routes & files
 
