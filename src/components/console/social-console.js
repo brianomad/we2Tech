@@ -111,6 +111,26 @@ export default function SocialConsole() {
 
   useEffect(() => {
     loadStatus();
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const linkedinResult = params.get('linkedin');
+      if (linkedinResult === 'connected') {
+        setMessages((current) => ({
+          ...current,
+          linkedin: {
+            type: 'ok',
+            text: `Connected as ${params.get('account') || 'LinkedIn account'}.`,
+          },
+        }));
+        window.history.replaceState({}, '', '/console');
+      } else if (linkedinResult === 'error') {
+        setMessages((current) => ({
+          ...current,
+          linkedin: { type: 'err', text: params.get('message') || 'LinkedIn connection failed' },
+        }));
+        window.history.replaceState({}, '', '/console');
+      }
+    }
   }, []);
 
   const setDraft = (platform, key, value) => {
@@ -306,6 +326,23 @@ export default function SocialConsole() {
                 </Flex>
 
                 <Text sx={styles.help}>{meta.help}</Text>
+
+                {platform === 'linkedin' && status && status.linkedinOAuth ? (
+                  <Box sx={styles.oauthBox}>
+                    {status.linkedinOAuth.configured ? (
+                      <a href="/api/console/linkedin/start" sx={styles.oauthBtn}>
+                        Connect with LinkedIn
+                      </a>
+                    ) : (
+                      <Text sx={styles.hint}>
+                        Add LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET to .env.local to enable OAuth.
+                      </Text>
+                    )}
+                    <Text sx={styles.oauthRedirect}>
+                      Redirect URL: <code>{status.linkedinOAuth.redirectUri}</code>
+                    </Text>
+                  </Box>
+                ) : null}
 
                 {connected ? (
                   <Box sx={styles.connInfo}>
@@ -589,9 +626,8 @@ export default function SocialConsole() {
             threads_content_publish. Generate a long-lived token (about 60 days).
           </Text>
           <Text as="p" sx={styles.noteText}>
-            <strong>LinkedIn:</strong> Access token with w_member_social (or w_organization_social) and author URN
-            (urn:li:person:... or urn:li:organization:...). Refresh token needs LINKEDIN_CLIENT_ID and
-            LINKEDIN_CLIENT_SECRET in `.env.local`.
+            <strong>LinkedIn:</strong> Add the <em>Share on LinkedIn</em> and{' '}
+            <em>Sign In with LinkedIn using OpenID Connect</em> products, add the redirect URL above in Auth → Authorized redirect URLs, then click <strong>Connect with LinkedIn</strong>. Manual token entry still works for organization URNs.
           </Text>
           <Text as="p" sx={styles.noteText}>
             This page is available only on localhost in development. Production requests return 404.
@@ -731,6 +767,43 @@ const styles = {
     color: '#5d7a80',
     mb: 3,
     m: 0,
+  },
+  oauthBox: {
+    p: 2,
+    mb: 3,
+    borderRadius: 10,
+    backgroundColor: '#eef6f6',
+    border: '1px solid #cde3e1',
+  },
+  oauthBtn: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#0a66c2',
+    color: '#fff',
+    borderRadius: 8,
+    px: 3,
+    py: 2,
+    fontSize: 0,
+    fontWeight: 700,
+    textDecoration: 'none',
+    fontFamily: 'Ubuntu, sans-serif',
+    '&:hover': { backgroundColor: '#0857a6' },
+  },
+  oauthRedirect: {
+    display: 'block',
+    mt: 2,
+    fontSize: 0,
+    lineHeight: 1.5,
+    color: '#4e6b70',
+    wordBreak: 'break-all',
+    code: {
+      fontFamily: 'monospace',
+      backgroundColor: '#fff',
+      px: 1,
+      py: '1px',
+      borderRadius: 4,
+    },
   },
   connInfo: {
     backgroundColor: '#f5faf9',

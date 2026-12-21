@@ -211,6 +211,7 @@ export function getMediaOptions() {
 }
 
 export function getConsoleStatus() {
+  const consoleBase = (process.env.CONSOLE_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
   return {
     localOnly: true,
     siteUrl: (process.env.PUBLIC_SITE_URL || 'https://we2tech.pro').replace(/\/$/, ''),
@@ -219,6 +220,12 @@ export function getConsoleStatus() {
       instagram: publicConnection('instagram'),
       threads: publicConnection('threads'),
       linkedin: publicConnection('linkedin'),
+    },
+    linkedinOAuth: {
+      configured: Boolean(process.env.LINKEDIN_CLIENT_ID && process.env.LINKEDIN_CLIENT_SECRET),
+      redirectUri:
+        process.env.LINKEDIN_REDIRECT_URI || `${consoleBase}/api/console/linkedin/callback`,
+      scopes: process.env.LINKEDIN_SCOPES || 'w_member_social openid profile email',
     },
     history: getHistory(),
     media: getMediaOptions(),

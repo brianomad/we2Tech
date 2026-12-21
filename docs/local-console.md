@@ -72,8 +72,19 @@ PUBLIC_SITE_URL=https://we2tech.pro
 - Token lasts about 60 days; use **Refresh token**.
 
 ### LinkedIn
-- Token needs `w_member_social` (person) or `w_organization_social` (company page).
-- Author URN examples: `urn:li:person:xxxxx` or `urn:li:organization:xxxxx`.
+- **Easiest:** add the **Share on LinkedIn** and **Sign In with LinkedIn using OpenID Connect** products in the LinkedIn developer app, then add this redirect URL in **Auth → Authorized redirect URLs**:
+  ```
+  http://localhost:3000/api/console/linkedin/callback
+  ```
+- Set in `.env.local`:
+  ```bash
+  LINKEDIN_CLIENT_ID=your_client_id
+  LINKEDIN_CLIENT_SECRET=your_client_secret
+  LINKEDIN_REDIRECT_URI=http://localhost:3000/api/console/linkedin/callback
+  LINKEDIN_SCOPES=w_member_social openid profile email
+  ```
+- Click **Connect with LinkedIn** on the LinkedIn card in `/console`; the callback saves the access token + `urn:li:person:<sub>` automatically.
+- Manual entry still works for company pages: `urn:li:organization:xxxxx` with a token having `w_organization_social`.
 - Text-only posts work without an image; if an image URL is supplied, the console uploads it with `/rest/images?action=initializeUpload` before publishing with `/rest/posts` on the version set in `LINKEDIN_API_VERSION`.
 - LinkedIn refresh needs `LINKEDIN_CLIENT_ID` and `LINKEDIN_CLIENT_SECRET` + a refresh token.
 
