@@ -302,6 +302,8 @@ export async function runAutoPipeline({ now, dryRun = false, force = false } = {
         lastSkipReason: 'interval',
         nextEligibleAt,
         minIntervalHours,
+        lastResult: null,
+        lastError: null,
       });
       return {
         ok: true,
@@ -422,14 +424,7 @@ export async function runAutoPipeline({ now, dryRun = false, force = false } = {
         setAutoMeta({
           lastCheckAt: checkIso,
           lastSkipReason: 'dry-run',
-          lastResult: {
-            status: 'dry-run',
-            at: checkIso,
-            draftId: draft.id,
-            title: item.title,
-            sourceUrl: item.url,
-            platforms: enabledPlatforms,
-          },
+          lastError: null,
           fetchResults: fetchResults
             ? fetchResults.map((entry) => ({
                 sourceId: entry.sourceId,
@@ -468,6 +463,7 @@ export async function runAutoPipeline({ now, dryRun = false, force = false } = {
         lastCheckAt: checkIso,
         lastRunAt: nowTime,
         lastSkipReason: null,
+        lastError: null,
         minIntervalHours,
         nextEligibleAt,
         lastResult: {
