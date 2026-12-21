@@ -112,18 +112,22 @@ Fetching stores only **title, link, short summary, image URL and date** — neve
   DEEPSEEK_MODEL=deepseek-chat
   ```
 
-### 3. Images
+### 3. Images (one article image → three platform images)
 - Creating a draft extracts the article image from RSS media fields or the article page's `og:image`.
-- **Generate branded image** downloads the article image and runs `scripts/compose-social-image.py` (Pillow) to compose a **1080×1350** brand image: article image in a rounded card on a dark teal we2Tech backdrop, with the we2Tech logo chip and `we2tech.pro`.
-- The composed JPEG is saved locally in `.console-data/media/` and uploaded to **Cloudinary** (signed upload, folder `we2tech/social`) for a public HTTPS URL that Instagram/Threads/LinkedIn can fetch.
+- **Generate 3 branded images** downloads the article image and runs `scripts/compose-social-image.py --platform <platform>` (Pillow) to compose **three separate files**:
+  - **Instagram** — `1080×1350` (4:5 portrait): article image card + logo chip + `we2tech.pro`.
+  - **Threads** — `1080×1080` (square): compact square layout with logo chip + `we2tech.pro`.
+  - **LinkedIn** — `1200×627` (landscape): split layout with logo, tagline and article image on the right.
+- Each composed JPEG is saved locally in `.console-data/media/` as `<draftId>-<platform>.jpg` and uploaded separately to **Cloudinary** (signed upload, folder `we2tech/social`, public IDs `<draftId>-<platform>`) for public HTTPS URLs.
   ```bash
   CLOUDINARY_CLOUD_NAME=
   CLOUDINARY_API_KEY=
   CLOUDINARY_API_SECRET=
   CLOUDINARY_FOLDER=we2tech/social
   ```
-- A public image URL override is available (including we2Tech site images) and bypasses the branded image.
-- Publishing auto-generates + uploads the branded image if none exists yet. News article photos are only used as source imagery at the operator's choice.
+- Drafts store `platformImages.{instagram,threads,linkedin}` (`file`, `url`, dimensions, compose time). Publisher uses each platform's own image URL; the UI shows per-platform tabs/previews/links, and Queue/Drafts previews show each platform's own image + caption.
+- A public image URL override replaces all three platform images (and bypasses branded images).
+- Publishing auto-generates + uploads any missing platform images before posting. News article photos are only used as source imagery at the operator's choice.
 
 ### 4. Approval, scheduling & publishing
 - **Preview before publishing**: Drafts tab has a **Preview post** button (uses current unsaved editor text/image); Queue tab shows a scheduled/queued thumbnail plus **Preview post** to expand the image and each platform's caption with scheduled time.
@@ -153,8 +157,8 @@ systemd user units are in `scripts/ubuntu/`:
 1. Enforces `CONSOLE_AUTO_MIN_INTERVAL_HOURS` (default **12h**) since the most recent successful platform publish; otherwise returns `skipped: interval` with `nextEligibleAt`.
 2. Refreshes all enabled sources at most every `CONSOLE_AUTO_FETCH_MINUTES` (default 60) and dedupes.
 3. Ranks unused candidates by source priority, relevance keywords, recency, article image availability and summary length; excludes negative/off-topic keywords (movie, gift guide, celebrity, etc.).
-4. Creates a draft → DeepSeek rewrite (Threads always Traditional Chinese) → branded 1080×1350 image compose + Cloudinary upload.
-5. Enables only currently connected platforms with captions, approves, and publishes immediately with history `triggeredBy: 'auto'`.
+4. Creates a draft → DeepSeek rewrite (Threads always Traditional Chinese) → three per-platform branded images (IG 1080×1350, Threads 1080×1080, LinkedIn 1200×627) compose + Cloudinary upload.
+5. Enables only currently connected platforms with captions, approves, and publishes immediately with history `triggeredBy: 'auto'`, using each platform's own image URL.
 6. If an item has no usable article image, it is recorded in `meta.autoSkipped` and the next candidate is tried (up to 3). Transient failures (DeepSeek/Cloudinary/network) abort the run without marking the item skipped, so the next timer run retries it. Publish failures keep the draft in `partial`/`failed` for manual retry and do not retry automatically.
 7. Writes `meta.auto` (`lastCheckAt`, `lastResult`, `nextEligibleAt`, `lastError`, `fetchResults`) shown in the Queue tab.
 

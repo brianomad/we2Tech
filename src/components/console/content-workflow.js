@@ -115,8 +115,29 @@ function draftsMatchFilter(draft, filter) {
   return true;
 }
 
-function draftPreviewImageUrl(draft) {
+const IMAGE_SPEC_LABELS = {
+  instagram: '1080×1350 (4:5)',
+  threads: '1080×1080 (square)',
+  linkedin: '1200×627 (landscape)',
+};
+
+function mediaPreviewUrl(image) {
+  if (!image) return '';
+  if (image.file) {
+    return `/api/console/media?file=${encodeURIComponent(image.file)}&v=${encodeURIComponent(
+      image.composedAt || ''
+    )}`;
+  }
+  return image.url || '';
+}
+
+function draftPreviewImageUrl(draft, platform) {
   if (!draft) return '';
+  if (platform && draft.platformImages && draft.platformImages[platform]) {
+    const image = draft.platformImages[platform];
+    const url = mediaPreviewUrl(image);
+    if (url) return url;
+  }
   if (draft.localImageFile) {
     return `/api/console/media?file=${encodeURIComponent(draft.localImageFile)}&v=${encodeURIComponent(
       draft.composedAt || ''
@@ -131,13 +152,16 @@ function draftPreviewImageUrl(draft) {
   );
 }
 
-function DraftPreview({ draft, captions, platforms, imageUrl, label }) {
+function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
   const caps = captions || (draft && draft.captions) || {};
   const plats = platforms || (draft && draft.platforms) || {};
-  const image = imageUrl !== undefined ? imageUrl : draftPreviewImageUrl(draft);
   const enabled = PLATFORM_ORDER.filter((platform) => plats[platform] !== false);
   const withText = enabled.filter((platform) => String(caps[platform] || '').trim());
   const shown = withText.length ? withText : enabled;
+  const imageFor = (platform) => {
+    if (imageUrls && imageUrls[platform] !== undefined) return imageUrls[platform];
+    return draftPreviewImageUrl(draft, platform);
+  };
   return (
     <Box sx={styles.postPreviewCard}>
       <Flex sx={styles.postPreviewHeader}>
@@ -149,35 +173,37 @@ function DraftPreview({ draft, captions, platforms, imageUrl, label }) {
               : 'Post preview')}
         </Text>
       </Flex>
-      <Grid sx={styles.postPreviewGrid}>
-        <Box sx={styles.postPreviewMedia}>
-          {image ? (
-            <img src={image} alt="Post preview" sx={styles.postPreviewImg} />
-          ) : (
-            <Flex sx={styles.previewEmpty}>
-              <Text>No image for this post</Text>
-            </Flex>
-          )}
-        </Box>
-        <Box sx={{ minWidth: 0 }}>
-          {!shown.length ? (
-            <Text sx={styles.empty}>No platform is enabled yet.</Text>
-          ) : null}
-          {shown.map((platform) => (
-            <Box key={platform} sx={styles.postPreviewPlatform}>
-              <Flex sx={styles.postPreviewPlatformHead}>
+      {!shown.length ? <Text sx={styles.empty}>No platform is enabled yet.</Text> : null}
+      {shown.map((platform) => {
+        const image = imageFor(platform);
+        return (
+          <Box key={platform} sx={styles.postPreviewPlatform}>
+            <Flex sx={styles.postPreviewPlatformHead}>
+              <Flex sx={styles.postPreviewPlatformTitle}>
                 <Text sx={styles.postPreviewPlatformName}>{PLATFORM_LABELS[platform]}</Text>
-                <Text sx={styles.postPreviewPlatformCount}>
-                  {String(caps[platform] || '').length} chars
-                </Text>
+                <Text sx={styles.postPreviewPlatformSpec}>{IMAGE_SPEC_LABELS[platform]}</Text>
               </Flex>
+              <Text sx={styles.postPreviewPlatformCount}>
+                {String(caps[platform] || '').length} chars
+              </Text>
+            </Flex>
+            <Flex sx={styles.postPreviewPlatformBody}>
+              <Box sx={styles.postPreviewPlatformThumb}>
+                {image ? (
+                  <img src={image} alt={`${PLATFORM_LABELS[platform]} preview`} sx={styles.postPreviewPlatformImg} />
+                ) : (
+                  <Flex sx={styles.postPreviewPlatformEmpty}>
+                    <FaImage />
+                  </Flex>
+                )}
+              </Box>
               <Text sx={styles.postPreviewCaption}>
                 {String(caps[platform] || '').trim() || '(empty caption)'}
               </Text>
-            </Box>
-          ))}
-        </Box>
-      </Grid>
+            </Flex>
+          </Box>
+        );
+      })}
     </Box>
   );
 }
@@ -215,6 +241,7 @@ export default function ContentWorkflow({
   const [queueBusy, setQueueBusy] = useState('');
   const [editorPreviewOpen, setEditorPreviewOpen] = useState(false);
   const [queuePreviewId, setQueuePreviewId] = useState('');
+  const [imagePreviewPlatform, setImagePreviewPlatform] = useState('instagram');
   const onCountsRef = useRef(onCounts);
   onCountsRef.current = onCounts;
 
@@ -578,17 +605,20 @@ export default function ContentWorkflow({
       if (!res.ok || !data.ok) throw new Error(data.message || 'Image compose failed');
       if (data.state) acceptState(data.state);
       if (data.draft) syncEditorFromDraft(data.draft);
+      const uploadedCount = data.publicUrls
+        ? PLATFORM_ORDER.filter((platform) => data.publicUrls[platform]).length
+        : data.publicUrl
+        ? 1
+        : 0;
       if (data.warning) {
         setNotice({
           type: 'info',
-          text: `Local preview generated, but public upload failed: ${data.warning}`,
+          text: `Local previews generated, but some uploads failed: ${data.warning}`,
         });
       } else {
         setNotice({
           type: 'ok',
-          text: data.publicUrl
-            ? 'Branded image generated from the article image and uploaded for publishing.'
-            : 'Branded image preview generated.',
+          text: `Generated ${uploadedCount} platform images: Instagram 1080×1350, Threads 1080×1080, LinkedIn 1200×627 — uploaded for publishing.`,
         });
       }
     } catch (err) {
@@ -1027,21 +1057,29 @@ export default function ContentWorkflow({
 
   const renderImageSection = () => {
     if (!selectedDraft || !editor) return null;
-    const previewSrc = selectedDraft.localImageFile
-      ? `/api/console/media?file=${encodeURIComponent(selectedDraft.localImageFile)}&v=${encodeURIComponent(
-          selectedDraft.composedAt || ''
-        )}`
-      : editor.articleImageUrl || selectedDraft.articleImageUrl || '';
+    const platformImages = selectedDraft.platformImages || {};
+    const articleChanged = (editor.articleImageUrl || '') !== (selectedDraft.articleImageUrl || '');
+    const previewFor = (platform) => {
+      if (editor.imageUrl) return editor.imageUrl;
+      if (articleChanged) return editor.articleImageUrl || '';
+      return draftPreviewImageUrl(selectedDraft, platform);
+    };
+    const previewSrc = previewFor(imagePreviewPlatform);
+    const activeImage = platformImages[imagePreviewPlatform] || null;
+    const generatedCount = PLATFORM_ORDER.filter(
+      (platform) => platformImages[platform] && (platformImages[platform].file || platformImages[platform].url)
+    ).length;
     return (
       <Box sx={styles.editorSection}>
         <Flex sx={styles.sectionHead}>
           <Box>
             <Text sx={styles.sectionLabel}>
-              <FaImage /> Image
+              <FaImage /> Platform images ({generatedCount}/3 generated)
             </Text>
             <Text as="p" sx={styles.hintTight}>
-              Uses the article image inside a we2Tech branded 1080×1350 backdrop. You can paste a different
-              article image URL or override with your own public image.
+              Each platform gets its own image from the article image + we2Tech backdrop: Instagram 1080×1350
+              (4:5), Threads 1080×1080 (square), LinkedIn 1200×627 (landscape). Paste a different article
+              image URL or use a public image override if needed.
             </Text>
           </Box>
           <button
@@ -1049,19 +1087,55 @@ export default function ContentWorkflow({
             sx={styles.ghostBtn}
             onClick={composeSelected}
             disabled={locked || busy === 'compose'}>
-            <FaImage /> {busy === 'compose' ? 'Generating image…' : 'Generate branded image'}
+            <FaImage /> {busy === 'compose' ? 'Generating images…' : 'Generate 3 branded images'}
           </button>
         </Flex>
 
+        <Flex sx={styles.imagePlatformTabs}>
+          {PLATFORM_ORDER.map((platform) => {
+            const image = platformImages[platform];
+            const ready = Boolean(image && (image.file || image.url));
+            const active = imagePreviewPlatform === platform;
+            return (
+              <button
+                key={platform}
+                type="button"
+                sx={active ? styles.imagePlatformTabOn : styles.imagePlatformTabOff}
+                onClick={() => setImagePreviewPlatform(platform)}>
+                <span>{PLATFORM_LABELS[platform]}</span>
+                <span sx={styles.imagePlatformTabMeta}>
+                  {IMAGE_SPEC_LABELS[platform]} {ready ? '· ✓' : ''}
+                </span>
+              </button>
+            );
+          })}
+        </Flex>
+
         <Grid sx={styles.imageGrid}>
-          <Box sx={styles.previewBox}>
-            {previewSrc ? (
-              <img src={previewSrc} alt="Draft image preview" sx={styles.previewImg} />
-            ) : (
-              <Flex sx={styles.previewEmpty}>
-                <Text>No article image yet — paste an image URL below.</Text>
-              </Flex>
-            )}
+          <Box>
+            <Box sx={styles.previewBox}>
+              {previewSrc ? (
+                <img
+                  src={previewSrc}
+                  alt={`${PLATFORM_LABELS[imagePreviewPlatform]} draft image preview`}
+                  sx={styles.previewImg}
+                />
+              ) : (
+                <Flex sx={styles.previewEmpty}>
+                  <Text>No article image yet — paste an image URL below.</Text>
+                </Flex>
+              )}
+            </Box>
+            <Text sx={styles.imagePreviewMeta}>
+              {PLATFORM_LABELS[imagePreviewPlatform]} · {IMAGE_SPEC_LABELS[imagePreviewPlatform]} ·{' '}
+              {editor.imageUrl
+                ? 'using public image override'
+                : activeImage && activeImage.url
+                ? 'generated + public URL ready'
+                : activeImage && activeImage.file
+                ? 'generated locally (upload pending)'
+                : 'not generated yet'}
+            </Text>
           </Box>
           <Box sx={{ minWidth: 0 }}>
             <Text sx={styles.label}>Article image URL</Text>
@@ -1073,13 +1147,13 @@ export default function ContentWorkflow({
               placeholder="https://..."
               sx={styles.input}
             />
-            <Text sx={styles.label}>Override public image URL (optional)</Text>
+            <Text sx={styles.label}>Override public image URL (optional — replaces all 3 platform images)</Text>
             <Box
               as="input"
               value={editor.imageUrl || ''}
               onChange={(e) => updateEditor({ imageUrl: e.target.value })}
               disabled={locked}
-              placeholder="Leave blank to use the branded article image"
+              placeholder="Leave blank to use the branded per-platform images"
               sx={styles.input}
             />
             <select
@@ -1096,23 +1170,22 @@ export default function ContentWorkflow({
                 </option>
               ))}
             </select>
-            <Flex sx={styles.imageLinks}>
-              {selectedDraft.composedImageUrl ? (
-                <a
-                  href={selectedDraft.composedImageUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  sx={styles.inlineLink}>
-                  Public branded image <FaExternalLinkAlt />
-                </a>
-              ) : null}
-              {selectedDraft.localImageFile ? (
-                <Text sx={styles.hintTight}>
-                  Local preview: {selectedDraft.localImageFile}
-                  {selectedDraft.composedImageUrl ? ' · public URL ready' : ' · upload pending'}
-                </Text>
-              ) : null}
-            </Flex>
+            <Box sx={styles.imagePublicLinks}>
+              {PLATFORM_ORDER.map((platform) => {
+                const image = platformImages[platform];
+                if (!image || !image.url) return null;
+                return (
+                  <a
+                    key={platform}
+                    href={image.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    sx={styles.inlineLink}>
+                    {PLATFORM_LABELS[platform]} public image <FaExternalLinkAlt />
+                  </a>
+                );
+              })}
+            </Box>
           </Box>
         </Grid>
       </Box>
@@ -1134,11 +1207,16 @@ export default function ContentWorkflow({
     const hasResults = PLATFORM_ORDER.some((platform) => results[platform]);
     const isPartialOrFailed =
       selectedDraft.status === 'partial' || selectedDraft.status === 'failed';
-    const previewImage =
-      editor.imageUrl ||
-      ((editor.articleImageUrl || '') === (selectedDraft.articleImageUrl || '')
-        ? draftPreviewImageUrl(selectedDraft)
-        : editor.articleImageUrl);
+    const previewImageUrls = {};
+    PLATFORM_ORDER.forEach((platform) => {
+      if (editor.imageUrl) {
+        previewImageUrls[platform] = editor.imageUrl;
+      } else if ((editor.articleImageUrl || '') !== (selectedDraft.articleImageUrl || '')) {
+        previewImageUrls[platform] = editor.articleImageUrl || '';
+      } else {
+        previewImageUrls[platform] = draftPreviewImageUrl(selectedDraft, platform);
+      }
+    });
     return (
       <Box sx={styles.editorColumn}>
         <Box sx={styles.card}>
@@ -1210,7 +1288,7 @@ export default function ContentWorkflow({
                 draft={selectedDraft}
                 captions={editor.captions}
                 platforms={editor.platforms}
-                imageUrl={previewImage}
+                imageUrls={previewImageUrls}
                 label={
                   selectedDraft.scheduledAt
                     ? `Scheduled · ${formatDateTime(selectedDraft.scheduledAt)}`
@@ -1731,7 +1809,7 @@ export default function ContentWorkflow({
                 const errors = platforms
                   .map((platform) => draft.results[platform])
                   .filter((result) => result && !result.ok);
-                const queuePreviewUrl = draftPreviewImageUrl(draft);
+                const queuePreviewUrl = draftPreviewImageUrl(draft, 'instagram');
                 return (
                   <Box key={draft.id} sx={styles.queueRow}>
                     <Flex sx={styles.queueItemLayout}>
@@ -2487,6 +2565,65 @@ const styles = {
     gap: 4,
     mt: 3,
   },
+  imagePlatformTabs: {
+    flexWrap: 'wrap',
+    gap: 2,
+    mt: 3,
+  },
+  imagePlatformTabOn: {
+    display: 'inline-flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: '2px',
+    border: '1px solid #006D6D',
+    backgroundColor: '#e7f1f2',
+    color: '#006D6D',
+    borderRadius: 10,
+    px: 3,
+    py: 2,
+    fontSize: 0,
+    fontWeight: 700,
+    cursor: 'pointer',
+    fontFamily: 'Ubuntu, sans-serif',
+    textAlign: 'left',
+  },
+  imagePlatformTabOff: {
+    display: 'inline-flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: '2px',
+    border: '1px solid #dbe7ea',
+    backgroundColor: '#fff',
+    color: '#35565c',
+    borderRadius: 10,
+    px: 3,
+    py: 2,
+    fontSize: 0,
+    fontWeight: 700,
+    cursor: 'pointer',
+    fontFamily: 'Ubuntu, sans-serif',
+    textAlign: 'left',
+    '&:hover': { borderColor: '#006D6D', color: '#006D6D' },
+  },
+  imagePlatformTabMeta: {
+    fontSize: 0,
+    fontWeight: 500,
+    color: '#7b9196',
+  },
+  imagePreviewMeta: {
+    display: 'block',
+    mt: 2,
+    fontSize: 0,
+    color: '#5d7a80',
+    fontWeight: 600,
+  },
+  imagePublicLinks: {
+    display: 'flex',
+    flexDirection: 'column',
+    alignItems: 'flex-start',
+    gap: 1,
+    mt: 3,
+  },
   previewBox: {
     border: '1px solid #dbe7ea',
     borderRadius: 12,
@@ -2929,14 +3066,56 @@ const styles = {
     alignItems: 'center',
     justifyContent: 'space-between',
     gap: 2,
-    mb: 1,
+    mb: 2,
+  },
+  postPreviewPlatformTitle: {
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 2,
   },
   postPreviewPlatformName: {
-    fontSize: 0,
+    fontSize: 1,
     fontWeight: 700,
     color: '#006D6D',
     textTransform: 'uppercase',
     letterSpacing: '0.04em',
+  },
+  postPreviewPlatformSpec: {
+    fontSize: 0,
+    color: '#7b9196',
+    fontWeight: 600,
+  },
+  postPreviewPlatformBody: {
+    alignItems: 'flex-start',
+    gap: 3,
+    flexWrap: ['wrap', null, 'nowrap'],
+  },
+  postPreviewPlatformThumb: {
+    width: 210,
+    minHeight: 140,
+    borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: '#e4eef0',
+    border: '1px solid #dbe7ea',
+    flexShrink: 0,
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  postPreviewPlatformImg: {
+    display: 'block',
+    width: '100%',
+    height: 'auto',
+    maxHeight: 300,
+    objectFit: 'contain',
+  },
+  postPreviewPlatformEmpty: {
+    width: '100%',
+    minHeight: 140,
+    alignItems: 'center',
+    justifyContent: 'center',
+    color: '#006D6D',
+    fontSize: 2,
   },
   postPreviewPlatformCount: {
     fontSize: 0,

@@ -395,9 +395,6 @@ export async function runAutoPipeline({ now, dryRun = false, force = false } = {
 
       stage = 'compose-image';
       const composed = await composeDraftImage(draft.id, { upload: true });
-      if (!composed.publicUrl) {
-        throw new Error(composed.warning || 'Branded image upload failed');
-      }
       draft = composed.draft;
 
       const platforms = {};
@@ -410,6 +407,19 @@ export async function runAutoPipeline({ now, dryRun = false, force = false } = {
       const enabledPlatforms = PLATFORM_KEYS.filter((platform) => platforms[platform]);
       if (!enabledPlatforms.length) {
         throw new Error('No connected platform has a caption');
+      }
+      const missingImages = enabledPlatforms.filter((platform) => {
+        const image = draft.platformImages && draft.platformImages[platform];
+        return !(
+          (image && image.url) ||
+          (draft.imageUrl && /^https?:\/\//i.test(draft.imageUrl))
+        );
+      });
+      if (missingImages.length) {
+        throw new Error(
+          composed.warning ||
+            `Missing branded image for: ${missingImages.join(', ')}`
+        );
       }
 
       if (dryRun) {
