@@ -34,20 +34,54 @@ async function readError(response, label) {
   return error;
 }
 
+function networkErrorMessage(err) {
+  const cause = err && err.cause;
+  const detail =
+    (cause && (cause.message || cause.code)) || (err && err.message) || 'Network request failed';
+  return detail;
+}
+
 async function waitForContainer(url, fields, doneField, label) {
-  for (let attempt = 0; attempt < 15; attempt += 1) {
-    const res = await fetch(url);
-    if (res.ok) {
-      const data = await res.json();
-      const status = data && data[doneField];
-      if (status === 'FINISHED') return data;
-      if (status === 'ERROR' || status === 'EXPIRED') {
-        throw new Error(`${label} container ${status}`);
+  let lastError = null;
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    try {
+      const res = await fetch(url);
+      if (res.ok) {
+        const data = await res.json();
+        const status = data && data[doneField];
+        if (status === 'FINISHED') return data;
+        if (status === 'ERROR' || status === 'EXPIRED') {
+          throw new Error(`${label} container ${status}`);
+        }
+      } else {
+        lastError = await readError(res, `${label} container status`);
       }
+    } catch (err) {
+      // A transient network error while polling should not fail a post that
+      // already has a media container. Keep polling until the attempt limit.
+      if (err && /container (ERROR|EXPIRED)/.test(err.message || '')) throw err;
+      lastError = err;
     }
     await sleep(1000);
   }
-  throw new Error(`${label} container did not finish in time`);
+  throw new Error(
+    `${label} container did not finish in time${
+      lastError ? `: ${networkErrorMessage(lastError)}` : ''
+    }`
+  );
+}
+
+async function fetchWithNetworkRetry(url, options, label) {
+  let lastError = null;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      return await fetch(url, options);
+    } catch (err) {
+      lastError = err;
+      if (attempt < 2) await sleep(1000 * (attempt + 1));
+    }
+  }
+  throw new Error(`${label} network error: ${networkErrorMessage(lastError)}`);
 }
 
 async function fetchPermalink(base, id, token) {
@@ -69,14 +103,18 @@ export async function publishInstagram({ accountId, token, imageUrl, caption }) 
   if (!accountId || !token) throw new Error('Instagram is not connected');
   if (!imageUrl) throw new Error('Instagram requires a public image URL');
   const base = igApiBase(token);
-  const createRes = await fetch(`${base}/${accountId}/media`, {
-    method: 'POST',
-    body: new URLSearchParams({
-      image_url: imageUrl,
-      caption: caption || '',
-      access_token: token,
-    }),
-  });
+  const createRes = await fetchWithNetworkRetry(
+    `${base}/${accountId}/media`,
+    {
+      method: 'POST',
+      body: new URLSearchParams({
+        image_url: imageUrl,
+        caption: caption || '',
+        access_token: token,
+      }),
+    },
+    'Instagram media container'
+  );
   if (!createRes.ok) throw await readError(createRes, 'Instagram media container');
   const created = await createRes.json();
   if (!created || !created.id) throw new Error('Instagram did not return a container id');
@@ -115,10 +153,14 @@ export async function publishThreads({ accountId, token, imageUrl, text }) {
   } else {
     params.media_type = 'TEXT';
   }
-  const createRes = await fetch(`${THREADS_API_BASE}/${accountId}/threads`, {
-    method: 'POST',
-    body: new URLSearchParams(params),
-  });
+  const createRes = await fetchWithNetworkRetry(
+    `${THREADS_API_BASE}/${accountId}/threads`,
+    {
+      method: 'POST',
+      body: new URLSearchParams(params),
+    },
+    'Threads container'
+  );
   if (!createRes.ok) throw await readError(createRes, 'Threads container');
   const created = await createRes.json();
   if (!created || !created.id) throw new Error('Threads did not return a container id');
