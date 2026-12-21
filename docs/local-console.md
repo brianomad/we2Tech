@@ -142,8 +142,34 @@ Worker script: `scripts/console-worker.js`
 
 systemd user units are in `scripts/ubuntu/`:
 - `we2tech-console.service` — Next production server on port `3130`
-- `we2tech-console-worker.service` — one-shot worker call
+- `we2tech-console-worker.service` — one-shot worker call (publishes due scheduled drafts)
 - `we2tech-console-worker.timer` — runs the worker every minute
+- `we2tech-console-auto.service` / `.timer` — runs the full auto content pilot every 15 minutes
+
+### 6. Fully automatic content pilot (`CONSOLE_AUTO_ENABLED=true`)
+`scripts/console-auto-worker.js` → `POST /api/console/auto` → `src/lib/console/auto.js`. Each pipeline run (`runAutoPipeline`):
+1. Enforces `CONSOLE_AUTO_MIN_INTERVAL_HOURS` (default **12h**) since the most recent successful platform publish; otherwise returns `skipped: interval` with `nextEligibleAt`.
+2. Refreshes all enabled sources at most every `CONSOLE_AUTO_FETCH_MINUTES` (default 60) and dedupes.
+3. Ranks unused candidates by source priority, relevance keywords, recency, article image availability and summary length; excludes negative/off-topic keywords (movie, gift guide, celebrity, etc.).
+4. Creates a draft → DeepSeek rewrite (Threads always Traditional Chinese) → branded 1080×1350 image compose + Cloudinary upload.
+5. Enables only currently connected platforms with captions, approves, and publishes immediately with history `triggeredBy: 'auto'`.
+6. If an item has no usable article image, it is recorded in `meta.autoSkipped` and the next candidate is tried (up to 3). Transient failures (DeepSeek/Cloudinary/network) abort the run without marking the item skipped, so the next timer run retries it. Publish failures keep the draft in `partial`/`failed` for manual retry and do not retry automatically.
+7. Writes `meta.auto` (`lastCheckAt`, `lastResult`, `nextEligibleAt`, `lastError`, `fetchResults`) shown in the Queue tab.
+
+Environment:
+```bash
+CONSOLE_AUTO_ENABLED=true
+CONSOLE_AUTO_MIN_INTERVAL_HOURS=12
+CONSOLE_AUTO_FETCH_MINUTES=60
+CONSOLE_AUTO_MAX_AGE_HOURS=168
+CONSOLE_AUTO_SOURCE_IDS=          # empty = all enabled sources; or comma-separated source ids
+```
+Test dry run (creates draft + rewrite + image, no approve/publish):
+```bash
+curl -s -X POST http://127.0.0.1:3130/api/console/auto \
+  -H 'content-type: application/json' -d '{"dryRun":true,"force":true}'
+```
+Note: with auto publish enabled, AI captions are published without manual approval by design (operator chose "all auto"); review results/history regularly.
 
 **Ubuntu deployment** (private box at `brian-ubuntu.local` / `192.168.0.88` / `100.82.173.18`; **currently installed at `~/we2tech`**, console service + worker timer enabled):
 ```bash
@@ -165,9 +191,18 @@ mkdir -p ~/.config/systemd/user
 cp scripts/ubuntu/we2tech-console.service ~/.config/systemd/user/
 cp scripts/ubuntu/we2tech-console-worker.service ~/.config/systemd/user/
 cp scripts/ubuntu/we2tech-console-worker.timer ~/.config/systemd/user/
+cp scripts/ubuntu/we2tech-console-auto.service ~/.config/systemd/user/
+cp scripts/ubuntu/we2tech-console-auto.timer ~/.config/systemd/user/
 systemctl --user daemon-reload
 systemctl --user enable --now we2tech-console.service
 systemctl --user enable --now we2tech-console-worker.timer
+systemctl --user enable --now we2tech-console-auto.timer
+```
+On the Ubuntu `.env.local` add:
+```bash
+CONSOLE_AUTO_ENABLED=true
+CONSOLE_AUTO_MIN_INTERVAL_HOURS=12
+CONSOLE_AUTO_FETCH_MINUTES=60
 ```
 Access the private console at **`http://brian-ubuntu.local:3130/console`** (LAN) or `http://100.82.173.18:3130/console` (Tailscale). It is not deployed to Vercel and returns 404 on the public domain or any unlisted Host header.
 
@@ -193,12 +228,14 @@ The Ubuntu `.console-data/social.json` and `.env.local` are mode `600` and must 
 - `src/lib/console/sources.js` — source definitions + server-side fetchers
 - `src/lib/console/rss.js` — RSS/Atom parser + Open Graph article image extraction
 - `src/lib/console/content.js` — drafts, DeepSeek rewrite, image compose/upload, publish queue, worker
-- `src/pages/api/console/{status,connections,refresh,publish}.js` — connections + legacy quick publish
+- `src/lib/console/auto.js` — fully automatic content pilot (sources → draft → rewrite → image → publish)
 - `src/pages/api/console/content.js` — content workflow actions
 - `src/pages/api/console/media.js` — local media preview
 - `src/pages/api/console/worker.js` — due-draft worker endpoint
+- `src/pages/api/console/auto.js` — auto pilot endpoint
 - `scripts/compose-social-image.py` — Pillow branded image composer
 - `scripts/console-worker.js` — worker client (`npm run console:worker`, `console:worker:loop`)
+- `scripts/console-auto-worker.js` — auto pilot client (`npm run console:auto`, `console:auto:loop`)
 - `scripts/ubuntu/*` — systemd user units for the Ubuntu worker
 
 ## Content safety rules

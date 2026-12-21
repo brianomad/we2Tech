@@ -1519,6 +1519,8 @@ export default function ContentWorkflow({
 
   const renderQueue = () => {
     const workerResult = meta.lastWorkerResult || null;
+    const auto = meta.auto || null;
+    const autoResult = auto && auto.lastResult ? auto.lastResult : null;
     return (
       <Box>
         <Box sx={styles.card}>
@@ -1571,6 +1573,42 @@ export default function ContentWorkflow({
               </Text>
             </Box>
           </Grid>
+          <Box sx={styles.autoBox}>
+            <Text sx={styles.sectionLabel}>
+              <FaMagic /> Auto pilot (fetch → DeepSeek → approve → publish)
+            </Text>
+            <Text as="p" sx={styles.hintTight}>
+              Runs on the Ubuntu timer. The gate below uses a minimum gap between successful posts and
+              skips source items that were already drafted, published or failed pre-publish.
+            </Text>
+            <Text sx={styles.autoLine}>
+              Last check: {auto && auto.lastCheckAt ? formatDateTime(auto.lastCheckAt) : '—'}
+              {auto && auto.minIntervalHours ? ` · min gap ${auto.minIntervalHours}h` : ''}
+              {auto && auto.nextEligibleAt
+                ? ` · next eligible ${formatDateTime(auto.nextEligibleAt)}`
+                : ''}
+            </Text>
+            {auto && auto.lastSkipReason && auto.lastSkipReason !== 'dry-run' ? (
+              <Text sx={styles.autoLine}>Last skip: {auto.lastSkipReason}</Text>
+            ) : null}
+            {auto && auto.lastError ? (
+              <Text sx={styles.queueError}>
+                Last error ({auto.lastError.stage}): {auto.lastError.message}
+              </Text>
+            ) : null}
+            {autoResult ? (
+              <Text sx={styles.autoLine}>
+                Last result: {autoResult.status}
+                {autoResult.title ? ` — ${autoResult.title}` : ''}
+                {Array.isArray(autoResult.platforms) && autoResult.platforms.length
+                  ? ` · ${autoResult.platforms
+                      .map((entry) => `${entry.platform}:${entry.ok ? 'ok' : 'failed'}`)
+                      .join(', ')}`
+                  : ''}
+                {autoResult.at ? ` · ${formatDateTime(autoResult.at)}` : ''}
+              </Text>
+            ) : null}
+          </Box>
         </Box>
 
         <Box sx={styles.card}>
@@ -2606,6 +2644,20 @@ const styles = {
     fontSize: 0,
     fontWeight: 700,
     whiteSpace: 'nowrap',
+  },
+  autoBox: {
+    mt: 3,
+    p: 3,
+    borderRadius: 10,
+    backgroundColor: '#f5faf9',
+    border: '1px solid #d9ebe7',
+  },
+  autoLine: {
+    display: 'block',
+    fontSize: 0,
+    lineHeight: 1.6,
+    color: '#35565c',
+    mt: 1,
   },
   workerGrid: {
     display: 'grid',

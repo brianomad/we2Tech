@@ -23,6 +23,8 @@
     "seo:audit": "node scripts/seo-audit.js",
     "console:worker": "node scripts/console-worker.js",
     "console:worker:loop": "node scripts/console-worker.js --loop",
+    "console:auto": "node scripts/console-auto-worker.js",
+    "console:auto:loop": "node scripts/console-auto-worker.js --loop",
     "images:webp": "python3 scripts/generate-webp.py",
     "images:cases": "python3 scripts/generate-case-images.py",
     "images:real-projects": "python3 scripts/generate-real-project-images.py"

@@ -1,0 +1,13 @@
+[Unit]
+Description=we2Tech console automatic content pilot (fetch, draft, publish)
+After=network-online.target we2tech-console.service
+Wants=network-online.target we2tech-console.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/we2tech
+Environment=CONSOLE_URL=http://127.0.0.1:3130
+ExecStart=/usr/bin/node %h/we2tech/scripts/console-auto-worker.js
+TimeoutStartSec=6min
+StandardOutput=append:%h/.local/state/we2tech-console/auto.log
+StandardError=append:%h/.local/state/we2tech-console/auto.err.log

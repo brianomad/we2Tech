@@ -489,7 +489,11 @@ export default function SocialConsole() {
                 <Flex sx={styles.historyTop}>
                   <Text sx={styles.historyTime}>
                     {formatDateTime(entry.createdAt)}
-                    {entry.triggeredBy === 'worker' ? ' · scheduled worker' : ''}
+                    {entry.triggeredBy === 'worker'
+                      ? ' · scheduled worker'
+                      : entry.triggeredBy === 'auto'
+                      ? ' · auto pilot'
+                      : ''}
                   </Text>
                   <Text sx={styles.historyPlatforms}>
                     {(entry.platforms || []).join(' · ')}
