@@ -63,6 +63,7 @@ PUBLIC_SITE_URL=https://we2tech.pro
 - Meta app permissions: `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement`, `business_management`.
 - Complete App Review / Live mode for `instagram_content_publish`.
 - Instagram feed posts require a **public HTTPS image URL** (the image picker uses live `https://we2tech.pro/images/...` URLs).
+- Tokens starting with `IG...` (Instagram API with Instagram Login) automatically use `https://graph.instagram.com/v23.0`; Facebook Graph tokens use `https://graph.facebook.com/v23.0`. Override with `META_IG_API_BASE` if needed.
 - Tokens last about 60 days; use **Refresh token** every ~45 days.
 
 ### Threads

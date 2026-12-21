@@ -5,10 +5,15 @@ const THREADS_API_BASE = (
 const LINKEDIN_API_BASE = 'https://api.linkedin.com';
 const LINKEDIN_VERSION = (process.env.LINKEDIN_API_VERSION || '202506').trim();
 
-export function igApiBase() {
-  return (
-    process.env.META_IG_API_BASE || `https://graph.facebook.com/${GRAPH_VERSION}`
-  ).replace(/\/$/, '');
+export function igApiBase(token) {
+  if (process.env.META_IG_API_BASE) {
+    return process.env.META_IG_API_BASE.replace(/\/$/, '');
+  }
+  // Instagram API with Instagram Login tokens start with "IG".
+  if (token && /^IG/i.test(String(token).trim())) {
+    return `https://graph.instagram.com/${GRAPH_VERSION}`;
+  }
+  return `https://graph.facebook.com/${GRAPH_VERSION}`;
 }
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -63,7 +68,7 @@ async function fetchPermalink(base, id, token) {
 export async function publishInstagram({ accountId, token, imageUrl, caption }) {
   if (!accountId || !token) throw new Error('Instagram is not connected');
   if (!imageUrl) throw new Error('Instagram requires a public image URL');
-  const base = igApiBase();
+  const base = igApiBase(token);
   const createRes = await fetch(`${base}/${accountId}/media`, {
     method: 'POST',
     body: new URLSearchParams({
@@ -234,7 +239,7 @@ export async function testConnection(platform, conn) {
     throw new Error('Account ID and access token are required');
   }
   if (platform === 'instagram') {
-    const base = igApiBase();
+    const base = igApiBase(conn.accessToken);
     const res = await fetch(
       `${base}/${encodeURIComponent(conn.accountId)}?fields=username,name&access_token=${encodeURIComponent(conn.accessToken)}`
     );
