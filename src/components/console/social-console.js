@@ -75,6 +75,51 @@ function formatDateTime(value) {
   return date.toLocaleString();
 }
 
+function groupHistoryEntries(entries) {
+  const map = {};
+  const order = [];
+  (entries || []).forEach((entry) => {
+    const key = entry.draftId || entry.id || `entry-${order.length}`;
+    if (!map[key]) {
+      map[key] = {
+        key,
+        title: entry.draftTitle || 'Published post',
+        imageUrl: '',
+        latestAt: entry.createdAt,
+        latestCaption: entry.caption || '',
+        entries: [],
+        results: {},
+      };
+      order.push(key);
+    }
+    const group = map[key];
+    group.entries.push(entry);
+    if (
+      entry.createdAt &&
+      (!group.latestAt || Date.parse(entry.createdAt) > Date.parse(group.latestAt))
+    ) {
+      group.latestAt = entry.createdAt;
+    }
+    if (!group.imageUrl && entry.imageUrl) group.imageUrl = entry.imageUrl;
+    if (!group.latestCaption && entry.caption) group.latestCaption = entry.caption;
+    if (entry.draftTitle && group.title === 'Published post') group.title = entry.draftTitle;
+    (entry.results || []).forEach((result) => {
+      if (!result || !result.platform) return;
+      if (!group.results[result.platform]) {
+        group.results[result.platform] = { ...result };
+      }
+    });
+  });
+  return order.map((key) => {
+    const group = map[key];
+    const results = Object.keys(group.results).map((platform) => group.results[platform]);
+    const anyFailed = results.some((result) => !result.ok);
+    const anyOk = results.some((result) => result.ok);
+    group.status = anyFailed ? (anyOk ? 'partial' : 'failed') : 'published';
+    return group;
+  });
+}
+
 export default function SocialConsole() {
   const [status, setStatus] = useState(null);
   const [drafts, setDrafts] = useState(emptyDraft);
@@ -84,6 +129,7 @@ export default function SocialConsole() {
   const [error, setError] = useState('');
   const [tab, setTab] = useState('sources');
   const [counts, setCounts] = useState({ sources: 0, drafts: 0, queue: 0 });
+  const [openHistory, setOpenHistory] = useState({});
 
   const applyStatus = (next) => {
     if (!next) return;
@@ -476,63 +522,154 @@ export default function SocialConsole() {
     </Box>
   );
 
-  const renderHistory = () => (
-    <Box>
-      <Heading as="h2" sx={styles.h2}>Local publish history</Heading>
-      <Box sx={styles.card}>
-        {history.length === 0 ? (
-          <Text sx={styles.help}>No local publishes yet.</Text>
-        ) : (
-          <Box>
-            {history.map((entry) => (
-              <Box key={entry.id} sx={styles.historyRow}>
-                <Flex sx={styles.historyTop}>
-                  <Text sx={styles.historyTime}>
-                    {formatDateTime(entry.createdAt)}
-                    {entry.triggeredBy === 'worker'
-                      ? ' · scheduled worker'
-                      : entry.triggeredBy === 'auto'
-                      ? ' · auto pilot'
-                      : ''}
-                  </Text>
-                  <Text sx={styles.historyPlatforms}>
-                    {(entry.platforms || []).join(' · ')}
-                  </Text>
-                </Flex>
-                {entry.draftTitle ? (
-                  <Text sx={styles.historyTitle}>{entry.draftTitle}</Text>
-                ) : null}
-                <Text sx={styles.historyCaption}>
-                  {entry.caption || '(no text)'}
-                </Text>
-                <Flex sx={styles.historyResults}>
-                  {(entry.results || []).map((result, index) => (
-                    <Flex
-                      key={`${result.platform}-${index}`}
-                      sx={result.ok ? styles.historyOk : styles.historyErr}>
-                      {result.ok ? <FaCheckCircle /> : <FaTimesCircle />}
-                      <Text as="span" sx={{ ml: 1 }}>
-                        {result.label}: {result.ok ? 'OK' : result.error}
-                      </Text>
-                      {result.ok && result.permalink ? (
-                        <a
-                          href={result.permalink}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          sx={styles.historyLink}>
-                          Open <FaExternalLinkAlt />
-                        </a>
+  const renderHistory = () => {
+    const groups = groupHistoryEntries(history);
+    return (
+      <Box>
+        <Heading as="h2" sx={styles.h2}>Published posts & history</Heading>
+        <Text as="p" sx={styles.historyIntro}>
+          Grouped by draft. Each group shows the latest result per platform with direct “View on …” buttons
+          for published posts; open attempt history to see retries and errors.
+        </Text>
+        <Box sx={styles.card}>
+          {groups.length === 0 ? (
+            <Text sx={styles.help}>No local publishes yet.</Text>
+          ) : (
+            <Box>
+              {groups.map((group) => {
+                const resultList = Object.keys(group.results).map(
+                  (platform) => group.results[platform]
+                );
+                const statusStyle =
+                  group.status === 'published'
+                    ? styles.badgeOk
+                    : group.status === 'partial'
+                    ? styles.badgeWarn
+                    : styles.badgeFail;
+                const statusLabel =
+                  group.status === 'published'
+                    ? 'Published'
+                    : group.status === 'partial'
+                    ? 'Partially published'
+                    : 'Failed';
+                const expanded = Boolean(openHistory[group.key]);
+                return (
+                  <Box key={group.key} sx={styles.historyGroupCard}>
+                    <Flex sx={styles.historyGroupTop}>
+                      {group.imageUrl ? (
+                        <Box sx={styles.historyGroupThumbWrap}>
+                          <img
+                            src={group.imageUrl}
+                            alt="Published post preview"
+                            sx={styles.historyGroupThumb}
+                          />
+                        </Box>
                       ) : null}
+                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Flex sx={styles.historyGroupTitleRow}>
+                          <Text sx={styles.historyTitle}>{group.title}</Text>
+                          <Box sx={statusStyle}>{statusLabel}</Box>
+                        </Flex>
+                        <Text sx={styles.historyTime}>
+                          {formatDateTime(group.latestAt)} · {group.entries.length} attempt
+                          {group.entries.length > 1 ? 's' : ''}
+                        </Text>
+                        <Text sx={styles.historyCaption}>
+                          {group.latestCaption || '(no text)'}
+                        </Text>
+                        <Flex sx={styles.historyResults}>
+                          {resultList.map((result) => (
+                            <Flex
+                              key={result.platform}
+                              sx={result.ok ? styles.historyOk : styles.historyErr}>
+                              {result.ok ? <FaCheckCircle /> : <FaTimesCircle />}
+                              <Text as="span" sx={{ ml: 1 }}>
+                                {result.label}: {result.ok ? 'Published' : result.error || 'Failed'}
+                              </Text>
+                              {result.ok && result.permalink ? (
+                                <a
+                                  href={result.permalink}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  sx={styles.historyOpenBtn}>
+                                  View on {result.label} <FaExternalLinkAlt />
+                                </a>
+                              ) : result.ok && result.id ? (
+                                <Text as="span" sx={styles.historyId}>
+                                  (ID {result.id})
+                                </Text>
+                              ) : null}
+                            </Flex>
+                          ))}
+                        </Flex>
+                        <Flex sx={styles.historyActions}>
+                          <button
+                            type="button"
+                            sx={styles.ghostSmall}
+                            onClick={() =>
+                              setOpenHistory((current) => ({
+                                ...current,
+                                [group.key]: !current[group.key],
+                              }))
+                            }>
+                            {expanded
+                              ? 'Hide attempt history'
+                              : `Attempt history (${group.entries.length})`}
+                          </button>
+                        </Flex>
+                      </Box>
                     </Flex>
-                  ))}
-                </Flex>
-              </Box>
-            ))}
-          </Box>
-        )}
+                    {expanded ? (
+                      <Box sx={styles.historyAttempts}>
+                        {group.entries.map((entry) => (
+                          <Box key={entry.id} sx={styles.historyAttemptRow}>
+                            <Text sx={styles.historyAttemptMeta}>
+                              {formatDateTime(entry.createdAt)} ·{' '}
+                              {entry.triggeredBy === 'auto'
+                                ? 'auto pilot'
+                                : entry.triggeredBy === 'worker'
+                                ? 'scheduled worker'
+                                : 'manual'}
+                            </Text>
+                            <Flex sx={styles.historyResults}>
+                              {(entry.results || []).map((result, index) => (
+                                <Flex
+                                  key={`${entry.id}-${result.platform}-${index}`}
+                                  sx={result.ok ? styles.historyOk : styles.historyErr}>
+                                  {result.ok ? <FaCheckCircle /> : <FaTimesCircle />}
+                                  <Text as="span" sx={{ ml: 1 }}>
+                                    {result.label}:{' '}
+                                    {result.ok
+                                      ? result.skipped
+                                        ? 'already published (skipped)'
+                                        : 'OK'
+                                      : result.error}
+                                  </Text>
+                                  {result.ok && result.permalink ? (
+                                    <a
+                                      href={result.permalink}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      sx={styles.historyLink}>
+                                      Open <FaExternalLinkAlt />
+                                    </a>
+                                  ) : null}
+                                </Flex>
+                              ))}
+                            </Flex>
+                          </Box>
+                        ))}
+                      </Box>
+                    ) : null}
+                  </Box>
+                );
+              })}
+            </Box>
+          )}
+        </Box>
       </Box>
-    </Box>
-  );
+    );
+  };
 
   const isWorkflowTab = tab === 'sources' || tab === 'drafts' || tab === 'queue';
 
@@ -991,6 +1128,114 @@ const styles = {
     color: '#b43737',
     fontSize: 1,
     fontWeight: 600,
+  },
+  historyIntro: {
+    fontSize: 0,
+    lineHeight: 1.65,
+    color: '#5d7a80',
+    m: 0,
+    mb: 3,
+  },
+  badgeWarn: {
+    px: 2,
+    py: '2px',
+    borderRadius: 12,
+    backgroundColor: '#fff4e0',
+    color: '#9a5b00',
+    fontSize: 0,
+    fontWeight: 700,
+    whiteSpace: 'nowrap',
+  },
+  badgeFail: {
+    px: 2,
+    py: '2px',
+    borderRadius: 12,
+    backgroundColor: '#fff1f1',
+    color: '#b43737',
+    fontSize: 0,
+    fontWeight: 700,
+    whiteSpace: 'nowrap',
+  },
+  historyGroupCard: {
+    pb: 4,
+    mb: 4,
+    borderBottom: '1px solid #e8eff0',
+    '&:last-of-type': { borderBottom: 'none', mb: 0, pb: 0 },
+  },
+  historyGroupTop: {
+    alignItems: 'flex-start',
+    gap: 3,
+    flexWrap: ['wrap', null, 'nowrap'],
+  },
+  historyGroupThumbWrap: {
+    width: 110,
+    height: 138,
+    borderRadius: 10,
+    overflow: 'hidden',
+    border: '1px solid #dbe7ea',
+    backgroundColor: '#e4eef0',
+    flexShrink: 0,
+  },
+  historyGroupThumb: {
+    display: 'block',
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+  },
+  historyGroupTitleRow: {
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 2,
+    mb: 1,
+  },
+  historyOpenBtn: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 1,
+    ml: 2,
+    px: 2,
+    py: '2px',
+    borderRadius: 8,
+    border: '1px solid #b7ded9',
+    backgroundColor: '#f2fbfa',
+    color: '#006D6D',
+    fontSize: 0,
+    fontWeight: 700,
+    textDecoration: 'none',
+    whiteSpace: 'nowrap',
+    '&:hover': { backgroundColor: '#e3f5f2', borderColor: '#006D6D' },
+  },
+  historyId: {
+    ml: 2,
+    fontSize: 0,
+    color: '#7b9196',
+  },
+  historyActions: {
+    alignItems: 'center',
+    flexWrap: 'wrap',
+    gap: 2,
+    mt: 2,
+  },
+  historyAttempts: {
+    mt: 3,
+    p: 3,
+    borderRadius: 10,
+    backgroundColor: '#f7fbfb',
+    border: '1px solid #e3edef',
+  },
+  historyAttemptRow: {
+    pb: 2,
+    mb: 2,
+    borderBottom: '1px solid #e8eff0',
+    '&:last-of-type': { borderBottom: 'none', mb: 0, pb: 0 },
+  },
+  historyAttemptMeta: {
+    display: 'block',
+    fontSize: 0,
+    fontWeight: 700,
+    color: '#35565c',
+    mb: 1,
   },
   historyRow: {
     pb: 3,

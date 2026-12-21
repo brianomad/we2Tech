@@ -85,16 +85,20 @@ async function fetchWithNetworkRetry(url, options, label) {
 }
 
 async function fetchPermalink(base, id, token) {
-  try {
-    const res = await fetch(
-      `${base}/${id}?fields=permalink&access_token=${encodeURIComponent(token)}`
-    );
-    if (res.ok) {
-      const data = await res.json();
-      return (data && data.permalink) || null;
+  for (let attempt = 0; attempt < 4; attempt += 1) {
+    try {
+      const res = await fetch(
+        `${base}/${id}?fields=permalink&access_token=${encodeURIComponent(token)}`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const permalink = data && data.permalink;
+        if (permalink) return permalink;
+      }
+    } catch (err) {
+      // retry transient network failures too
     }
-  } catch (err) {
-    // ignore permalink lookup failures
+    if (attempt < 3) await sleep(800);
   }
   return null;
 }

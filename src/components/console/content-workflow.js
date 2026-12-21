@@ -19,6 +19,7 @@ import {
   FaTimesCircle,
   FaPaperPlane,
   FaRedo,
+  FaEye,
 } from 'react-icons/fa';
 
 const PLATFORM_ORDER = ['instagram', 'threads', 'linkedin'];
@@ -114,6 +115,73 @@ function draftsMatchFilter(draft, filter) {
   return true;
 }
 
+function draftPreviewImageUrl(draft) {
+  if (!draft) return '';
+  if (draft.localImageFile) {
+    return `/api/console/media?file=${encodeURIComponent(draft.localImageFile)}&v=${encodeURIComponent(
+      draft.composedAt || ''
+    )}`;
+  }
+  return (
+    draft.composedImageUrl ||
+    draft.articleImageUrl ||
+    draft.imageUrl ||
+    (draft.source && draft.source.imageUrl) ||
+    ''
+  );
+}
+
+function DraftPreview({ draft, captions, platforms, imageUrl, label }) {
+  const caps = captions || (draft && draft.captions) || {};
+  const plats = platforms || (draft && draft.platforms) || {};
+  const image = imageUrl !== undefined ? imageUrl : draftPreviewImageUrl(draft);
+  const enabled = PLATFORM_ORDER.filter((platform) => plats[platform] !== false);
+  const withText = enabled.filter((platform) => String(caps[platform] || '').trim());
+  const shown = withText.length ? withText : enabled;
+  return (
+    <Box sx={styles.postPreviewCard}>
+      <Flex sx={styles.postPreviewHeader}>
+        <Text sx={styles.postPreviewHandle}>@we2tech</Text>
+        <Text sx={styles.postPreviewBadge}>
+          {label ||
+            (draft && draft.status === 'scheduled' && draft.scheduledAt
+              ? `Scheduled · ${formatDateTime(draft.scheduledAt)}`
+              : 'Post preview')}
+        </Text>
+      </Flex>
+      <Grid sx={styles.postPreviewGrid}>
+        <Box sx={styles.postPreviewMedia}>
+          {image ? (
+            <img src={image} alt="Post preview" sx={styles.postPreviewImg} />
+          ) : (
+            <Flex sx={styles.previewEmpty}>
+              <Text>No image for this post</Text>
+            </Flex>
+          )}
+        </Box>
+        <Box sx={{ minWidth: 0 }}>
+          {!shown.length ? (
+            <Text sx={styles.empty}>No platform is enabled yet.</Text>
+          ) : null}
+          {shown.map((platform) => (
+            <Box key={platform} sx={styles.postPreviewPlatform}>
+              <Flex sx={styles.postPreviewPlatformHead}>
+                <Text sx={styles.postPreviewPlatformName}>{PLATFORM_LABELS[platform]}</Text>
+                <Text sx={styles.postPreviewPlatformCount}>
+                  {String(caps[platform] || '').length} chars
+                </Text>
+              </Flex>
+              <Text sx={styles.postPreviewCaption}>
+                {String(caps[platform] || '').trim() || '(empty caption)'}
+              </Text>
+            </Box>
+          ))}
+        </Box>
+      </Grid>
+    </Box>
+  );
+}
+
 export default function ContentWorkflow({
   activeTab,
   setTab,
@@ -145,6 +213,8 @@ export default function ContentWorkflow({
   });
   const [draftFilter, setDraftFilter] = useState('all');
   const [queueBusy, setQueueBusy] = useState('');
+  const [editorPreviewOpen, setEditorPreviewOpen] = useState(false);
+  const [queuePreviewId, setQueuePreviewId] = useState('');
   const onCountsRef = useRef(onCounts);
   onCountsRef.current = onCounts;
 
@@ -350,6 +420,7 @@ export default function ContentWorkflow({
     if (!draft) return;
     setSelectedDraftId(draft.id);
     syncEditorFromDraft(draft);
+    setEditorPreviewOpen(false);
     setNotice(null);
   };
 
@@ -1063,6 +1134,11 @@ export default function ContentWorkflow({
     const hasResults = PLATFORM_ORDER.some((platform) => results[platform]);
     const isPartialOrFailed =
       selectedDraft.status === 'partial' || selectedDraft.status === 'failed';
+    const previewImage =
+      editor.imageUrl ||
+      ((editor.articleImageUrl || '') === (selectedDraft.articleImageUrl || '')
+        ? draftPreviewImageUrl(selectedDraft)
+        : editor.articleImageUrl);
     return (
       <Box sx={styles.editorColumn}>
         <Box sx={styles.card}>
@@ -1108,6 +1184,12 @@ export default function ContentWorkflow({
               ) : null}
             </Box>
             <Flex sx={styles.editorHeadActions}>
+              <button
+                type="button"
+                sx={styles.ghostSmall}
+                onClick={() => setEditorPreviewOpen((open) => !open)}>
+                <FaEye /> {editorPreviewOpen ? 'Hide preview' : 'Preview post'}
+              </button>
               {dirty ? <Text sx={styles.dirtyBadge}>Unsaved changes</Text> : null}
               <button
                 type="button"
@@ -1118,6 +1200,25 @@ export default function ContentWorkflow({
               </button>
             </Flex>
           </Flex>
+
+          {editorPreviewOpen ? (
+            <Box sx={styles.editorSection}>
+              <Text sx={styles.sectionLabel}>
+                <FaEye /> Post preview
+              </Text>
+              <DraftPreview
+                draft={selectedDraft}
+                captions={editor.captions}
+                platforms={editor.platforms}
+                imageUrl={previewImage}
+                label={
+                  selectedDraft.scheduledAt
+                    ? `Scheduled · ${formatDateTime(selectedDraft.scheduledAt)}`
+                    : 'Post preview'
+                }
+              />
+            </Box>
+          ) : null}
 
           {renderImageSection()}
 
@@ -1630,54 +1731,90 @@ export default function ContentWorkflow({
                 const errors = platforms
                   .map((platform) => draft.results[platform])
                   .filter((result) => result && !result.ok);
+                const queuePreviewUrl = draftPreviewImageUrl(draft);
                 return (
                   <Box key={draft.id} sx={styles.queueRow}>
-                    <Flex sx={styles.queueTop}>
-                      <Flex sx={styles.queueTitleWrap}>
-                        {draftBadge(draft.status)}
-                        {due ? <Text sx={styles.dueBadge}>Due now</Text> : null}
-                      </Flex>
-                      <Text sx={styles.queueTime}>
-                        {draft.scheduledAt
-                          ? `Scheduled: ${formatDateTime(draft.scheduledAt)}`
-                          : 'No schedule — manual publish/retry'}
-                      </Text>
+                    <Flex sx={styles.queueItemLayout}>
+                      <Box sx={styles.queueThumbWrap}>
+                        {queuePreviewUrl ? (
+                          <img src={queuePreviewUrl} alt="Scheduled post preview" sx={styles.queueThumb} />
+                        ) : (
+                          <Flex sx={styles.queueThumbEmpty}>
+                            <FaImage />
+                          </Flex>
+                        )}
+                      </Box>
+                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Flex sx={styles.queueTop}>
+                          <Flex sx={styles.queueTitleWrap}>
+                            {draftBadge(draft.status)}
+                            {due ? <Text sx={styles.dueBadge}>Due now</Text> : null}
+                          </Flex>
+                          <Text sx={styles.queueTime}>
+                            {draft.scheduledAt
+                              ? `Scheduled: ${formatDateTime(draft.scheduledAt)}`
+                              : 'No schedule — manual publish/retry'}
+                          </Text>
+                        </Flex>
+                        <Text sx={styles.queueTitle}>
+                          {draft.source && draft.source.title ? draft.source.title : 'Untitled draft'}
+                        </Text>
+                        {errors.length ? (
+                          <Text sx={styles.queueError}>
+                            {errors
+                              .map((result) => `${result.label}: ${result.error || 'failed'}`)
+                              .join(' · ')}
+                          </Text>
+                        ) : null}
+                        <Flex sx={styles.queueActions}>
+                          <button
+                            type="button"
+                            sx={queuePreviewId === draft.id ? styles.ghostSmallOn : styles.ghostSmall}
+                            onClick={() =>
+                              setQueuePreviewId((current) =>
+                                current === draft.id ? '' : draft.id
+                              )
+                            }>
+                            <FaEye /> {queuePreviewId === draft.id ? 'Hide preview' : 'Preview post'}
+                          </button>
+                          <button
+                            type="button"
+                            sx={styles.ghostSmall}
+                            onClick={() => {
+                              selectDraft(draft);
+                              setTab('drafts');
+                            }}>
+                            Open draft
+                          </button>
+                          {draft.approved && draft.status !== 'published' ? (
+                            <button
+                              type="button"
+                              sx={styles.primaryBtnSmall}
+                              onClick={() => publishQueueDraft(draft)}
+                              disabled={queueBusy === `publish-${draft.id}`}>
+                              <FaPaperPlane />{' '}
+                              {queueBusy === `publish-${draft.id}`
+                                ? 'Publishing…'
+                                : draft.status === 'partial' || draft.status === 'failed'
+                                ? 'Retry failed'
+                                : 'Publish now'}
+                            </button>
+                          ) : null}
+                        </Flex>
+                      </Box>
                     </Flex>
-                    <Text sx={styles.queueTitle}>
-                      {draft.source && draft.source.title ? draft.source.title : 'Untitled draft'}
-                    </Text>
-                    {errors.length ? (
-                      <Text sx={styles.queueError}>
-                        {errors
-                          .map((result) => `${result.label}: ${result.error || 'failed'}`)
-                          .join(' · ')}
-                      </Text>
+                    {queuePreviewId === draft.id ? (
+                      <Box sx={{ mt: 3 }}>
+                        <DraftPreview
+                          draft={draft}
+                          label={
+                            draft.scheduledAt
+                              ? `Scheduled · ${formatDateTime(draft.scheduledAt)}`
+                              : 'Queued post preview'
+                          }
+                        />
+                      </Box>
                     ) : null}
-                    <Flex sx={styles.queueActions}>
-                      <button
-                        type="button"
-                        sx={styles.ghostSmall}
-                        onClick={() => {
-                          selectDraft(draft);
-                          setTab('drafts');
-                        }}>
-                        Open draft
-                      </button>
-                      {draft.approved && draft.status !== 'published' ? (
-                        <button
-                          type="button"
-                          sx={styles.primaryBtnSmall}
-                          onClick={() => publishQueueDraft(draft)}
-                          disabled={queueBusy === `publish-${draft.id}`}>
-                          <FaPaperPlane />{' '}
-                          {queueBusy === `publish-${draft.id}`
-                            ? 'Publishing…'
-                            : draft.status === 'partial' || draft.status === 'failed'
-                            ? 'Retry failed'
-                            : 'Publish now'}
-                        </button>
-                      ) : null}
-                    </Flex>
                   </Box>
                 );
               })}
@@ -1912,6 +2049,21 @@ const styles = {
     textDecoration: 'none',
     '&:hover': { borderColor: '#006D6D', color: '#006D6D' },
     '&:disabled': { opacity: 0.55, cursor: 'not-allowed' },
+  },
+  ghostSmallOn: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 1,
+    border: '1px solid #006D6D',
+    backgroundColor: '#e7f1f2',
+    color: '#006D6D',
+    borderRadius: 8,
+    px: 2,
+    py: 1,
+    fontSize: 0,
+    fontWeight: 700,
+    cursor: 'pointer',
+    fontFamily: 'Ubuntu, sans-serif',
   },
   ghostSmall: {
     display: 'inline-flex',
@@ -2691,6 +2843,112 @@ const styles = {
     borderTop: '1px solid #edf3f4',
     py: 3,
     '&:first-of-type': { borderTop: 'none', pt: 0 },
+  },
+  queueItemLayout: {
+    alignItems: 'flex-start',
+    gap: 3,
+    flexWrap: ['wrap', null, 'nowrap'],
+  },
+  queueThumbWrap: {
+    width: 96,
+    height: 120,
+    borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: '#e4eef0',
+    flexShrink: 0,
+    border: '1px solid #dbe7ea',
+  },
+  queueThumb: {
+    display: 'block',
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+  },
+  queueThumbEmpty: {
+    width: '100%',
+    height: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    color: '#006D6D',
+    fontSize: 2,
+  },
+  postPreviewCard: {
+    p: 3,
+    borderRadius: 12,
+    border: '1px solid #d9ebe7',
+    backgroundColor: '#f7fbfb',
+  },
+  postPreviewHeader: {
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    gap: 2,
+    mb: 3,
+  },
+  postPreviewHandle: {
+    fontSize: 1,
+    fontWeight: 700,
+    color: '#0f2a2e',
+  },
+  postPreviewBadge: {
+    px: 2,
+    py: '2px',
+    borderRadius: 12,
+    backgroundColor: '#e7f1f2',
+    color: '#006D6D',
+    fontSize: 0,
+    fontWeight: 700,
+  },
+  postPreviewGrid: {
+    display: 'grid',
+    gridTemplateColumns: ['1fr', null, 'minmax(0, 0.9fr) minmax(0, 1.1fr)'],
+    gap: 4,
+    alignItems: 'start',
+  },
+  postPreviewMedia: {
+    borderRadius: 12,
+    overflow: 'hidden',
+    backgroundColor: '#e4eef0',
+    border: '1px solid #dbe7ea',
+    maxHeight: 460,
+  },
+  postPreviewImg: {
+    display: 'block',
+    width: '100%',
+    height: 'auto',
+    maxHeight: 460,
+    objectFit: 'contain',
+  },
+  postPreviewPlatform: {
+    pb: 3,
+    mb: 3,
+    borderBottom: '1px solid #e3edef',
+    '&:last-of-type': { borderBottom: 'none', mb: 0, pb: 0 },
+  },
+  postPreviewPlatformHead: {
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 2,
+    mb: 1,
+  },
+  postPreviewPlatformName: {
+    fontSize: 0,
+    fontWeight: 700,
+    color: '#006D6D',
+    textTransform: 'uppercase',
+    letterSpacing: '0.04em',
+  },
+  postPreviewPlatformCount: {
+    fontSize: 0,
+    color: '#7b9196',
+  },
+  postPreviewCaption: {
+    display: 'block',
+    fontSize: 0,
+    lineHeight: 1.7,
+    color: '#16343a',
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'anywhere',
   },
   queueTop: {
     alignItems: 'center',
