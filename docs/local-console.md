@@ -126,6 +126,8 @@ Fetching stores only **title, link, short summary, image URL and date** — neve
 - Publishing auto-generates + uploads the branded image if none exists yet. News article photos are only used as source imagery at the operator's choice.
 
 ### 4. Approval, scheduling & publishing
+- **Preview before publishing**: Drafts tab has a **Preview post** button (uses current unsaved editor text/image); Queue tab shows a scheduled/queued thumbnail plus **Preview post** to expand the image and each platform's caption with scheduled time.
+- **History tab**: entries are grouped by draft into published-post cards. Each card shows the latest status per platform, a direct **View on Instagram / Threads / LinkedIn** link when published, and an **Attempt history** button for retries/errors.
 - Editing captions, languages, platforms or images resets approval and clears any schedule.
 - **Approve draft** marks it approved; **Approve & schedule** saves the current edits, approves and sets `scheduledAt`; **Publish now** requires approved state.
 - Publishing runs per selected platform; each platform gets its own result (`ok`, post ID, permalink or error).
@@ -216,6 +218,8 @@ tail -n 30 ~/.local/state/we2tech-console/worker.log
 cd ~/we2tech && git pull --ff-only && npm run build && systemctl --user restart we2tech-console.service
 ```
 The Ubuntu `.console-data/social.json` and `.env.local` are mode `600` and must be kept in sync manually with the Mac if tokens change (copy via `scp`).
+
+**Mac local `localhost:3000/console` redirect**: Mac `.env.local` sets `CONSOLE_PRIMARY_URL=http://brian-ubuntu.local:3130/console`, so the local Mac console (which has separate empty data and is not polled by the Ubuntu worker) redirects to the primary Ubuntu console. Use `http://localhost:3000/console?local=1` only if you intentionally want the separate Mac dev copy.
 
 ## API routes & files
 
