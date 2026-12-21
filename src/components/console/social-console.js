@@ -37,7 +37,7 @@ const PLATFORM_META = {
     icon: <FaLinkedinIn />,
     accountLabel: 'Author URN',
     accountPlaceholder: 'urn:li:person:xxxxx or urn:li:organization:xxxxx',
-    help: 'Requires a LinkedIn access token with w_member_social or w_organization_social. Share on LinkedIn is supported with optional image upload.',
+    help: 'Company page posting uses Community Management API approval + w_organization_social. Wait for approval and OAuth scopes, then paste the organization URN and token below (OAuth connect is for personal profile scopes only).',
     supportsRefresh: true,
   },
 };
@@ -323,9 +323,15 @@ export default function SocialConsole() {
 
               {platform === 'linkedin' && status && status.linkedinOAuth ? (
                 <Box sx={styles.oauthBox}>
+                  <Text as="p" sx={styles.oauthNote}>
+                    <strong>Company page:</strong> wait for Community Management API approval and OAuth
+                    scopes (e.g. <code>w_organization_social</code>) before generating a token. Then paste{' '}
+                    <code>urn:li:organization:...</code> + the token below. Do not add Share on LinkedIn /
+                    OpenID Connect unless they are part of this app.
+                  </Text>
                   {status.linkedinOAuth.configured ? (
                     <a href="/api/console/linkedin/start" sx={styles.oauthBtn}>
-                      Connect with LinkedIn
+                      Connect personal LinkedIn (OAuth)
                     </a>
                   ) : (
                     <Text sx={styles.hint}>
@@ -455,10 +461,13 @@ export default function SocialConsole() {
           threads_basic + threads_content_publish. Generate a long-lived token (about 60 days).
         </Text>
         <Text as="p" sx={styles.noteText}>
-          <strong>LinkedIn:</strong> Add the <em>Share on LinkedIn</em> and{' '}
-          <em>Sign In with LinkedIn using OpenID Connect</em> products, add the redirect URL above in Auth →
-          Authorized redirect URLs, then click <strong>Connect with LinkedIn</strong>. Manual token entry
-          still works for organization URNs.
+          <strong>LinkedIn (company page):</strong> App <em>we2Tech Console</em> has Community Management
+          API <strong>Review in progress</strong> and OAuth scopes not yet granted; Share on LinkedIn /
+          OpenID Connect are intentionally not added. Wait for approval and scopes to appear, generate a
+          company-page token with <code>w_organization_social</code>, then paste{' '}
+          <code>urn:li:organization:...</code> + token above. Tokens generated before approval may not
+          have company-page publishing permission. Redirect URL already saved:{' '}
+          <code>http://brian-ubuntu.local:3130/api/console/linkedin/callback</code>.
         </Text>
         <Text as="p" sx={styles.noteText}>
           This page is local/private only. Production requests return 404 and robots are noindex,nofollow.
@@ -789,6 +798,20 @@ const styles = {
     borderRadius: 10,
     backgroundColor: '#eef6f6',
     border: '1px solid #cde3e1',
+  },
+  oauthNote: {
+    fontSize: 0,
+    lineHeight: 1.6,
+    color: '#35565c',
+    m: 0,
+    mb: 2,
+    code: {
+      fontFamily: 'monospace',
+      backgroundColor: '#fff',
+      px: 1,
+      py: '1px',
+      borderRadius: 4,
+    },
   },
   oauthBtn: {
     display: 'inline-flex',

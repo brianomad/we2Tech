@@ -70,23 +70,18 @@ PUBLIC_SITE_URL=https://we2tech.pro
 - Text-only or image posts. Token lasts about 60 days; use **Refresh token**.
 
 **LinkedIn**
-- In the LinkedIn developer app add **Share on LinkedIn** and **Sign In with LinkedIn using OpenID Connect**. Add the exact redirect URL of the console you use:
+- Current app: **we2Tech Console** (`86ak0rkkbn8gx8`). Redirect URL saved in LinkedIn app:
   ```
-  # Local Mac dev
-  http://localhost:3000/api/console/linkedin/callback
-  # Private Ubuntu console (current primary)
   http://brian-ubuntu.local:3130/api/console/linkedin/callback
   ```
-- Set in `.env.local`:
-  ```bash
-  LINKEDIN_CLIENT_ID=your_client_id
-  LINKEDIN_CLIENT_SECRET=your_client_secret
-  LINKEDIN_REDIRECT_URI=http://localhost:3000/api/console/linkedin/callback
-  LINKEDIN_SCOPES=w_member_social openid profile email
+- **Current status (waiting)**: Community Management API **Review in progress**; OAuth scopes not granted yet. **Do not add** Share on LinkedIn / Sign In with LinkedIn using OpenID Connect — they are intentionally not added.
+- For **company page publishing**, wait for approval and for OAuth scopes (including `w_organization_social`) to appear in the LinkedIn app. Then generate a company-page token and paste it manually in `/console` → Connections with author URN:
   ```
-  On the Ubuntu console `CONSOLE_BASE_URL=http://brian-ubuntu.local:3130` and `LINKEDIN_REDIRECT_URI=http://brian-ubuntu.local:3130/api/console/linkedin/callback` are already set.
-- Click **Connect with LinkedIn** in `/console` → Connections. The callback saves the access token + `urn:li:person:<sub>`.
-- Manual entry works for company pages: `urn:li:organization:xxxxx` with `w_organization_social`.
+  urn:li:organization:<your company page numeric id>
+  ```
+- Tokens generated before approval may lack company-page publishing permission; regenerate/reconnect after approval. The token is used via `POST /rest/posts` with `w_organization_social`.
+- OAuth “Connect personal LinkedIn” (`/api/console/linkedin/start`) uses `LINKEDIN_SCOPES` (currently `w_member_social openid profile email`) and saves `urn:li:person:<sub>`; it is for personal-profile scopes only, not the company page path.
+- Manual entry works for company pages with `urn:li:organization:xxxxx` and a token having `w_organization_social`.
 - Images are uploaded via `/rest/images?action=initializeUpload` then published with `/rest/posts`.
 
 ## Content workflow
