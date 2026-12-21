@@ -1,0 +1,18 @@
+[Unit]
+Description=we2Tech local content and social console (/console)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/we2tech
+Environment=NODE_ENV=production
+Environment=PORT=3130
+ExecStart=/usr/bin/env npm run serve -- -H 0.0.0.0 -p 3130
+Restart=on-failure
+RestartSec=5
+StandardOutput=append:%h/.local/state/we2tech-console/web.log
+StandardError=append:%h/.local/state/we2tech-console/web.err.log
+
+[Install]
+WantedBy=default.target

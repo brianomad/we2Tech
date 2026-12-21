@@ -34,6 +34,7 @@ export default function CustomApp({ Component, pageProps, router }) {
 
   const locale = detectLocale(router.asPath);
   const localeInfo = getLocaleInfo(locale);
+  const isLocalConsole = router.pathname === '/console' || router.asPath.startsWith('/console');
 
   useEffect(() => {
     document.documentElement.lang = localeInfo.htmlLang;
@@ -45,7 +46,7 @@ export default function CustomApp({ Component, pageProps, router }) {
       <StickyProvider>
         <LocaleProvider locale={locale}>
           <Component {...pageProps} />
-          <CookieConsent />
+          {isLocalConsole ? null : <CookieConsent />}
         </LocaleProvider>
       </StickyProvider>
     </ThemeProvider>

@@ -1,0 +1,1111 @@
+import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
+import { execFile } from 'child_process';
+import { promisify } from 'util';
+import {
+  addHistory,
+  getConnection,
+  getHistory,
+} from './store';
+import {
+  MEDIA_DIR,
+  ensureMediaDir,
+  patchContentMeta,
+  readContent,
+  writeContent,
+} from './content-store';
+import {
+  SOURCES,
+  fetchSourceItems,
+  publicSources,
+} from './sources';
+import { extractArticlePreview } from './rss';
+import {
+  publishInstagram,
+  publishLinkedIn,
+  publishThreads,
+} from './social';
+
+const execFileAsync = promisify(execFile);
+const PLATFORM_KEYS = ['instagram', 'threads', 'linkedin'];
+const PLATFORM_LABELS = {
+  instagram: 'Instagram',
+  threads: 'Threads',
+  linkedin: 'LinkedIn',
+};
+const VALID_LANGUAGES = ['en', 'zh-Hant', 'zh-CN'];
+const UA = 'we2TechConsole/1.0 (+https://we2tech.pro)';
+const MAX_CONTENT_ITEMS = 400;
+
+function siteUrl() {
+  return (process.env.PUBLIC_SITE_URL || 'https://we2tech.pro').replace(/\/$/, '');
+}
+
+function nowIso() {
+  return new Date().toISOString();
+}
+
+function makeId(prefix) {
+  return `${prefix}_${Date.now().toString(36)}_${crypto.randomBytes(4).toString('hex')}`;
+}
+
+function hashId(value) {
+  return crypto.createHash('sha1').update(String(value)).digest('hex').slice(0, 12);
+}
+
+function cleanString(value, max = 4000) {
+  return String(value === undefined || value === null ? '' : value).slice(0, max);
+}
+
+function canonicalUrl(raw) {
+  try {
+    const url = new URL(String(raw || '').trim());
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') return '';
+    url.hash = '';
+    const remove = [];
+    url.searchParams.forEach((_, key) => {
+      if (/^(utm_|fbclid$|gclid$|mc_cid$|mc_eid$)/i.test(key)) remove.push(key);
+    });
+    remove.forEach((key) => url.searchParams.delete(key));
+    return url.toString();
+  } catch (err) {
+    return '';
+  }
+}
+
+function titleKey(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\u4e00-\u9fff]+/g, ' ')
+    .trim();
+}
+
+function validHttpUrl(value) {
+  try {
+    const url = new URL(String(value || '').trim());
+    return url.protocol === 'http:' || url.protocol === 'https:';
+  } catch (err) {
+    return false;
+  }
+}
+
+async function fetchTextWithTimeout(url, timeoutMs = 10000) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(url, {
+      redirect: 'follow',
+      signal: controller.signal,
+      headers: {
+        'user-agent': UA,
+        accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+      },
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.text();
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function fetchArticlePreview(url) {
+  if (!validHttpUrl(url)) return null;
+  try {
+    const html = await fetchTextWithTimeout(url, 9000);
+    return extractArticlePreview(html, url);
+  } catch (err) {
+    return null;
+  }
+}
+
+function cloudinaryConfig() {
+  const cloudName = process.env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = process.env.CLOUDINARY_API_KEY;
+  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  if (!cloudName || !apiKey || !apiSecret) return null;
+  return { cloudName, apiKey, apiSecret };
+}
+
+function deepseekConfig() {
+  const apiKey = process.env.DEEPSEEK_API_KEY;
+  if (!apiKey) return null;
+  return {
+    apiKey,
+    baseUrl: (process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com').replace(/\/$/, ''),
+    model: process.env.DEEPSEEK_MODEL || 'deepseek-chat',
+  };
+}
+
+function publicDraft(draft) {
+  return draft;
+}
+
+function findDraft(store, id) {
+  return (store.drafts || []).find((draft) => draft.id === id);
+}
+
+function requireDraft(store, id) {
+  const draft = findDraft(store, id);
+  if (!draft) throw new Error('Draft not found');
+  return draft;
+}
+
+export function getContentState() {
+  const store = readContent();
+  const deepseek = deepseekConfig();
+  const cloudinary = cloudinaryConfig();
+  const drafts = (store.drafts || [])
+    .slice()
+    .sort((a, b) => String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')));
+  return {
+    sources: publicSources(),
+    items: store.items || [],
+    drafts: drafts.map(publicDraft),
+    meta: store.meta || {},
+    integrations: {
+      aiConfigured: Boolean(deepseek),
+      aiModel: deepseek ? deepseek.model : null,
+      aiProvider: deepseek ? 'deepseek' : null,
+      imageHostConfigured: Boolean(cloudinary),
+      imageHost: cloudinary ? 'cloudinary' : null,
+    },
+    history: getHistory(),
+  };
+}
+
+export async function fetchSourcesIntoStore({ sourceIds } = {}) {
+  const requested = Array.isArray(sourceIds)
+    ? sourceIds.map((id) => String(id))
+    : [];
+  const selected = requested.length
+    ? SOURCES.filter((source) => requested.includes(source.id))
+    : SOURCES.filter((source) => source.enabled !== false);
+  if (!selected.length) throw new Error('Choose at least one source');
+
+  const settled = await Promise.all(
+    selected.map(async (source) => {
+      try {
+        const items = await fetchSourceItems(source);
+        return { source, ok: true, items: Array.isArray(items) ? items : [] };
+      } catch (err) {
+        return {
+          source,
+          ok: false,
+          items: [],
+          error: (err && err.message) || 'Source fetch failed',
+        };
+      }
+    })
+  );
+
+  const current = readContent();
+  const existing = current.items || [];
+  const seenUrls = new Set();
+  const seenTitles = new Set();
+  existing.forEach((item) => {
+    const url = canonicalUrl(item.url);
+    if (url) seenUrls.add(url);
+    const title = titleKey(item.title);
+    if (title) seenTitles.add(title);
+  });
+
+  const fetchedAt = nowIso();
+  const fresh = [];
+  const results = [];
+
+  settled.forEach((result) => {
+    const { source } = result;
+    let added = 0;
+    if (result.ok) {
+      result.items.forEach((raw) => {
+        const url = canonicalUrl(raw && raw.url);
+        const title = cleanString(raw && raw.title, 300).trim();
+        if (!url || !title) return;
+        const titleHash = titleKey(title);
+        if (seenUrls.has(url) || (titleHash && seenTitles.has(titleHash))) return;
+        seenUrls.add(url);
+        if (titleHash) seenTitles.add(titleHash);
+        fresh.push({
+          id: hashId(url),
+          sourceId: source.id,
+          sourceName: source.name,
+          category: source.category || '',
+          title,
+          url,
+          summary: cleanString(raw.summary, 800).trim(),
+          imageUrl: validHttpUrl(raw.imageUrl) ? raw.imageUrl : null,
+          publishedAt: raw.publishedAt || null,
+          fetchedAt,
+        });
+        added += 1;
+      });
+    }
+    results.push({
+      sourceId: source.id,
+      name: source.name,
+      ok: result.ok,
+      count: result.items.length,
+      added,
+      error: result.error || null,
+    });
+  });
+
+  const next = {
+    ...current,
+    items: [...fresh, ...existing].slice(0, MAX_CONTENT_ITEMS),
+    meta: { ...(current.meta || {}), lastFetchedAt: fetchedAt },
+  };
+  writeContent(next);
+
+  return {
+    results,
+    added: fresh.length,
+    state: getContentState(),
+  };
+}
+
+export async function createDraft({ itemId, manual } = {}) {
+  const store = readContent();
+  let sourceData = null;
+
+  if (itemId) {
+    const item = (store.items || []).find((entry) => entry.id === String(itemId));
+    if (!item) throw new Error('Source item not found — fetch sources again');
+    sourceData = {
+      itemId: item.id ? String(item.id) : null,
+      title: item.title,
+      url: item.url,
+      summary: item.summary || '',
+      publisher: item.sourceName || '',
+      category: item.category || '',
+      publishedAt: item.publishedAt || null,
+      imageUrl: item.imageUrl || null,
+    };
+  } else if (manual && typeof manual === 'object') {
+    const title = cleanString(manual.title, 300).trim();
+    if (!title) throw new Error('Title is required for a manual draft');
+    const rawUrl = cleanString(manual.url, 1000).trim();
+    const url = rawUrl ? canonicalUrl(rawUrl) : '';
+    if (rawUrl && !url) throw new Error('Source URL must be a valid http(s) URL');
+    sourceData = {
+      itemId: null,
+      title,
+      url,
+      summary: cleanString(manual.summary, 1000).trim(),
+      publisher: cleanString(manual.publisher, 120).trim() || (url ? 'Manual source' : 'we2Tech'),
+      category: cleanString(manual.category, 80).trim() || 'Manual draft',
+      publishedAt: null,
+      imageUrl: validHttpUrl(manual.imageUrl) ? String(manual.imageUrl).trim() : null,
+    };
+  } else {
+    throw new Error('Choose a source item or provide manual draft details');
+  }
+
+  if (sourceData.url) {
+    const existing = (store.drafts || []).find(
+      (draft) =>
+        draft.source &&
+        canonicalUrl(draft.source.url) === canonicalUrl(sourceData.url) &&
+        draft.status !== 'published'
+    );
+    if (existing) {
+      return { draft: existing, existing: true, state: getContentState() };
+    }
+  }
+
+  // Fill missing image / summary from the article page (Open Graph metadata only).
+  if (sourceData.url && (!sourceData.imageUrl || !sourceData.summary)) {
+    const preview = await fetchArticlePreview(sourceData.url);
+    if (preview) {
+      if (!sourceData.imageUrl && preview.imageUrl) sourceData.imageUrl = preview.imageUrl;
+      if (!sourceData.summary && preview.description) {
+        sourceData.summary = cleanString(preview.description, 800);
+      }
+      if ((!sourceData.publisher || sourceData.publisher === 'Manual source') && preview.siteName) {
+        sourceData.publisher = cleanString(preview.siteName, 120);
+      }
+    }
+  }
+
+  const createdAt = nowIso();
+  const draft = {
+    id: makeId('dr'),
+    createdAt,
+    updatedAt: createdAt,
+    status: 'draft',
+    source: sourceData,
+    articleImageUrl: sourceData.imageUrl || null,
+    imageUrl: '',
+    localImageFile: null,
+    composedImageUrl: null,
+    composedAt: null,
+    imageSourceUrl: null,
+    captions: { instagram: '', threads: '', linkedin: '' },
+    languages: { instagram: 'en', threads: 'zh-Hant', linkedin: 'en' },
+    platforms: { instagram: true, threads: true, linkedin: true },
+    approved: false,
+    approvedAt: null,
+    scheduledAt: null,
+    publishedAt: null,
+    results: {},
+    ai: { used: false, model: null, generatedAt: null },
+  };
+
+  store.drafts = [draft, ...(store.drafts || [])];
+  writeContent(store);
+  return { draft, existing: false, state: getContentState() };
+}
+
+export function updateDraft(id, patch = {}) {
+  const store = readContent();
+  const draft = requireDraft(store, id);
+  if (draft.status === 'published') {
+    throw new Error('Published drafts are locked — create a new draft to post again');
+  }
+
+  const next = { ...draft };
+  next.captions = { ...(draft.captions || {}) };
+  next.languages = { ...(draft.languages || { instagram: 'en', threads: 'zh-Hant', linkedin: 'en' }) };
+  next.platforms = { ...(draft.platforms || { instagram: true, threads: true, linkedin: true }) };
+
+  const beforeContent = JSON.stringify({
+    captions: next.captions,
+    languages: next.languages,
+    platforms: next.platforms,
+    articleImageUrl: draft.articleImageUrl || '',
+    imageUrl: draft.imageUrl || '',
+  });
+
+  if (patch.captions && typeof patch.captions === 'object') {
+    PLATFORM_KEYS.forEach((platform) => {
+      if (patch.captions[platform] !== undefined) {
+        next.captions[platform] = cleanString(patch.captions[platform], 5000);
+      }
+    });
+  }
+
+  if (patch.languages && typeof patch.languages === 'object') {
+    ['instagram', 'linkedin'].forEach((platform) => {
+      const value = patch.languages[platform];
+      if (VALID_LANGUAGES.includes(value)) next.languages[platform] = value;
+    });
+  }
+  // Threads output is always Traditional Chinese (Hong Kong).
+  next.languages.threads = 'zh-Hant';
+
+  if (patch.platforms && typeof patch.platforms === 'object') {
+    PLATFORM_KEYS.forEach((platform) => {
+      if (patch.platforms[platform] !== undefined) {
+        next.platforms[platform] = Boolean(patch.platforms[platform]);
+      }
+    });
+  }
+
+  if (patch.articleImageUrl !== undefined) {
+    const value = cleanString(patch.articleImageUrl, 1000).trim();
+    if (value && !validHttpUrl(value)) throw new Error('Article image URL must be http(s)');
+    if (value !== (draft.articleImageUrl || '')) {
+      next.articleImageUrl = value || null;
+      next.composedImageUrl = null;
+      next.localImageFile = null;
+      next.composedAt = null;
+      next.imageSourceUrl = null;
+    }
+  }
+
+  if (patch.imageUrl !== undefined) {
+    const value = cleanString(patch.imageUrl, 1000).trim();
+    if (value && !validHttpUrl(value)) {
+      throw new Error('Image override must be a public http(s) URL');
+    }
+    next.imageUrl = value;
+  }
+
+  const afterContent = JSON.stringify({
+    captions: next.captions,
+    languages: next.languages,
+    platforms: next.platforms,
+    articleImageUrl: next.articleImageUrl || '',
+    imageUrl: next.imageUrl || '',
+  });
+  const contentChanged = beforeContent !== afterContent;
+
+  if (contentChanged) {
+    next.approved = false;
+    next.approvedAt = null;
+    next.scheduledAt = null;
+    next.status = 'draft';
+  }
+
+  const hasApprovedFlag = Object.prototype.hasOwnProperty.call(patch, 'approved');
+  const hasSchedule = Object.prototype.hasOwnProperty.call(patch, 'scheduledAt');
+
+  if (hasApprovedFlag) {
+    if (patch.approved) {
+      next.approved = true;
+      next.approvedAt = nowIso();
+      next.status = next.scheduledAt ? 'scheduled' : 'approved';
+    } else {
+      next.approved = false;
+      next.approvedAt = null;
+      next.scheduledAt = null;
+      next.status = 'draft';
+    }
+  }
+
+  if (hasSchedule) {
+    if (patch.scheduledAt) {
+      const date = new Date(patch.scheduledAt);
+      if (Number.isNaN(date.getTime())) throw new Error('Invalid schedule date/time');
+      if (!next.approved) {
+        throw new Error('Approve the draft before scheduling it');
+      }
+      next.scheduledAt = date.toISOString();
+      next.status = 'scheduled';
+    } else {
+      next.scheduledAt = null;
+      next.status = next.approved ? 'approved' : 'draft';
+    }
+  }
+
+  next.updatedAt = nowIso();
+  store.drafts = (store.drafts || []).map((item) => (item.id === id ? next : item));
+  writeContent(store);
+  return { draft: next, state: getContentState() };
+}
+
+export function deleteDraft(id) {
+  const store = readContent();
+  const draft = requireDraft(store, id);
+  if (draft.localImageFile) {
+    try {
+      fs.unlinkSync(path.join(MEDIA_DIR, path.basename(draft.localImageFile)));
+    } catch (err) {
+      // ignore missing media
+    }
+  }
+  store.drafts = (store.drafts || []).filter((item) => item.id !== id);
+  writeContent(store);
+  return { deletedId: id, state: getContentState() };
+}
+
+function languageName(code) {
+  if (code === 'zh-Hant') return 'Traditional Chinese (Hong Kong style, 繁體中文)';
+  if (code === 'zh-CN') return 'Simplified Chinese (简体中文)';
+  return 'English';
+}
+
+function extractJsonObject(text) {
+  const raw = String(text || '').trim();
+  if (!raw) throw new Error('DeepSeek returned an empty response');
+  try {
+    return JSON.parse(raw);
+  } catch (err) {
+    const start = raw.indexOf('{');
+    const end = raw.lastIndexOf('}');
+    if (start !== -1 && end > start) {
+      return JSON.parse(raw.slice(start, end + 1));
+    }
+    throw new Error('DeepSeek response was not valid JSON');
+  }
+}
+
+async function callDeepSeek({ system, user, temperature = 0.7, maxTokens = 1600 }) {
+  const config = deepseekConfig();
+  if (!config) {
+    throw new Error(
+      'DEEPSEEK_API_KEY is not set. Add it to .env.local to enable AI rewrite.'
+    );
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 60000);
+  try {
+    const res = await fetch(`${config.baseUrl}/chat/completions`, {
+      method: 'POST',
+      signal: controller.signal,
+      headers: {
+        'content-type': 'application/json',
+        authorization: `Bearer ${config.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: config.model,
+        temperature,
+        max_tokens: maxTokens,
+        response_format: { type: 'json_object' },
+        messages: [
+          { role: 'system', content: system },
+          { role: 'user', content: user },
+        ],
+      }),
+    });
+    const text = await res.text();
+    let data = null;
+    try {
+      data = JSON.parse(text);
+    } catch (err) {
+      data = null;
+    }
+    if (!res.ok) {
+      const detail =
+        (data && data.error && (data.error.message || data.error.code)) ||
+        text.slice(0, 300);
+      throw new Error(`DeepSeek HTTP ${res.status}: ${detail}`);
+    }
+    const choice = data && data.choices && data.choices[0];
+    const content = choice && choice.message && choice.message.content;
+    if (!content) throw new Error('DeepSeek returned no message content');
+    return {
+      data: extractJsonObject(content),
+      usage: (data && data.usage) || {},
+      model: (data && data.model) || config.model,
+    };
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      throw new Error('DeepSeek request timed out after 60 seconds');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+export async function rewriteDraft(id) {
+  const store = readContent();
+  const draft = requireDraft(store, id);
+  if (draft.status === 'published') {
+    throw new Error('Published drafts are locked — create a new draft to post again');
+  }
+  const source = draft.source || {};
+  const languages = draft.languages || {};
+  const config = deepseekConfig();
+  if (!config) {
+    throw new Error(
+      'DEEPSEEK_API_KEY is not set. Add it to .env.local to enable AI rewrite.'
+    );
+  }
+
+  const system = `You are the social media editor for we2Tech, a Hong Kong software development and IT consulting company.
+Write original social posts from a supplied source item. You must:
+- Never copy sentences or phrases from the source. Summarise and add we2Tech's own practical perspective.
+- Never invent facts, figures, dates, quotes, reviews, clients, project results or technical claims.
+- Never claim we2Tech built the source product or worked with the source company.
+- Keep a grounded, practical tone for Hong Kong business owners and product teams.
+- Follow the requested output language and platform limits exactly.
+Return a single JSON object and nothing else.`;
+
+  const user = `SOURCE ITEM
+Title: ${source.title || ''}
+URL: ${source.url || '(no link)'}
+Publisher: ${source.publisher || 'Unknown'}
+Category: ${source.category || 'Technology'}
+Summary: ${source.summary || '(no summary supplied — rely only on the title, do not invent details)'}
+
+PLATFORM REQUIREMENTS
+1. instagram — language: ${languageName(languages.instagram || 'en')}
+   - 2-4 short sentences for an image caption.
+   - Include 3-5 relevant hashtags at the end.
+   - Do not put a raw URL in the caption.
+   - Maximum 600 characters.
+2. threads — language: Traditional Chinese (Hong Kong style, 繁體中文)
+   - 1-2 short sentences: a concise opinion, practical takeaway or question.
+   - Conversational and specific, not an article summary.
+   - Put the source URL on its own line at the end, then up to 2 short hashtags.
+   - Maximum 480 characters.
+3. linkedin — language: ${languageName(languages.linkedin || 'en')}
+   - 3 short paragraphs: a professional insight, what it means for Hong Kong businesses, and a discussion question or call to action.
+   - Include the source URL and 3-5 relevant hashtags at the end.
+   - Maximum 1200 characters.
+
+Return JSON with exactly these string keys: instagram, threads, linkedin.`;
+
+  const { data, usage, model } = await callDeepSeek({
+    system,
+    user,
+    temperature: 0.7,
+    maxTokens: 1800,
+  });
+  const captions = {
+    instagram: cleanString(data.instagram, 2200).trim(),
+    threads: cleanString(data.threads, 500).trim(),
+    linkedin: cleanString(data.linkedin, 3000).trim(),
+  };
+  if (!captions.instagram || !captions.threads || !captions.linkedin) {
+    throw new Error('DeepSeek returned incomplete captions — try again');
+  }
+
+  const freshStore = readContent();
+  const freshDraft = requireDraft(freshStore, id);
+  if (freshDraft.status === 'published') {
+    throw new Error('Published drafts are locked');
+  }
+  freshDraft.captions = captions;
+  freshDraft.approved = false;
+  freshDraft.approvedAt = null;
+  freshDraft.scheduledAt = null;
+  freshDraft.status = 'draft';
+  freshDraft.ai = {
+    used: true,
+    model,
+    generatedAt: nowIso(),
+    usage: usage || {},
+  };
+  freshDraft.updatedAt = nowIso();
+  freshStore.drafts = (freshStore.drafts || []).map((item) =>
+    item.id === id ? freshDraft : item
+  );
+  writeContent(freshStore);
+  return { draft: freshDraft, model, usage: usage || {}, state: getContentState() };
+}
+
+async function downloadImage(url) {
+  if (!validHttpUrl(url)) throw new Error('Image URL must be http(s)');
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 20000);
+  try {
+    const res = await fetch(url, {
+      redirect: 'follow',
+      signal: controller.signal,
+      headers: {
+        'user-agent': UA,
+        accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+      },
+    });
+    if (!res.ok) throw new Error(`Image download failed (HTTP ${res.status})`);
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (contentType && !contentType.includes('image/') && !contentType.includes('octet-stream')) {
+      throw new Error('Article image URL did not return an image');
+    }
+    const length = Number(res.headers.get('content-length') || 0);
+    if (length && length > 20 * 1024 * 1024) {
+      throw new Error('Article image is larger than 20 MB');
+    }
+    const buffer = Buffer.from(await res.arrayBuffer());
+    if (!buffer.length) throw new Error('Article image is empty');
+    if (buffer.length > 20 * 1024 * 1024) {
+      throw new Error('Article image is larger than 20 MB');
+    }
+    return buffer;
+  } catch (err) {
+    if (err && err.name === 'AbortError') throw new Error('Image download timed out');
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function uploadToCloudinary(filePath, publicId) {
+  const config = cloudinaryConfig();
+  if (!config) {
+    throw new Error(
+      'Cloudinary is not configured. Set CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY and CLOUDINARY_API_SECRET to publish branded images.'
+    );
+  }
+  const folder = (process.env.CLOUDINARY_FOLDER || 'we2tech/social').replace(/\/$/, '');
+  const timestamp = Math.floor(Date.now() / 1000);
+  const params = {
+    folder,
+    invalidate: 'true',
+    overwrite: 'true',
+    public_id: publicId.replace(/[^a-zA-Z0-9_-]/g, '_'),
+    timestamp: String(timestamp),
+  };
+  const toSign = Object.keys(params)
+    .sort()
+    .map((key) => `${key}=${params[key]}`)
+    .join('&');
+  const signature = crypto
+    .createHash('sha1')
+    .update(`${toSign}${config.apiSecret}`)
+    .digest('hex');
+
+  const bytes = fs.readFileSync(filePath);
+  const form = new FormData();
+  form.append('file', new Blob([bytes], { type: 'image/jpeg' }), path.basename(filePath));
+  Object.keys(params).forEach((key) => form.append(key, params[key]));
+  form.append('api_key', config.apiKey);
+  form.append('signature', signature);
+
+  const res = await fetch(
+    `https://api.cloudinary.com/v1_1/${encodeURIComponent(config.cloudName)}/image/upload`,
+    { method: 'POST', body: form }
+  );
+  const data = await res.json().catch(() => null);
+  if (!res.ok || !data || !data.secure_url) {
+    const detail =
+      (data && data.error && data.error.message) || `Cloudinary HTTP ${res.status}`;
+    throw new Error(`Image upload failed: ${detail}`);
+  }
+  return data.secure_url;
+}
+
+async function renderBrandedImage(draft, imageUrl) {
+  ensureMediaDir();
+  const buffer = await downloadImage(imageUrl);
+  const safeId = draft.id.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const inputPath = path.join(MEDIA_DIR, `${safeId}.source`);
+  const outputFile = `${safeId}.jpg`;
+  const outputPath = path.join(MEDIA_DIR, outputFile);
+  fs.writeFileSync(inputPath, buffer, { mode: 0o600 });
+  try {
+    const scriptPath = path.join(process.cwd(), 'scripts', 'compose-social-image.py');
+    const logoPath = path.join(
+      process.cwd(),
+      'src',
+      'assets',
+      'we2Tech',
+      'we2Tech_logo2.png'
+    );
+    const python = process.env.PYTHON_BIN || 'python3';
+    await execFileAsync(
+      python,
+      [scriptPath, '--input', inputPath, '--output', outputPath, '--logo', logoPath],
+      { timeout: 45000, maxBuffer: 1024 * 1024 }
+    );
+    return { file: outputFile, path: outputPath };
+  } catch (err) {
+    const stderr = err && err.stderr ? String(err.stderr).slice(-400) : '';
+    throw new Error(
+      `Branded image composition failed${stderr ? `: ${stderr.trim()}` : ''}`
+    );
+  } finally {
+    try {
+      fs.unlinkSync(inputPath);
+    } catch (err) {
+      // ignore temp cleanup failure
+    }
+  }
+}
+
+export async function composeDraftImage(id, { upload = true } = {}) {
+  let store = readContent();
+  let draft = requireDraft(store, id);
+  if (draft.status === 'published') {
+    throw new Error('Published drafts are locked');
+  }
+
+  let sourceImage = draft.articleImageUrl || '';
+  if (!sourceImage && draft.source && draft.source.url) {
+    const preview = await fetchArticlePreview(draft.source.url);
+    if (preview && preview.imageUrl) {
+      sourceImage = preview.imageUrl;
+      draft.articleImageUrl = sourceImage;
+      draft.updatedAt = nowIso();
+      store.drafts = (store.drafts || []).map((item) => (item.id === id ? draft : item));
+      writeContent(store);
+    }
+  }
+  if (!sourceImage) {
+    throw new Error(
+      'No article image was found. Paste an article image URL or a public image override first.'
+    );
+  }
+
+  const rendered = await renderBrandedImage(draft, sourceImage);
+  let publicUrl = null;
+  let warning = null;
+  if (upload) {
+    try {
+      publicUrl = await uploadToCloudinary(rendered.path, draft.id);
+    } catch (err) {
+      warning = (err && err.message) || 'Cloudinary upload failed';
+    }
+  }
+
+  // Re-read so edits made while the image was rendering are not lost.
+  store = readContent();
+  draft = requireDraft(store, id);
+  draft.articleImageUrl = draft.articleImageUrl || sourceImage;
+  draft.localImageFile = rendered.file;
+  draft.composedAt = nowIso();
+  draft.imageSourceUrl = sourceImage;
+  draft.composedImageUrl = publicUrl || draft.composedImageUrl || null;
+  if (publicUrl) draft.composedImageUrl = publicUrl;
+  draft.updatedAt = nowIso();
+  store.drafts = (store.drafts || []).map((item) => (item.id === id ? draft : item));
+  writeContent(store);
+
+  return {
+    draft,
+    previewUrl: `/api/console/media?file=${encodeURIComponent(rendered.file)}&v=${Date.now()}`,
+    publicUrl: draft.composedImageUrl || null,
+    warning,
+    state: getContentState(),
+  };
+}
+
+async function resolvePublishImage(draft) {
+  if (draft.imageUrl && validHttpUrl(draft.imageUrl)) {
+    return { imageUrl: draft.imageUrl, error: null, source: 'override' };
+  }
+  if (draft.composedImageUrl) {
+    return { imageUrl: draft.composedImageUrl, error: null, source: 'composed' };
+  }
+  let articleImage = draft.articleImageUrl || '';
+  if (!articleImage && draft.source && draft.source.url) {
+    const preview = await fetchArticlePreview(draft.source.url);
+    if (preview && preview.imageUrl) {
+      articleImage = preview.imageUrl;
+      const store = readContent();
+      const fresh = findDraft(store, draft.id);
+      if (fresh) {
+        fresh.articleImageUrl = articleImage;
+        fresh.updatedAt = nowIso();
+        store.drafts = store.drafts.map((item) =>
+          item.id === draft.id ? fresh : item
+        );
+        writeContent(store);
+      }
+    }
+  }
+  if (!articleImage) {
+    return { imageUrl: null, error: null, source: null };
+  }
+  try {
+    const composed = await composeDraftImage(draft.id, { upload: true });
+    if (!composed.publicUrl) {
+      return {
+        imageUrl: null,
+        error: composed.warning || 'Branded image has no public URL',
+        source: 'composed',
+      };
+    }
+    return { imageUrl: composed.publicUrl, error: null, source: 'composed' };
+  } catch (err) {
+    return {
+      imageUrl: null,
+      error: (err && err.message) || 'Branded image creation failed',
+      source: 'composed',
+    };
+  }
+}
+
+export async function publishDraft(id, { platforms, force = false, triggeredBy = 'manual' } = {}) {
+  let store = readContent();
+  let draft = requireDraft(store, id);
+  if (draft.status === 'published') {
+    throw new Error('This draft is already published');
+  }
+  if (!draft.approved) {
+    throw new Error('Approve the draft before publishing');
+  }
+
+  const requested = Array.isArray(platforms)
+    ? platforms.map((value) => String(value).toLowerCase()).filter((value) => PLATFORM_KEYS.includes(value))
+    : [];
+  const enabled = PLATFORM_KEYS.filter((platform) => draft.platforms && draft.platforms[platform]);
+  const selected = requested.length ? requested : enabled;
+  if (!selected.length) throw new Error('Select at least one platform');
+
+  const imageResolution = await resolvePublishImage(draft);
+  if (imageResolution.source === 'composed' || imageResolution.imageUrl) {
+    store = readContent();
+    draft = requireDraft(store, id);
+    draft.composedImageUrl = draft.composedImageUrl || imageResolution.imageUrl || null;
+  }
+
+  const captions = draft.captions || {};
+  const results = [];
+  const nextResults = { ...(draft.results || {}) };
+
+  for (const platform of selected) {
+    const label = PLATFORM_LABELS[platform];
+    const existing = nextResults[platform];
+    if (!force && existing && existing.ok) {
+      results.push({ ...existing, skipped: true });
+      continue;
+    }
+
+    const text = cleanString(captions[platform], 5000).trim();
+    let result;
+    if (!text) {
+      result = {
+        platform,
+        label,
+        ok: false,
+        error: `${label} caption is empty`,
+        at: nowIso(),
+      };
+    } else if (imageResolution.error) {
+      result = {
+        platform,
+        label,
+        ok: false,
+        error: `Branded image failed: ${imageResolution.error}`,
+        at: nowIso(),
+      };
+    } else {
+      const conn = getConnection(platform);
+      if (!conn || !conn.accountId || !conn.accessToken) {
+        result = {
+          platform,
+          label,
+          ok: false,
+          error: `${label} is not connected`,
+          at: nowIso(),
+        };
+      } else {
+        try {
+          let published;
+          if (platform === 'instagram') {
+            if (!imageResolution.imageUrl) {
+              throw new Error('Instagram requires a public image URL');
+            }
+            published = await publishInstagram({
+              accountId: conn.accountId,
+              token: conn.accessToken,
+              imageUrl: imageResolution.imageUrl,
+              caption: text,
+            });
+          } else if (platform === 'threads') {
+            published = await publishThreads({
+              accountId: conn.accountId,
+              token: conn.accessToken,
+              imageUrl: imageResolution.imageUrl || undefined,
+              text,
+            });
+          } else {
+            published = await publishLinkedIn({
+              accountId: conn.accountId,
+              token: conn.accessToken,
+              imageUrl: imageResolution.imageUrl || undefined,
+              text,
+            });
+          }
+          result = {
+            platform,
+            label,
+            ok: true,
+            id: (published && published.id) || null,
+            permalink: (published && published.permalink) || null,
+            at: nowIso(),
+          };
+        } catch (err) {
+          result = {
+            platform,
+            label,
+            ok: false,
+            error: (err && err.message) || 'Publish failed',
+            at: nowIso(),
+          };
+        }
+      }
+    }
+    nextResults[platform] = result;
+    results.push(result);
+
+    // Persist after each platform so a crash never loses a successful post id.
+    store = readContent();
+    draft = requireDraft(store, id);
+    draft.results = { ...nextResults };
+    draft.updatedAt = nowIso();
+    store.drafts = store.drafts.map((item) => (item.id === id ? draft : item));
+    writeContent(store);
+  }
+
+  store = readContent();
+  draft = requireDraft(store, id);
+  draft.results = nextResults;
+
+  const enabledResults = enabled.map((platform) => nextResults[platform]).filter(Boolean);
+  const allEnabledOk =
+    enabled.length > 0 && enabledResults.length === enabled.length && enabledResults.every((item) => item.ok);
+  const anyOk = selected.some((platform) => nextResults[platform] && nextResults[platform].ok);
+
+  if (allEnabledOk) {
+    draft.status = 'published';
+    draft.publishedAt = draft.publishedAt || nowIso();
+    draft.scheduledAt = null;
+  } else if (anyOk) {
+    draft.status = 'partial';
+    draft.scheduledAt = null;
+  } else {
+    draft.status = 'failed';
+    draft.scheduledAt = null;
+  }
+  draft.updatedAt = nowIso();
+  store.drafts = store.drafts.map((item) => (item.id === id ? draft : item));
+  writeContent(store);
+
+  const historyEntry = addHistory({
+    draftId: draft.id,
+    draftTitle: draft.source && draft.source.title ? draft.source.title : 'Draft',
+    caption:
+      captions.linkedin || captions.threads || captions.instagram || '',
+    imageUrl: imageResolution.imageUrl || draft.imageUrl || '',
+    platforms: selected,
+    results,
+    triggeredBy,
+  });
+
+  return {
+    draft,
+    results,
+    entry: historyEntry,
+    history: getHistory(),
+    state: getContentState(),
+  };
+}
+
+export async function runDueDrafts({ now } = {}) {
+  const checkAt = now ? new Date(now) : new Date();
+  if (Number.isNaN(checkAt.getTime())) throw new Error('Invalid worker time');
+  const store = readContent();
+  const due = (store.drafts || [])
+    .filter(
+      (draft) =>
+        draft.status === 'scheduled' &&
+        draft.approved &&
+        draft.scheduledAt &&
+        new Date(draft.scheduledAt).getTime() <= checkAt.getTime()
+    )
+    .sort((a, b) => String(a.scheduledAt).localeCompare(String(b.scheduledAt)))
+    .slice(0, 10);
+
+  const processed = [];
+  for (const draft of due) {
+    try {
+      const result = await publishDraft(draft.id, { triggeredBy: 'worker' });
+      processed.push({
+        id: draft.id,
+        ok: result.draft.status === 'published',
+        status: result.draft.status,
+        results: result.results.map((item) => ({
+          platform: item.platform,
+          ok: item.ok,
+          error: item.error || null,
+        })),
+      });
+    } catch (err) {
+      processed.push({
+        id: draft.id,
+        ok: false,
+        status: 'error',
+        error: (err && err.message) || 'Worker publish failed',
+      });
+    }
+  }
+
+  const finishedAt = nowIso();
+  const current = readContent();
+  current.meta = {
+    ...(current.meta || {}),
+    lastWorkerCheckAt: finishedAt,
+    lastWorkerResult: {
+      at: finishedAt,
+      due: due.length,
+      processed,
+    },
+  };
+  writeContent(current);
+
+  return {
+    ok: true,
+    checkedAt: finishedAt,
+    due: due.length,
+    processed,
+    state: getContentState(),
+  };
+}
+
+export { PLATFORM_KEYS, PLATFORM_LABELS };

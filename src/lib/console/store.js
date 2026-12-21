@@ -24,7 +24,17 @@ export function isConsoleAllowed(req) {
   const host = String((req && req.headers && req.headers.host) || '')
     .split(':')[0]
     .toLowerCase();
-  return host === 'localhost' || host === '127.0.0.1' || host === '::1' || host === '[::1]';
+  const allowedHosts = String(process.env.CONSOLE_ALLOWED_HOSTS || '')
+    .split(',')
+    .map((value) => value.trim().toLowerCase())
+    .filter(Boolean);
+  return (
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host === '::1' ||
+    host === '[::1]' ||
+    allowedHosts.includes(host)
+  );
 }
 
 function readStore() {

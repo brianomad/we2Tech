@@ -1,0 +1,12 @@
+[Unit]
+Description=we2Tech console scheduled publish worker
+After=network-online.target we2tech-console.service
+Wants=network-online.target we2tech-console.service
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/we2tech
+Environment=CONSOLE_URL=http://127.0.0.1:3130
+ExecStart=/usr/bin/node %h/we2tech/scripts/console-worker.js
+StandardOutput=append:%h/.local/state/we2tech-console/worker.log
+StandardError=append:%h/.local/state/we2tech-console/worker.err.log

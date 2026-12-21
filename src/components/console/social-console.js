@@ -1,16 +1,21 @@
 /** @jsx jsx */
 import { useEffect, useState } from 'react';
-import { jsx, Box, Flex, Grid, Heading, Text, Button } from 'theme-ui';
+import { jsx, Box, Flex, Grid, Heading, Text } from 'theme-ui';
 import {
   FaInstagram,
   FaLinkedinIn,
   FaCheckCircle,
   FaTimesCircle,
   FaSyncAlt,
-  FaPaperPlane,
   FaTrashAlt,
   FaExternalLinkAlt,
+  FaRss,
+  FaEdit,
+  FaClock,
+  FaPlug,
+  FaHistory,
 } from 'react-icons/fa';
+import ContentWorkflow from './content-workflow';
 
 const PLATFORM_META = {
   instagram: {
@@ -19,7 +24,6 @@ const PLATFORM_META = {
     accountLabel: 'Instagram Business Account ID',
     accountPlaceholder: 'e.g. 17841400000000000',
     help: 'Requires an Instagram Business/Creator account linked to a Facebook Page and instagram_content_publish permission.',
-    supportsImageOnly: true,
   },
   threads: {
     label: 'Threads',
@@ -49,11 +53,26 @@ const emptyDraft = {
   },
 };
 
+const TABS = [
+  { id: 'sources', label: 'Sources', icon: <FaRss /> },
+  { id: 'drafts', label: 'Drafts', icon: <FaEdit /> },
+  { id: 'queue', label: 'Queue', icon: <FaClock /> },
+  { id: 'connections', label: 'Connections', icon: <FaPlug /> },
+  { id: 'history', label: 'History', icon: <FaHistory /> },
+];
+
 function toDateInput(value) {
   if (!value) return '';
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return '';
   return date.toISOString().slice(0, 10);
+}
+
+function formatDateTime(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return date.toLocaleString();
 }
 
 export default function SocialConsole() {
@@ -63,17 +82,8 @@ export default function SocialConsole() {
   const [busy, setBusy] = useState({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-
-  const [imageUrl, setImageUrl] = useState('');
-  const [caption, setCaption] = useState('');
-  const [shortText, setShortText] = useState('');
-  const [platforms, setPlatforms] = useState({
-    instagram: true,
-    threads: true,
-    linkedin: true,
-  });
-  const [publishing, setPublishing] = useState(false);
-  const [publishResults, setPublishResults] = useState(null);
+  const [tab, setTab] = useState('sources');
+  const [counts, setCounts] = useState({ sources: 0, drafts: 0, queue: 0 });
 
   const applyStatus = (next) => {
     if (!next) return;
@@ -94,8 +104,8 @@ export default function SocialConsole() {
     });
   };
 
-  const loadStatus = async () => {
-    setLoading(true);
+  const loadStatus = async (silent) => {
+    if (!silent) setLoading(true);
     setError('');
     try {
       const res = await fetch('/api/console/status');
@@ -103,16 +113,18 @@ export default function SocialConsole() {
       if (!res.ok || !data.ok) throw new Error(data.message || 'Could not load console status');
       applyStatus(data);
     } catch (err) {
-      setError(err.message || 'Could not load console status');
+      setError((err && err.message) || 'Could not load console status');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
   useEffect(() => {
-    loadStatus();
+    loadStatus(false);
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
+      const initialTab = params.get('tab');
+      if (TABS.some((item) => item.id === initialTab)) setTab(initialTab);
       const linkedinResult = params.get('linkedin');
       if (linkedinResult === 'connected') {
         setMessages((current) => ({
@@ -122,12 +134,14 @@ export default function SocialConsole() {
             text: `Connected as ${params.get('account') || 'LinkedIn account'}.`,
           },
         }));
+        setTab('connections');
         window.history.replaceState({}, '', '/console');
       } else if (linkedinResult === 'error') {
         setMessages((current) => ({
           ...current,
           linkedin: { type: 'err', text: params.get('message') || 'LinkedIn connection failed' },
         }));
+        setTab('connections');
         window.history.replaceState({}, '', '/console');
       }
     }
@@ -155,7 +169,12 @@ export default function SocialConsole() {
       if (action === 'save') {
         setDrafts((current) => ({
           ...current,
-          [platform]: { ...current[platform], accessToken: '', refreshToken: '', expiresAt: toDateInput(data.connection && data.connection.expiresAt) },
+          [platform]: {
+            ...current[platform],
+            accessToken: '',
+            refreshToken: '',
+            expiresAt: toDateInput(data.connection && data.connection.expiresAt),
+          },
         }));
         setMessages((current) => ({
           ...current,
@@ -182,7 +201,7 @@ export default function SocialConsole() {
     } catch (err) {
       setMessages((current) => ({
         ...current,
-        [platform]: { type: 'err', text: err.message || 'Request failed' },
+        [platform]: { type: 'err', text: (err && err.message) || 'Request failed' },
       }));
     } finally {
       setBusy((current) => ({ ...current, [`${platform}-${action}`]: false }));
@@ -203,7 +222,10 @@ export default function SocialConsole() {
   };
 
   const clearConnection = (platform) => {
-    if (typeof window !== 'undefined' && !window.confirm(`Clear ${PLATFORM_META[platform].label} connection?`)) {
+    if (
+      typeof window !== 'undefined' &&
+      !window.confirm(`Clear ${PLATFORM_META[platform].label} connection?`)
+    ) {
       return;
     }
     connectionRequest(platform, 'clear');
@@ -228,46 +250,25 @@ export default function SocialConsole() {
     } catch (err) {
       setMessages((current) => ({
         ...current,
-        [platform]: { type: 'err', text: err.message || 'Refresh failed' },
+        [platform]: { type: 'err', text: (err && err.message) || 'Refresh failed' },
       }));
     } finally {
       setBusy((current) => ({ ...current, [`${platform}-refresh`]: false }));
     }
   };
 
-  const togglePlatform = (platform) => {
-    setPlatforms((current) => ({ ...current, [platform]: !current[platform] }));
-  };
-
-  const publish = async () => {
-    const selected = Object.keys(platforms).filter((platform) => platforms[platform]);
-    if (!selected.length) {
-      setError('Select at least one platform to publish.');
-      return;
-    }
-    setPublishing(true);
-    setError('');
-    setPublishResults(null);
-    try {
-      const res = await fetch('/api/console/publish', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          platforms: selected,
-          caption,
-          shortText,
-          imageUrl,
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || 'Publish request failed');
-      setPublishResults(data.results || []);
-      if (data.history) setStatus((current) => ({ ...current, history: data.history }));
-    } catch (err) {
-      setError(err.message || 'Publish request failed');
-    } finally {
-      setPublishing(false);
-    }
+  const handleCounts = (next) => {
+    if (!next) return;
+    setCounts((current) => {
+      if (
+        current.sources === next.sources &&
+        current.drafts === next.drafts &&
+        current.queue === next.queue
+      ) {
+        return current;
+      }
+      return next;
+    });
   };
 
   if (loading) {
@@ -280,8 +281,247 @@ export default function SocialConsole() {
     );
   }
 
-  const mediaOptions = (status && status.media) || [];
+  const connections = (status && status.connections) || {};
+  const connectedCount = ['instagram', 'threads', 'linkedin'].filter((platform) => {
+    const conn = connections[platform] || {};
+    return conn.connected;
+  }).length;
   const history = (status && status.history) || [];
+
+  const tabCount = (id) => {
+    if (id === 'sources') return counts.sources;
+    if (id === 'drafts') return counts.drafts;
+    if (id === 'queue') return counts.queue;
+    if (id === 'connections') return connectedCount;
+    if (id === 'history') return history.length;
+    return null;
+  };
+
+  const renderConnections = () => (
+    <Box>
+      <Heading as="h2" sx={styles.h2}>Connections</Heading>
+      <Grid sx={styles.connectionGrid}>
+        {['instagram', 'threads', 'linkedin'].map((platform) => {
+          const meta = PLATFORM_META[platform];
+          const conn = connections[platform] || {};
+          const draft = drafts[platform] || {};
+          const message = messages[platform];
+          const connected = Boolean(conn.connected);
+          return (
+            <Box key={platform} sx={styles.card}>
+              <Flex sx={styles.cardHeader}>
+                <Flex sx={styles.platformTitle}>
+                  <Box sx={styles.platformIcon}>{meta.icon}</Box>
+                  <Text sx={styles.platformName}>{meta.label}</Text>
+                </Flex>
+                <Box sx={connected ? styles.badgeOk : styles.badgeOff}>
+                  {connected ? 'Connected' : 'Not connected'}
+                </Box>
+              </Flex>
+
+              <Text sx={styles.help}>{meta.help}</Text>
+
+              {platform === 'linkedin' && status && status.linkedinOAuth ? (
+                <Box sx={styles.oauthBox}>
+                  {status.linkedinOAuth.configured ? (
+                    <a href="/api/console/linkedin/start" sx={styles.oauthBtn}>
+                      Connect with LinkedIn
+                    </a>
+                  ) : (
+                    <Text sx={styles.hint}>
+                      Add LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET to .env.local to enable OAuth.
+                    </Text>
+                  )}
+                  <Text sx={styles.oauthRedirect}>
+                    Redirect URL: <code>{status.linkedinOAuth.redirectUri}</code>
+                  </Text>
+                </Box>
+              ) : null}
+
+              {connected ? (
+                <Box sx={styles.connInfo}>
+                  <Text sx={styles.connInfoLine}>
+                    <strong>Account:</strong> {conn.accountId}
+                  </Text>
+                  <Text sx={styles.connInfoLine}>
+                    <strong>Source:</strong> {conn.source || 'local'}
+                    {conn.expiresAt
+                      ? ` · Expires: ${toDateInput(conn.expiresAt)}${
+                          conn.daysRemaining !== null && conn.daysRemaining !== undefined
+                            ? ` (${conn.daysRemaining} days left)`
+                            : ''
+                        }`
+                      : ''}
+                  </Text>
+                </Box>
+              ) : null}
+
+              <Text sx={styles.label}>{meta.accountLabel}</Text>
+              <Box
+                as="input"
+                value={draft.accountId || ''}
+                onChange={(e) => setDraft(platform, 'accountId', e.target.value)}
+                placeholder={meta.accountPlaceholder}
+                sx={styles.input}
+              />
+
+              <Text sx={styles.label}>Access token</Text>
+              <Box
+                as="textarea"
+                rows={2}
+                value={draft.accessToken || ''}
+                onChange={(e) => setDraft(platform, 'accessToken', e.target.value)}
+                placeholder={connected ? 'Leave blank to keep current token' : 'Paste long-lived access token'}
+                sx={styles.tokenInput}
+              />
+
+              {platform === 'linkedin' ? (
+                <Box>
+                  <Text sx={styles.label}>Refresh token (optional)</Text>
+                  <Box
+                    as="textarea"
+                    rows={2}
+                    value={draft.refreshToken || ''}
+                    onChange={(e) => setDraft(platform, 'refreshToken', e.target.value)}
+                    placeholder="Optional — required only for the Refresh button"
+                    sx={styles.tokenInput}
+                  />
+                </Box>
+              ) : null}
+
+              <Text sx={styles.label}>Token expiry date (optional)</Text>
+              <Box
+                as="input"
+                type="date"
+                value={draft.expiresAt || ''}
+                onChange={(e) => setDraft(platform, 'expiresAt', e.target.value)}
+                sx={styles.input}
+              />
+
+              <Flex sx={styles.cardActions}>
+                <button
+                  type="button"
+                  sx={styles.primarySmall}
+                  onClick={() => saveConnection(platform)}
+                  disabled={busy[`${platform}-save`]}>
+                  {busy[`${platform}-save`] ? 'Saving…' : 'Save'}
+                </button>
+                <button
+                  type="button"
+                  sx={styles.ghostSmall}
+                  onClick={() => connectionRequest(platform, 'test')}
+                  disabled={busy[`${platform}-test`] || !connected}>
+                  {busy[`${platform}-test`] ? 'Testing…' : 'Test'}
+                </button>
+                {platform !== 'linkedin' || conn.refreshTokenConfigured ? (
+                  <button
+                    type="button"
+                    sx={styles.ghostSmall}
+                    onClick={() => refreshConnection(platform)}
+                    disabled={busy[`${platform}-refresh`] || !connected}>
+                    {busy[`${platform}-refresh`] ? 'Refreshing…' : 'Refresh token'}
+                  </button>
+                ) : null}
+                {connected ? (
+                  <button
+                    type="button"
+                    sx={styles.dangerSmall}
+                    onClick={() => clearConnection(platform)}
+                    disabled={busy[`${platform}-clear`]}>
+                    <FaTrashAlt /> Clear
+                  </button>
+                ) : null}
+              </Flex>
+
+              {message ? (
+                <Text sx={message.type === 'ok' ? styles.msgOk : styles.msgErr}>
+                  {message.type === 'ok' ? <FaCheckCircle /> : <FaTimesCircle />} {message.text}
+                </Text>
+              ) : null}
+            </Box>
+          );
+        })}
+      </Grid>
+
+      <Box sx={styles.noteCard}>
+        <Text sx={styles.noteTitle}>Connection setup notes</Text>
+        <Text as="p" sx={styles.noteText}>
+          <strong>Instagram:</strong> Instagram Business/Creator account linked to a Facebook Page; Meta app
+          with instagram_basic + instagram_content_publish + pages_show_list + pages_read_engagement +
+          business_management.
+        </Text>
+        <Text as="p" sx={styles.noteText}>
+          <strong>Threads:</strong> Threads account linked to the same Instagram account; Meta app with
+          threads_basic + threads_content_publish. Generate a long-lived token (about 60 days).
+        </Text>
+        <Text as="p" sx={styles.noteText}>
+          <strong>LinkedIn:</strong> Add the <em>Share on LinkedIn</em> and{' '}
+          <em>Sign In with LinkedIn using OpenID Connect</em> products, add the redirect URL above in Auth →
+          Authorized redirect URLs, then click <strong>Connect with LinkedIn</strong>. Manual token entry
+          still works for organization URNs.
+        </Text>
+        <Text as="p" sx={styles.noteText}>
+          This page is local/private only. Production requests return 404 and robots are noindex,nofollow.
+        </Text>
+      </Box>
+    </Box>
+  );
+
+  const renderHistory = () => (
+    <Box>
+      <Heading as="h2" sx={styles.h2}>Local publish history</Heading>
+      <Box sx={styles.card}>
+        {history.length === 0 ? (
+          <Text sx={styles.help}>No local publishes yet.</Text>
+        ) : (
+          <Box>
+            {history.map((entry) => (
+              <Box key={entry.id} sx={styles.historyRow}>
+                <Flex sx={styles.historyTop}>
+                  <Text sx={styles.historyTime}>
+                    {formatDateTime(entry.createdAt)}
+                    {entry.triggeredBy === 'worker' ? ' · scheduled worker' : ''}
+                  </Text>
+                  <Text sx={styles.historyPlatforms}>
+                    {(entry.platforms || []).join(' · ')}
+                  </Text>
+                </Flex>
+                {entry.draftTitle ? (
+                  <Text sx={styles.historyTitle}>{entry.draftTitle}</Text>
+                ) : null}
+                <Text sx={styles.historyCaption}>
+                  {entry.caption || '(no text)'}
+                </Text>
+                <Flex sx={styles.historyResults}>
+                  {(entry.results || []).map((result, index) => (
+                    <Flex
+                      key={`${result.platform}-${index}`}
+                      sx={result.ok ? styles.historyOk : styles.historyErr}>
+                      {result.ok ? <FaCheckCircle /> : <FaTimesCircle />}
+                      <Text as="span" sx={{ ml: 1 }}>
+                        {result.label}: {result.ok ? 'OK' : result.error}
+                      </Text>
+                      {result.ok && result.permalink ? (
+                        <a
+                          href={result.permalink}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          sx={styles.historyLink}>
+                          Open <FaExternalLinkAlt />
+                        </a>
+                      ) : null}
+                    </Flex>
+                  ))}
+                </Flex>
+              </Box>
+            ))}
+          </Box>
+        )}
+      </Box>
+    </Box>
+  );
+
+  const isWorkflowTab = tab === 'sources' || tab === 'drafts' || tab === 'queue';
 
   return (
     <Box sx={styles.page}>
@@ -291,13 +531,17 @@ export default function SocialConsole() {
             <Text sx={styles.eyebrow}>Local admin</Text>
             <Heading as="h1" sx={styles.h1}>we2Tech Social Console</Heading>
             <Text as="p" sx={styles.sub}>
-              Connect Instagram, Threads and LinkedIn — localhost only. Tokens are saved only in the gitignored
-              <code sx={styles.code}>.console-data/social.json</code> file.
+              Source → draft → rewrite → approve → schedule → publish to Instagram, Threads and LinkedIn.
+              Tokens, drafts and history stay in gitignored <code sx={styles.code}>.console-data/</code>.
             </Text>
           </Box>
           <Flex sx={styles.headerActions}>
             <a href="http://localhost:3000" sx={styles.ghostBtn}>Site ↗</a>
-            <button type="button" sx={styles.primarySmall} onClick={loadStatus} disabled={loading}>
+            <button
+              type="button"
+              sx={styles.primarySmall}
+              onClick={() => loadStatus(true)}
+              disabled={loading}>
               <FaSyncAlt /> Refresh
             </button>
           </Flex>
@@ -305,334 +549,36 @@ export default function SocialConsole() {
 
         {error ? <Box sx={styles.errorBanner}>{error}</Box> : null}
 
-        <Heading as="h2" sx={styles.h2}>Connections</Heading>
-        <Grid sx={styles.connectionGrid}>
-          {['instagram', 'threads', 'linkedin'].map((platform) => {
-            const meta = PLATFORM_META[platform];
-            const conn = (status && status.connections && status.connections[platform]) || {};
-            const draft = drafts[platform] || {};
-            const message = messages[platform];
-            const connected = Boolean(conn.connected);
-            return (
-              <Box key={platform} sx={styles.card}>
-                <Flex sx={styles.cardHeader}>
-                  <Flex sx={styles.platformTitle}>
-                    <Box sx={styles.platformIcon}>{meta.icon}</Box>
-                    <Text sx={styles.platformName}>{meta.label}</Text>
-                  </Flex>
-                  <Box sx={connected ? styles.badgeOk : styles.badgeOff}>
-                    {connected ? 'Connected' : 'Not connected'}
-                  </Box>
-                </Flex>
-
-                <Text sx={styles.help}>{meta.help}</Text>
-
-                {platform === 'linkedin' && status && status.linkedinOAuth ? (
-                  <Box sx={styles.oauthBox}>
-                    {status.linkedinOAuth.configured ? (
-                      <a href="/api/console/linkedin/start" sx={styles.oauthBtn}>
-                        Connect with LinkedIn
-                      </a>
-                    ) : (
-                      <Text sx={styles.hint}>
-                        Add LINKEDIN_CLIENT_ID and LINKEDIN_CLIENT_SECRET to .env.local to enable OAuth.
-                      </Text>
-                    )}
-                    <Text sx={styles.oauthRedirect}>
-                      Redirect URL: <code>{status.linkedinOAuth.redirectUri}</code>
-                    </Text>
-                  </Box>
-                ) : null}
-
-                {connected ? (
-                  <Box sx={styles.connInfo}>
-                    <Text sx={styles.connInfoLine}>
-                      <strong>Account:</strong> {conn.accountId}
-                    </Text>
-                    <Text sx={styles.connInfoLine}>
-                      <strong>Source:</strong> {conn.source || 'local'}
-                      {conn.expiresAt
-                        ? ` · Expires: ${toDateInput(conn.expiresAt)}${
-                            conn.daysRemaining !== null && conn.daysRemaining !== undefined
-                              ? ` (${conn.daysRemaining} days left)`
-                              : ''
-                          }`
-                        : ''}
-                    </Text>
-                  </Box>
-                ) : null}
-
-                <Text sx={styles.label}>{meta.accountLabel}</Text>
-                <Box
-                  as="input"
-                  value={draft.accountId || ''}
-                  onChange={(e) => setDraft(platform, 'accountId', e.target.value)}
-                  placeholder={meta.accountPlaceholder}
-                  sx={styles.input}
-                />
-
-                <Text sx={styles.label}>Access token</Text>
-                <Box
-                  as="textarea"
-                  rows={2}
-                  value={draft.accessToken || ''}
-                  onChange={(e) => setDraft(platform, 'accessToken', e.target.value)}
-                  placeholder={connected ? 'Leave blank to keep current token' : 'Paste long-lived access token'}
-                  sx={styles.tokenInput}
-                />
-
-                {platform === 'linkedin' ? (
-                  <Box>
-                    <Text sx={styles.label}>Refresh token (optional)</Text>
-                    <Box
-                      as="textarea"
-                      rows={2}
-                      value={draft.refreshToken || ''}
-                      onChange={(e) => setDraft(platform, 'refreshToken', e.target.value)}
-                      placeholder="Optional — required only for the Refresh button"
-                      sx={styles.tokenInput}
-                    />
-                  </Box>
-                ) : null}
-
-                <Text sx={styles.label}>Token expiry date (optional)</Text>
-                <Box
-                  as="input"
-                  type="date"
-                  value={draft.expiresAt || ''}
-                  onChange={(e) => setDraft(platform, 'expiresAt', e.target.value)}
-                  sx={styles.input}
-                />
-
-                <Flex sx={styles.cardActions}>
-                  <button
-                    type="button"
-                    sx={styles.primarySmall}
-                    onClick={() => saveConnection(platform)}
-                    disabled={busy[`${platform}-save`]}>
-                    {busy[`${platform}-save`] ? 'Saving…' : 'Save'}
-                  </button>
-                  <button
-                    type="button"
-                    sx={styles.ghostSmall}
-                    onClick={() => connectionRequest(platform, 'test')}
-                    disabled={busy[`${platform}-test`] || !connected}>
-                    {busy[`${platform}-test`] ? 'Testing…' : 'Test'}
-                  </button>
-                  {platform !== 'linkedin' || conn.refreshTokenConfigured ? (
-                    <button
-                      type="button"
-                      sx={styles.ghostSmall}
-                      onClick={() => refreshConnection(platform)}
-                      disabled={busy[`${platform}-refresh`] || !connected}>
-                      {busy[`${platform}-refresh`] ? 'Refreshing…' : 'Refresh token'}
-                    </button>
-                  ) : null}
-                  {connected ? (
-                    <button
-                      type="button"
-                      sx={styles.dangerSmall}
-                      onClick={() => clearConnection(platform)}
-                      disabled={busy[`${platform}-clear`]}>
-                      <FaTrashAlt /> Clear
-                    </button>
-                  ) : null}
-                </Flex>
-
-                {message ? (
-                  <Text sx={message.type === 'ok' ? styles.msgOk : styles.msgErr}>
-                    {message.type === 'ok' ? <FaCheckCircle /> : <FaTimesCircle />} {message.text}
-                  </Text>
-                ) : null}
-              </Box>
-            );
-          })}
-        </Grid>
-
-        <Heading as="h2" sx={styles.h2}>Publish a post</Heading>
-        <Box sx={styles.card}>
-          <Flex sx={styles.composerGrid}>
-            <Box sx={styles.composerLeft}>
-              <Text sx={styles.label}>Image</Text>
-              <select
-                value=""
-                onChange={(e) => {
-                  if (e.target.value) setImageUrl(e.target.value);
-                }}
-                sx={styles.input}>
-                <option value="">Choose a local media file…</option>
-                {mediaOptions.map((item) => (
-                  <option key={item.url} value={item.url}>
-                    {item.label}
-                  </option>
-                ))}
-              </select>
-              <Box
-                as="input"
-                value={imageUrl}
-                onChange={(e) => setImageUrl(e.target.value)}
-                placeholder="https://we2tech.pro/images/..."
-                sx={styles.input}
-              />
-              <Text as="p" sx={styles.hint}>
-                Instagram requires a public HTTPS image URL. Local paths will work only if they are publicly reachable.
-                Image is optional for Threads and LinkedIn.
-              </Text>
-              {imageUrl ? (
-                <Box sx={styles.previewBox}>
-                  <img src={imageUrl} alt="Post preview" sx={styles.previewImg} />
-                </Box>
-              ) : null}
-            </Box>
-
-            <Box sx={styles.composerRight}>
-              <Text sx={styles.label}>Instagram caption</Text>
-              <Box
-                as="textarea"
-                rows={5}
-                value={caption}
-                onChange={(e) => setCaption(e.target.value)}
-                placeholder="Write your caption / post text…"
-                sx={styles.textarea}
-              />
-              <Text sx={styles.counter}>{caption.length} characters</Text>
-              <Text sx={styles.label}>Short text for Threads / LinkedIn (optional)</Text>
-              <Box
-                as="textarea"
-                rows={4}
-                value={shortText}
-                onChange={(e) => setShortText(e.target.value)}
-                placeholder="Leave blank to reuse the caption"
-                sx={styles.textarea}
-              />
-            </Box>
-          </Flex>
-
-          <Text sx={styles.label}>Publish to</Text>
-          <Flex sx={styles.platformChecks}>
-            {['instagram', 'threads', 'linkedin'].map((platform) => {
-              const conn =
-                (status && status.connections && status.connections[platform]) || {};
-              return (
-                <Box
-                  as="label"
-                  key={platform}
-                  sx={styles.checkLabel}>
-                  <input
-                    type="checkbox"
-                    checked={platforms[platform]}
-                    onChange={() => togglePlatform(platform)}
-                  />
-                  <Box as="span" sx={styles.checkName}>
-                    {PLATFORM_META[platform].icon} {PLATFORM_META[platform].label}
-                  </Box>
-                  <Box sx={conn.connected ? styles.badgeOk : styles.badgeOff}>
-                    {conn.connected ? 'Connected' : 'Not connected'}
-                  </Box>
-                </Box>
-              );
-            })}
-          </Flex>
-
-          <Flex sx={styles.publishRow}>
+        <Box sx={styles.tabBar}>
+          {TABS.map((item) => (
             <button
+              key={item.id}
               type="button"
-              sx={styles.publishBtn}
-              onClick={publish}
-              disabled={publishing}>
-              <FaPaperPlane /> {publishing ? 'Publishing…' : 'Publish selected'}
+              sx={tab === item.id ? styles.tabOn : styles.tabOff}
+              onClick={() => setTab(item.id)}>
+              {item.icon} {item.label}
+              <Box as="span" sx={tab === item.id ? styles.tabCountOn : styles.tabCountOff}>
+                {tabCount(item.id)}
+              </Box>
             </button>
-            <Text sx={styles.hint}>
-              Publishing calls the official Graph / Threads / LinkedIn APIs directly from your local Next.js server.
-            </Text>
-          </Flex>
-
-          {publishResults ? (
-            <Box sx={styles.results}>
-              <Text sx={styles.label}>Publish results</Text>
-              {publishResults.map((result) => (
-                <Flex key={result.platform} sx={result.ok ? styles.resultOk : styles.resultErr}>
-                  {result.ok ? <FaCheckCircle /> : <FaTimesCircle />}
-                  <Box sx={{ flex: 1, minWidth: 0 }}>
-                    <Text sx={styles.resultTitle}>
-                      {result.label}: {result.ok ? 'Published' : 'Failed'}
-                    </Text>
-                    {result.ok ? (
-                      <Text sx={styles.resultMeta}>
-                        ID: {result.id || '—'}
-                      </Text>
-                    ) : (
-                      <Text sx={styles.resultMeta}>{result.error}</Text>
-                    )}
-                  </Box>
-                  {result.permalink ? (
-                    <a
-                      href={result.permalink}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      sx={styles.resultLink}>
-                      Open <FaExternalLinkAlt />
-                    </a>
-                  ) : null}
-                </Flex>
-              ))}
-            </Box>
-          ) : null}
+          ))}
         </Box>
 
-        <Heading as="h2" sx={styles.h2}>Local publish history</Heading>
-        <Box sx={styles.card}>
-          {history.length === 0 ? (
-            <Text sx={styles.help}>No local publishes yet.</Text>
-          ) : (
-            <Box>
-              {history.map((entry) => (
-                <Box key={entry.id} sx={styles.historyRow}>
-                  <Flex sx={styles.historyTop}>
-                    <Text sx={styles.historyTime}>
-                      {new Date(entry.createdAt).toLocaleString()}
-                    </Text>
-                    <Text sx={styles.historyPlatforms}>
-                      {(entry.platforms || []).join(' · ')}
-                    </Text>
-                  </Flex>
-                  <Text sx={styles.historyCaption}>
-                    {entry.caption || '(no text)'}
-                  </Text>
-                  <Flex sx={styles.historyResults}>
-                    {(entry.results || []).map((result) => (
-                      <Flex key={result.platform} sx={result.ok ? styles.historyOk : styles.historyErr}>
-                        {result.ok ? <FaCheckCircle /> : <FaTimesCircle />}
-                        <Text as="span" sx={{ ml: 1 }}>
-                          {result.label}: {result.ok ? 'OK' : result.error}
-                        </Text>
-                      </Flex>
-                    ))}
-                  </Flex>
-                </Box>
-              ))}
-            </Box>
-          )}
-        </Box>
+        {isWorkflowTab ? (
+          <ContentWorkflow
+            activeTab={tab}
+            setTab={setTab}
+            status={status}
+            onStatusRefresh={() => loadStatus(true)}
+            onCounts={handleCounts}
+          />
+        ) : null}
+        {tab === 'connections' ? renderConnections() : null}
+        {tab === 'history' ? renderHistory() : null}
 
-        <Box sx={styles.noteCard}>
-          <Text sx={styles.noteTitle}>Connection setup notes</Text>
-          <Text as="p" sx={styles.noteText}>
-            <strong>Instagram:</strong> Instagram Business/Creator account linked to a Facebook Page; Meta app with
-            instagram_basic + instagram_content_publish + pages_show_list + pages_read_engagement + business_management.
-          </Text>
-          <Text as="p" sx={styles.noteText}>
-            <strong>Threads:</strong> Threads account linked to the same Instagram account; Meta app with threads_basic +
-            threads_content_publish. Generate a long-lived token (about 60 days).
-          </Text>
-          <Text as="p" sx={styles.noteText}>
-            <strong>LinkedIn:</strong> Add the <em>Share on LinkedIn</em> and{' '}
-            <em>Sign In with LinkedIn using OpenID Connect</em> products, add the redirect URL above in Auth → Authorized redirect URLs, then click <strong>Connect with LinkedIn</strong>. Manual token entry still works for organization URNs.
-          </Text>
-          <Text as="p" sx={styles.noteText}>
-            This page is available only on localhost in development. Production requests return 404.
-          </Text>
-        </Box>
+        <Text sx={styles.footerNote}>
+          Local admin · noindex,nofollow · tokens and data are stored only on this machine.
+        </Text>
       </Box>
     </Box>
   );
@@ -661,7 +607,7 @@ const styles = {
     justifyContent: 'space-between',
     flexWrap: 'wrap',
     gap: 3,
-    mb: 5,
+    mb: 4,
   },
   eyebrow: {
     display: 'inline-block',
@@ -702,6 +648,68 @@ const styles = {
     alignItems: 'center',
     gap: 2,
     flexWrap: 'wrap',
+  },
+  tabBar: {
+    display: 'flex',
+    flexWrap: 'wrap',
+    gap: 2,
+    mb: 4,
+    p: 2,
+    borderRadius: 14,
+    backgroundColor: '#fff',
+    border: '1px solid #dbe7ea',
+    boxShadow: '0 4px 16px rgba(15,42,46,0.04)',
+  },
+  tabOn: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 2,
+    border: 'none',
+    backgroundColor: '#006D6D',
+    color: '#fff',
+    borderRadius: 10,
+    px: 3,
+    py: 2,
+    fontSize: 0,
+    fontWeight: 700,
+    cursor: 'pointer',
+    fontFamily: 'Ubuntu, sans-serif',
+  },
+  tabOff: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 2,
+    border: '1px solid transparent',
+    backgroundColor: 'transparent',
+    color: '#35565c',
+    borderRadius: 10,
+    px: 3,
+    py: 2,
+    fontSize: 0,
+    fontWeight: 700,
+    cursor: 'pointer',
+    fontFamily: 'Ubuntu, sans-serif',
+    '&:hover': { backgroundColor: '#eef6f6', color: '#006D6D' },
+  },
+  tabCountOn: {
+    ml: 1,
+    px: '6px',
+    py: '1px',
+    borderRadius: 10,
+    backgroundColor: 'rgba(255,255,255,0.22)',
+    color: '#fff',
+    fontSize: 0,
+    fontWeight: 700,
+  },
+  tabCountOff: {
+    ml: 1,
+    px: '6px',
+    py: '1px',
+    borderRadius: 10,
+    backgroundColor: '#e7f1f2',
+    color: '#006D6D',
+    fontSize: 0,
+    fontWeight: 700,
   },
   h2: {
     fontSize: [2, null, 3],
@@ -767,6 +775,13 @@ const styles = {
     color: '#5d7a80',
     mb: 3,
     m: 0,
+  },
+  hint: {
+    fontSize: 0,
+    lineHeight: 1.6,
+    color: '#5d7a80',
+    mt: 2,
+    mb: 0,
   },
   oauthBox: {
     p: 2,
@@ -850,21 +865,6 @@ const styles = {
     backgroundColor: '#fff',
     color: '#16343a',
     fontFamily: 'monospace',
-    resize: 'vertical',
-    outline: 'none',
-    '&:focus': { borderColor: '#006D6D' },
-  },
-  textarea: {
-    width: '100%',
-    border: '1px solid #cfdfe2',
-    borderRadius: 8,
-    px: 2,
-    py: 2,
-    fontSize: 1,
-    lineHeight: 1.6,
-    backgroundColor: '#fff',
-    color: '#16343a',
-    fontFamily: 'Ubuntu, sans-serif',
     resize: 'vertical',
     outline: 'none',
     '&:focus': { borderColor: '#006D6D' },
@@ -965,131 +965,6 @@ const styles = {
     fontSize: 1,
     fontWeight: 600,
   },
-  composerGrid: {
-    display: 'grid',
-    gridTemplateColumns: ['1fr', null, '1fr 1fr'],
-    gap: 4,
-  },
-  composerLeft: {
-    minWidth: 0,
-  },
-  composerRight: {
-    minWidth: 0,
-  },
-  hint: {
-    fontSize: 0,
-    lineHeight: 1.6,
-    color: '#5d7a80',
-    mt: 2,
-    mb: 0,
-  },
-  counter: {
-    display: 'block',
-    fontSize: 0,
-    color: '#7b9196',
-    textAlign: 'right',
-    mt: 1,
-  },
-  previewBox: {
-    mt: 3,
-    border: '1px solid #dbe7ea',
-    borderRadius: 10,
-    overflow: 'hidden',
-    backgroundColor: '#eef3f4',
-  },
-  previewImg: {
-    display: 'block',
-    width: '100%',
-    height: 'auto',
-    maxHeight: 220,
-    objectFit: 'cover',
-  },
-  platformChecks: {
-    flexWrap: 'wrap',
-    gap: 3,
-    mt: 2,
-  },
-  checkLabel: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 2,
-    p: 2,
-    borderRadius: 10,
-    border: '1px solid #dbe7ea',
-    backgroundColor: '#f8fbfb',
-    cursor: 'pointer',
-    fontSize: 0,
-  },
-  checkName: {
-    fontWeight: 700,
-    color: '#0f2a2e',
-  },
-  publishRow: {
-    alignItems: 'center',
-    flexWrap: 'wrap',
-    gap: 3,
-    mt: 4,
-  },
-  publishBtn: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 2,
-    border: 'none',
-    backgroundColor: '#006D6D',
-    color: '#fff',
-    borderRadius: 22,
-    px: 4,
-    py: 3,
-    fontSize: 1,
-    fontWeight: 700,
-    cursor: 'pointer',
-    fontFamily: 'Ubuntu, sans-serif',
-    '&:hover': { backgroundColor: '#005555' },
-    '&:disabled': { opacity: 0.55, cursor: 'not-allowed' },
-  },
-  results: {
-    mt: 4,
-    pt: 3,
-    borderTop: '1px solid #e3edef',
-  },
-  resultOk: {
-    alignItems: 'center',
-    gap: 2,
-    p: 2,
-    mb: 2,
-    borderRadius: 8,
-    backgroundColor: '#f0faf4',
-    color: '#1d7a45',
-    fontSize: 0,
-  },
-  resultErr: {
-    alignItems: 'center',
-    gap: 2,
-    p: 2,
-    mb: 2,
-    borderRadius: 8,
-    backgroundColor: '#fff3f3',
-    color: '#b43737',
-    fontSize: 0,
-  },
-  resultTitle: {
-    display: 'block',
-    fontWeight: 700,
-  },
-  resultMeta: {
-    display: 'block',
-    lineHeight: 1.5,
-    wordBreak: 'break-word',
-  },
-  resultLink: {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: 1,
-    color: '#006D6D',
-    fontWeight: 700,
-    textDecoration: 'none',
-    whiteSpace: 'nowrap',
-  },
   historyRow: {
     pb: 3,
     mb: 3,
@@ -1114,6 +989,13 @@ const styles = {
     color: '#006D6D',
     textTransform: 'uppercase',
   },
+  historyTitle: {
+    display: 'block',
+    fontSize: 0,
+    fontWeight: 700,
+    color: '#0f2a2e',
+    mb: 1,
+  },
   historyCaption: {
     display: 'block',
     fontSize: 0,
@@ -1129,13 +1011,24 @@ const styles = {
   },
   historyOk: {
     alignItems: 'center',
+    flexWrap: 'wrap',
     fontSize: 0,
     color: '#1d7a45',
   },
   historyErr: {
     alignItems: 'center',
+    flexWrap: 'wrap',
     fontSize: 0,
     color: '#b43737',
+  },
+  historyLink: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: 1,
+    ml: 2,
+    color: '#006D6D',
+    fontWeight: 700,
+    textDecoration: 'none',
   },
   noteCard: {
     mt: 5,
@@ -1157,5 +1050,12 @@ const styles = {
     color: '#5d7a80',
     m: 0,
     mb: 2,
+  },
+  footerNote: {
+    mt: 5,
+    textAlign: 'center',
+    fontSize: 0,
+    color: '#7b9196',
+    m: 0,
   },
 };

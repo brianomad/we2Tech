@@ -1,6 +1,6 @@
 # Local Social Console (`/console`)
 
-Local-only admin page for connecting we2Tech to **Instagram, Threads and LinkedIn**, composing posts and reviewing local publish history. Pattern follows the `uninfo-monorepo` marketing admin (Meta Graph / Threads publishing).
+Private admin page for we2Tech: **Sources → Drafts → DeepSeek rewrite → Approval → Schedule → Publish to Instagram, Threads and LinkedIn → Local history**.
 
 ## Run locally
 
@@ -9,15 +9,14 @@ npm run dev
 # open http://localhost:3000/console
 ```
 
-**Local only by design:**
+**Private / local only by design:**
 - `getServerSideProps` and every `/api/console/*` endpoint return **404 in production** (`NODE_ENV=production`) unless `CONSOLE_ALLOW_PRODUCTION=true` is explicitly set.
-- In development, only requests from `localhost` / `127.0.0.1` / `::1` are allowed.
+- In development only `localhost` / `127.0.0.1` / `::1` are allowed, plus any hostnames listed in `CONSOLE_ALLOWED_HOSTS` (comma-separated, for the private Ubuntu worker box).
 - `robots` is `noindex,nofollow` and `X-Robots-Tag: noindex, nofollow` is sent.
-- `.console-data/` is gitignored. Tokens are saved with file mode `0600` in `.console-data/social.json`.
+- `.console-data/` is gitignored: `social.json` (tokens, mode `0600`), `content.json` (sources/drafts/queue) and `media/` (generated images). Tokens are never returned to the browser.
+- Never set `CONSOLE_ALLOW_PRODUCTION=true` or `CONSOLE_ALLOWED_HOSTS` on the public Vercel deployment.
 
 ## Connections
-
-Each platform card saves:
 
 | Platform | Account field | Token field | Optional extras |
 |---|---|---|---|
@@ -56,23 +55,22 @@ LINKEDIN_API_VERSION=202506
 PUBLIC_SITE_URL=https://we2tech.pro
 ```
 
-## Platform setup notes
+### Platform setup notes
 
-### Instagram
+**Instagram**
 - @we2tech must be an **Instagram Business or Creator** account linked to a Facebook Page.
 - Meta app permissions: `instagram_basic`, `instagram_content_publish`, `pages_show_list`, `pages_read_engagement`, `business_management`.
-- Complete App Review / Live mode for `instagram_content_publish`.
-- Instagram feed posts require a **public HTTPS image URL** (the image picker uses live `https://we2tech.pro/images/...` URLs).
-- Tokens starting with `IG...` (Instagram API with Instagram Login) automatically use `https://graph.instagram.com/v23.0`; Facebook Graph tokens use `https://graph.facebook.com/v23.0`. Override with `META_IG_API_BASE` if needed.
+- Tokens starting with `IG...` (Instagram API with Instagram Login) automatically use `https://graph.instagram.com/v23.0`; Facebook Graph tokens use `https://graph.facebook.com/v23.0`.
+- Feed posts require a **public HTTPS image URL** (the branded Cloudinary image is used automatically).
 - Tokens last about 60 days; use **Refresh token** every ~45 days.
 
-### Threads
+**Threads**
 - @we2tech Threads account linked to the same Instagram account.
 - Permissions: `threads_basic`, `threads_content_publish`.
-- Token lasts about 60 days; use **Refresh token**.
+- Text-only or image posts. Token lasts about 60 days; use **Refresh token**.
 
-### LinkedIn
-- **Easiest:** add the **Share on LinkedIn** and **Sign In with LinkedIn using OpenID Connect** products in the LinkedIn developer app, then add this redirect URL in **Auth → Authorized redirect URLs**:
+**LinkedIn**
+- In the LinkedIn developer app add **Share on LinkedIn** and **Sign In with LinkedIn using OpenID Connect**, then add this redirect URL in **Auth → Authorized redirect URLs**:
   ```
   http://localhost:3000/api/console/linkedin/callback
   ```
@@ -83,30 +81,118 @@ PUBLIC_SITE_URL=https://we2tech.pro
   LINKEDIN_REDIRECT_URI=http://localhost:3000/api/console/linkedin/callback
   LINKEDIN_SCOPES=w_member_social openid profile email
   ```
-- Click **Connect with LinkedIn** on the LinkedIn card in `/console`; the callback saves the access token + `urn:li:person:<sub>` automatically.
-- Manual entry still works for company pages: `urn:li:organization:xxxxx` with a token having `w_organization_social`.
-- Text-only posts work without an image; if an image URL is supplied, the console uploads it with `/rest/images?action=initializeUpload` before publishing with `/rest/posts` on the version set in `LINKEDIN_API_VERSION`.
-- LinkedIn refresh needs `LINKEDIN_CLIENT_ID` and `LINKEDIN_CLIENT_SECRET` + a refresh token.
+- Click **Connect with LinkedIn** in `/console` → Connections. The callback saves the access token + `urn:li:person:<sub>`.
+- Manual entry works for company pages: `urn:li:organization:xxxxx` with `w_organization_social`.
+- Images are uploaded via `/rest/images?action=initializeUpload` then published with `/rest/posts`.
 
-## Features
+## Content workflow
 
-- Save / test / clear each connection.
-- Refresh Meta / LinkedIn tokens and update expiry.
-- Compose:
-  - public image URL (or choose from local `/images/...` options mapped to `PUBLIC_SITE_URL`)
-  - Instagram caption
-  - optional shorter text for Threads / LinkedIn
-  - platform checkboxes
-- Publish per platform; partial success is reported per platform with links / errors.
-- Local publish history (last 100 entries, stored in `.console-data/social.json`).
+### 1. Sources tab
+Server-side only (`src/lib/console/sources.js`):
+- RSS/Atom: TechCrunch, The Verge, Hacker News (hnrss), Product Hunt, Meta Developers Blog, we2tech.pro `feed.xml`.
+- Google News RSS searches: `香港科技`, `AI 應用程式開發`, `流動應用程式`, `物聯網` (Traditional Chinese HK edition).
+- GitHub Trending: new repositories ranked by stars via the official GitHub search API (no RSS).
+- LinkedIn Engineering Blog: recent article links parsed from the public blog index (no RSS available).
+- Own site: we2tech.pro blog feed + 6 real project pages + service pages + `/cases`.
 
-## Files
+Fetching stores only **title, link, short summary, image URL and date** — never full article text. Items are deduplicated by canonical URL and title, and nothing is published automatically.
+
+### 2. Drafts tab
+- Click **Create draft** on a source item (or **New manual draft** for an original post).
+- One draft per source URL at a time; clicking again opens the existing draft.
+- Each draft has captions for Instagram, Threads and LinkedIn, per-platform enable checkboxes and image fields.
+- **Rewrite with DeepSeek** (optional): calls DeepSeek Chat Completions (`DEEPSEEK_API_KEY`, default model `deepseek-chat`) with the source title/link/summary and we2Tech editorial rules (no copying, no invented facts/quotes/results/client claims). 
+  - **Threads is always written in Traditional Chinese (Hong Kong style, 繁體中文)**.
+  - Instagram / LinkedIn language can be English, Traditional Chinese or Simplified Chinese.
+  - AI output only fills captions; approval is always reset and nothing publishes without manual approval.
+- Environment:
+  ```bash
+  DEEPSEEK_API_KEY=
+  # optional
+  DEEPSEEK_BASE_URL=https://api.deepseek.com
+  DEEPSEEK_MODEL=deepseek-chat
+  ```
+
+### 3. Images
+- Creating a draft extracts the article image from RSS media fields or the article page's `og:image`.
+- **Generate branded image** downloads the article image and runs `scripts/compose-social-image.py` (Pillow) to compose a **1080×1350** brand image: article image in a rounded card on a dark teal we2Tech backdrop, with the we2Tech logo chip and `we2tech.pro`.
+- The composed JPEG is saved locally in `.console-data/media/` and uploaded to **Cloudinary** (signed upload, folder `we2tech/social`) for a public HTTPS URL that Instagram/Threads/LinkedIn can fetch.
+  ```bash
+  CLOUDINARY_CLOUD_NAME=
+  CLOUDINARY_API_KEY=
+  CLOUDINARY_API_SECRET=
+  CLOUDINARY_FOLDER=we2tech/social
+  ```
+- A public image URL override is available (including we2Tech site images) and bypasses the branded image.
+- Publishing auto-generates + uploads the branded image if none exists yet. News article photos are only used as source imagery at the operator's choice.
+
+### 4. Approval, scheduling & publishing
+- Editing captions, languages, platforms or images resets approval and clears any schedule.
+- **Approve draft** marks it approved; **Approve & schedule** saves the current edits, approves and sets `scheduledAt`; **Publish now** requires approved state.
+- Publishing runs per selected platform; each platform gets its own result (`ok`, post ID, permalink or error).
+- Partial failure keeps successful platform results. Retrying skips platforms already published and retries only the rest.
+- Draft statuses: `draft`, `approved`, `scheduled`, `published`, `partial`, `failed`.
+- Every attempt is saved in local publish history (`social.json`, last 100; token-free fields such as draft title, text, image URL, per-platform results, triggeredBy).
+- The legacy `POST /api/console/publish` quick-post endpoint remains available but the UI uses the draft workflow (`POST /api/console/content`).
+
+### 5. Local scheduled worker (Ubuntu `brian-ubuntu` box)
+Worker script: `scripts/console-worker.js`
+- Calls `POST ${CONSOLE_URL}/api/console/worker`; the endpoint publishes approved drafts whose `scheduledAt <= now`, updates per-platform results/status and records history with `triggeredBy: 'worker'`.
+- One-shot by default (for systemd timer/cron); `--loop` runs continuously for local tests.
+- The console UI Queue tab shows last worker check time, due count and any scheduled/partial/failed drafts.
+
+systemd user units are in `scripts/ubuntu/`:
+- `we2tech-console.service` — Next production server on port `3130`
+- `we2tech-console-worker.service` — one-shot worker call
+- `we2tech-console-worker.timer` — runs the worker every minute
+
+**Ubuntu deployment** (private box at `brian-ubuntu.local` / `192.168.0.88` / `100.82.173.18`):
+```bash
+# on brian-ubuntu
+mkdir -p ~/.local/state/we2tech-console
+cd ~
+git clone https://github.com/brianomad/we2Tech.git we2tech
+cd we2tech
+npm ci
+npm run build
+
+# .env.local (chmod 600) is copied from the Mac; include:
+#   CONSOLE_ALLOW_PRODUCTION=true
+#   CONSOLE_ALLOWED_HOSTS=brian-ubuntu.local,brian-ubuntu,192.168.0.88,100.82.173.18,localhost,127.0.0.1
+#   plus platform tokens/keys copied from the Mac .env.local
+# .console-data/social.json is copied from the Mac with chmod 600.
+
+mkdir -p ~/.config/systemd/user
+cp scripts/ubuntu/we2tech-console.service ~/.config/systemd/user/
+cp scripts/ubuntu/we2tech-console-worker.service ~/.config/systemd/user/
+cp scripts/ubuntu/we2tech-console-worker.timer ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable --now we2tech-console.service
+systemctl --user enable --now we2tech-console-worker.timer
+```
+Access the private console at `http://brian-ubuntu.local:3130/console` (LAN) or `http://100.82.173.18:3130/console` (Tailscale). It is not deployed to Vercel and returns 404 on the public domain.
+
+## API routes & files
 
 - `src/pages/console.js` — local-only page guard
-- `src/components/console/social-console.js` — UI
-- `src/lib/console/store.js` — local JSON store, status, media options
-- `src/lib/console/social.js` — Instagram / Threads / LinkedIn publishing, test and refresh
-- `src/pages/api/console/status.js`
-- `src/pages/api/console/connections.js`
-- `src/pages/api/console/refresh.js`
-- `src/pages/api/console/publish.js`
+- `src/components/console/social-console.js` — shell, tabs, connections, history
+- `src/components/console/content-workflow.js` — Sources / Drafts / Queue UI
+- `src/lib/console/store.js` — connection store, status, media options, local guard
+- `src/lib/console/social.js` — Instagram / Threads / LinkedIn publish, test and refresh
+- `src/lib/console/content-store.js` — `.console-data/content.json` + media dir
+- `src/lib/console/sources.js` — source definitions + server-side fetchers
+- `src/lib/console/rss.js` — RSS/Atom parser + Open Graph article image extraction
+- `src/lib/console/content.js` — drafts, DeepSeek rewrite, image compose/upload, publish queue, worker
+- `src/pages/api/console/{status,connections,refresh,publish}.js` — connections + legacy quick publish
+- `src/pages/api/console/content.js` — content workflow actions
+- `src/pages/api/console/media.js` — local media preview
+- `src/pages/api/console/worker.js` — due-draft worker endpoint
+- `scripts/compose-social-image.py` — Pillow branded image composer
+- `scripts/console-worker.js` — worker client (`npm run console:worker`, `console:worker:loop`)
+- `scripts/ubuntu/*` — systemd user units for the Ubuntu worker
+
+## Content safety rules
+- No fabricated case studies, client names, quotes, results, reviews or statistics.
+- AI rewrite is optional and manual-approval gated; Threads captions are Traditional Chinese.
+- Do not copy source articles; drafts are original commentary with attribution link.
+- Never commit `.env.local`, `.console-data/` or Cloudinary/DeepSeek/LinkedIn secrets.
