@@ -526,56 +526,70 @@ async function callDeepSeek({ system, user, temperature = 0.7, maxTokens = 1600 
       'DEEPSEEK_API_KEY is not set. Add it to .env.local to enable AI rewrite.'
     );
   }
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 60000);
-  try {
-    const res = await fetch(`${config.baseUrl}/chat/completions`, {
-      method: 'POST',
-      signal: controller.signal,
-      headers: {
-        'content-type': 'application/json',
-        authorization: `Bearer ${config.apiKey}`,
-      },
-      body: JSON.stringify({
-        model: config.model,
-        temperature,
-        max_tokens: maxTokens,
-        response_format: { type: 'json_object' },
-        messages: [
-          { role: 'system', content: system },
-          { role: 'user', content: user },
-        ],
-      }),
-    });
-    const text = await res.text();
-    let data = null;
+  const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+  let lastError = null;
+
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 60000);
     try {
-      data = JSON.parse(text);
+      const res = await fetch(`${config.baseUrl}/chat/completions`, {
+        method: 'POST',
+        signal: controller.signal,
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${config.apiKey}`,
+        },
+        body: JSON.stringify({
+          model: config.model,
+          temperature,
+          max_tokens: maxTokens,
+          response_format: { type: 'json_object' },
+          messages: [
+            { role: 'system', content: system },
+            { role: 'user', content: user },
+          ],
+        }),
+      });
+      const text = await res.text();
+      let data = null;
+      try {
+        data = JSON.parse(text);
+      } catch (err) {
+        data = null;
+      }
+      if (!res.ok) {
+        const detail =
+          (data && data.error && (data.error.message || data.error.code)) ||
+          text.slice(0, 300);
+        const httpError = new Error(`DeepSeek HTTP ${res.status}: ${detail}`);
+        httpError.status = res.status;
+        throw httpError;
+      }
+      const choice = data && data.choices && data.choices[0];
+      const content = choice && choice.message && choice.message.content;
+      if (!content) throw new Error('DeepSeek returned no message content');
+      return {
+        data: extractJsonObject(content),
+        usage: (data && data.usage) || {},
+        model: (data && data.model) || config.model,
+      };
     } catch (err) {
-      data = null;
+      if (err && err.name === 'AbortError') {
+        lastError = new Error('DeepSeek request timed out after 60 seconds');
+      } else {
+        lastError = err;
+      }
+      const status = err && err.status;
+      if (status && status >= 400 && status < 500 && status !== 429) {
+        throw lastError;
+      }
+      if (attempt < 3) await wait(attempt * 1500);
+    } finally {
+      clearTimeout(timer);
     }
-    if (!res.ok) {
-      const detail =
-        (data && data.error && (data.error.message || data.error.code)) ||
-        text.slice(0, 300);
-      throw new Error(`DeepSeek HTTP ${res.status}: ${detail}`);
-    }
-    const choice = data && data.choices && data.choices[0];
-    const content = choice && choice.message && choice.message.content;
-    if (!content) throw new Error('DeepSeek returned no message content');
-    return {
-      data: extractJsonObject(content),
-      usage: (data && data.usage) || {},
-      model: (data && data.model) || config.model,
-    };
-  } catch (err) {
-    if (err && err.name === 'AbortError') {
-      throw new Error('DeepSeek request timed out after 60 seconds');
-    }
-    throw err;
-  } finally {
-    clearTimeout(timer);
   }
+  throw lastError || new Error('DeepSeek request failed');
 }
 
 export async function rewriteDraft(id) {
