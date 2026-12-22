@@ -20,6 +20,13 @@ import {
   FaPaperPlane,
   FaRedo,
   FaEye,
+  FaRegHeart,
+  FaRegComment,
+  FaRegPaperPlane,
+  FaBookmark,
+  FaRegThumbsUp,
+  FaRetweet,
+  FaEllipsisH,
 } from 'react-icons/fa';
 
 const PLATFORM_ORDER = ['instagram', 'threads', 'linkedin'];
@@ -212,6 +219,38 @@ function draftPreviewImageUrl(draft, platform) {
   );
 }
 
+function CaptionText({ text, prefix, sx }) {
+  const value = String(text || '').trim();
+  if (!value) return <Text sx={sx}>(empty caption)</Text>;
+  const parts = value.split(/(https?:\/\/[^\s]+|#[\w\u4e00-\u9fff-]+)/g);
+  return (
+    <Box sx={sx}>
+      {prefix ? (
+        <Box as="span" sx={styles.captionStrong}>
+          {prefix}{' '}
+        </Box>
+      ) : null}
+      {parts.map((part, index) => {
+        if (/^https?:\/\//.test(part)) {
+          return (
+            <Box as="span" key={index} sx={styles.captionLink}>
+              {part}
+            </Box>
+          );
+        }
+        if (/^#/.test(part)) {
+          return (
+            <Box as="span" key={index} sx={styles.captionTag}>
+              {part}
+            </Box>
+          );
+        }
+        return <span key={index}>{part}</span>;
+      })}
+    </Box>
+  );
+}
+
 function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
   const caps = captions || (draft && draft.captions) || {};
   const plats = platforms || (draft && draft.platforms) || {};
@@ -222,45 +261,168 @@ function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
     if (imageUrls && imageUrls[platform] !== undefined) return imageUrls[platform];
     return draftPreviewImageUrl(draft, platform);
   };
+  const previewBadge =
+    label ||
+    (draft && draft.status === 'scheduled' && draft.scheduledAt
+      ? `Scheduled · ${formatDateTime(draft.scheduledAt)}`
+      : 'Post preview');
   return (
-    <Box sx={styles.postPreviewCard}>
+    <Box sx={styles.socialPreviewWrap}>
       <Flex sx={styles.postPreviewHeader}>
-        <Text sx={styles.postPreviewHandle}>@we2tech</Text>
-        <Text sx={styles.postPreviewBadge}>
-          {label ||
-            (draft && draft.status === 'scheduled' && draft.scheduledAt
-              ? `Scheduled · ${formatDateTime(draft.scheduledAt)}`
-              : 'Post preview')}
-        </Text>
+        <Box>
+          <Text sx={styles.socialPreviewTitle}>Platform post previews</Text>
+          <Text sx={styles.socialPreviewSubtitle}>
+            One card per platform, styled like the real Instagram / Threads / LinkedIn post.
+          </Text>
+        </Box>
+        <Text sx={styles.postPreviewBadge}>{previewBadge}</Text>
       </Flex>
       {!shown.length ? <Text sx={styles.empty}>No platform is enabled yet.</Text> : null}
       {shown.map((platform) => {
         const image = imageFor(platform);
-        return (
-          <Box key={platform} sx={styles.postPreviewPlatform}>
-            <Flex sx={styles.postPreviewPlatformHead}>
-              <Flex sx={styles.postPreviewPlatformTitle}>
-                <Text sx={styles.postPreviewPlatformName}>{PLATFORM_LABELS[platform]}</Text>
-                <Text sx={styles.postPreviewPlatformSpec}>{IMAGE_SPEC_LABELS[platform]}</Text>
+        const caption = String(caps[platform] || '').trim();
+        const charCount = caption.length;
+        if (platform === 'instagram') {
+          return (
+            <Box key={platform} sx={styles.socialPreviewBlock}>
+              <Flex sx={styles.postPreviewPlatformHead}>
+                <Flex sx={styles.postPreviewPlatformTitle}>
+                  <Text sx={styles.postPreviewPlatformName}>Instagram</Text>
+                  <Text sx={styles.postPreviewPlatformSpec}>
+                    1080×1350 · feed post
+                  </Text>
+                </Flex>
+                <Text sx={styles.postPreviewPlatformCount}>{charCount} chars</Text>
               </Flex>
-              <Text sx={styles.postPreviewPlatformCount}>
-                {String(caps[platform] || '').length} chars
-              </Text>
-            </Flex>
-            <Flex sx={styles.postPreviewPlatformBody}>
-              <Box sx={styles.postPreviewPlatformThumb}>
+              <Box sx={styles.igCard}>
+                <Flex sx={styles.igHeader}>
+                  <Box as="img" src="/favicon.png" alt="we2tech" sx={styles.igAvatar} />
+                  <Box sx={{ minWidth: 0 }}>
+                    <Text sx={styles.igUsername}>we2tech</Text>
+                    <Text sx={styles.igSub}>Hong Kong</Text>
+                  </Box>
+                  <Box sx={styles.igMore}>
+                    <FaEllipsisH />
+                  </Box>
+                </Flex>
                 {image ? (
-                  <img src={image} alt={`${PLATFORM_LABELS[platform]} preview`} sx={styles.postPreviewPlatformImg} />
+                  <Box sx={styles.igMedia}>
+                    <img src={image} alt="Instagram post image preview" sx={styles.igMediaImg} />
+                  </Box>
                 ) : (
-                  <Flex sx={styles.postPreviewPlatformEmpty}>
+                  <Flex sx={styles.socialMediaEmpty}>
                     <FaImage />
                   </Flex>
                 )}
+                <Flex sx={styles.igActions}>
+                  <Flex sx={styles.socialActionsLeft}>
+                    <FaRegHeart />
+                    <FaRegComment />
+                    <FaRegPaperPlane />
+                  </Flex>
+                  <FaBookmark />
+                </Flex>
+                <Box sx={styles.igCaptionWrap}>
+                  <CaptionText
+                    text={caption}
+                    prefix="we2tech"
+                    sx={styles.igCaption}
+                  />
+                  <Text sx={styles.socialTimestamp}>
+                    {draft && draft.status === 'scheduled' && draft.scheduledAt
+                      ? `Scheduled · ${formatDateTime(draft.scheduledAt)}`
+                      : 'we2tech.pro'}
+                  </Text>
+                </Box>
               </Box>
-              <Text sx={styles.postPreviewCaption}>
-                {String(caps[platform] || '').trim() || '(empty caption)'}
-              </Text>
+            </Box>
+          );
+        }
+        if (platform === 'threads') {
+          return (
+            <Box key={platform} sx={styles.socialPreviewBlock}>
+              <Flex sx={styles.postPreviewPlatformHead}>
+                <Flex sx={styles.postPreviewPlatformTitle}>
+                  <Text sx={styles.postPreviewPlatformName}>Threads</Text>
+                  <Text sx={styles.postPreviewPlatformSpec}>
+                    1080×1080 · post
+                  </Text>
+                </Flex>
+                <Text sx={styles.postPreviewPlatformCount}>{charCount} chars</Text>
+              </Flex>
+              <Box sx={styles.threadsCard}>
+                <Flex sx={styles.threadsRow}>
+                  <Box as="img" src="/favicon.png" alt="we2tech" sx={styles.threadsAvatar} />
+                  <Box sx={styles.threadsBody}>
+                    <Flex sx={styles.threadsMeta}>
+                      <Text sx={styles.threadsUsername}>we2tech</Text>
+                      <Text sx={styles.threadsTime}>now</Text>
+                    </Flex>
+                    <CaptionText text={caption} sx={styles.threadsCaption} />
+                    {image ? (
+                      <Box sx={styles.threadsMedia}>
+                        <img src={image} alt="Threads post image preview" sx={styles.threadsMediaImg} />
+                      </Box>
+                    ) : null}
+                    <Flex sx={styles.threadsActions}>
+                      <FaRegHeart />
+                      <FaRegComment />
+                      <FaRetweet />
+                      <FaRegPaperPlane />
+                    </Flex>
+                  </Box>
+                </Flex>
+              </Box>
+            </Box>
+          );
+        }
+        return (
+          <Box key={platform} sx={styles.socialPreviewBlock}>
+            <Flex sx={styles.postPreviewPlatformHead}>
+              <Flex sx={styles.postPreviewPlatformTitle}>
+                <Text sx={styles.postPreviewPlatformName}>LinkedIn</Text>
+                <Text sx={styles.postPreviewPlatformSpec}>
+                  1200×627 · feed post
+                </Text>
+              </Flex>
+              <Text sx={styles.postPreviewPlatformCount}>{charCount} chars</Text>
             </Flex>
+            <Box sx={styles.liCard}>
+              <Flex sx={styles.liHeader}>
+                <Box as="img" src="/favicon.png" alt="we2tech" sx={styles.liAvatar} />
+                <Box sx={{ minWidth: 0 }}>
+                  <Text sx={styles.liName}>we2Tech</Text>
+                  <Text sx={styles.liSub}>Hong Kong · Software development</Text>
+                  <Text sx={styles.liSub}>now</Text>
+                </Box>
+                <Box sx={styles.igMore}>
+                  <FaEllipsisH />
+                </Box>
+              </Flex>
+              <Box sx={styles.liBody}>
+                <CaptionText text={caption} sx={styles.liCaption} />
+              </Box>
+              {image ? (
+                <Box sx={styles.liMedia}>
+                  <img src={image} alt="LinkedIn post image preview" sx={styles.liMediaImg} />
+                </Box>
+              ) : (
+                <Flex sx={styles.socialMediaEmpty}>
+                  <FaImage />
+                </Flex>
+              )}
+              <Flex sx={styles.liActions}>
+                <Flex sx={styles.liAction}>
+                  <FaRegThumbsUp /> Like
+                </Flex>
+                <Flex sx={styles.liAction}>
+                  <FaRegComment /> Comment
+                </Flex>
+                <Flex sx={styles.liAction}>
+                  <FaRetweet /> Repost
+                </Flex>
+              </Flex>
+            </Box>
           </Box>
         );
       })}
@@ -3506,6 +3668,271 @@ const styles = {
     color: '#006D6D',
     fontSize: 0,
     fontWeight: 700,
+  },
+  socialPreviewWrap: {
+    p: 3,
+    borderRadius: 12,
+    border: '1px solid #d9ebe7',
+    backgroundColor: '#f7fbfb',
+  },
+  socialPreviewTitle: {
+    display: 'block',
+    fontSize: 1,
+    fontWeight: 700,
+    color: '#0f2a2e',
+  },
+  socialPreviewSubtitle: {
+    display: 'block',
+    mt: '2px',
+    fontSize: 0,
+    color: '#5d7a80',
+  },
+  socialPreviewBlock: {
+    mt: 3,
+    pt: 3,
+    borderTop: '1px solid #e3edef',
+  },
+  socialMediaEmpty: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 140,
+    backgroundColor: '#eef3f4',
+    color: '#7da0a6',
+    fontSize: 2,
+  },
+  captionStrong: {
+    fontWeight: 700,
+  },
+  captionLink: {
+    color: '#00376b',
+    wordBreak: 'break-all',
+  },
+  captionTag: {
+    color: '#00376b',
+  },
+  socialTimestamp: {
+    display: 'block',
+    mt: '6px',
+    fontSize: '11px',
+    color: '#8e8e8e',
+    textTransform: 'uppercase',
+    letterSpacing: '.02em',
+  },
+  igCard: {
+    width: '100%',
+    maxWidth: 430,
+    mx: 'auto',
+    backgroundColor: '#fff',
+    border: '1px solid #dbdbdb',
+    borderRadius: '8px',
+    overflow: 'hidden',
+    boxShadow: '0 1px 3px rgba(0,0,0,.06)',
+  },
+  igHeader: {
+    alignItems: 'center',
+    gap: 2,
+    px: '12px',
+    py: '10px',
+  },
+  igAvatar: {
+    width: 34,
+    height: 34,
+    borderRadius: '50%',
+    objectFit: 'cover',
+    border: '1px solid #efefef',
+    flexShrink: 0,
+  },
+  igUsername: {
+    display: 'block',
+    fontSize: '14px',
+    fontWeight: 700,
+    color: '#262626',
+    lineHeight: 1.2,
+  },
+  igSub: {
+    display: 'block',
+    fontSize: '11px',
+    color: '#8e8e8e',
+    lineHeight: 1.2,
+  },
+  igMore: {
+    display: 'flex',
+    alignItems: 'center',
+    ml: 'auto',
+    color: '#262626',
+    fontSize: '14px',
+  },
+  igMedia: {
+    width: '100%',
+    aspectRatio: '4 / 5',
+    overflow: 'hidden',
+    backgroundColor: '#efefef',
+  },
+  igMediaImg: {
+    display: 'block',
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+  },
+  igActions: {
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    px: '12px',
+    pt: '10px',
+    pb: '4px',
+    color: '#262626',
+    fontSize: '22px',
+  },
+  socialActionsLeft: {
+    alignItems: 'center',
+    gap: '14px',
+  },
+  igCaptionWrap: {
+    px: '12px',
+    pb: '12px',
+  },
+  igCaption: {
+    fontSize: '13px',
+    lineHeight: 1.5,
+    color: '#262626',
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'anywhere',
+  },
+  threadsCard: {
+    width: '100%',
+    maxWidth: 480,
+    mx: 'auto',
+    p: '14px',
+    backgroundColor: '#fff',
+    border: '1px solid #e1e8ed',
+    borderRadius: '12px',
+    boxShadow: '0 1px 3px rgba(0,0,0,.05)',
+  },
+  threadsRow: {
+    alignItems: 'flex-start',
+    gap: 2,
+  },
+  threadsAvatar: {
+    width: 38,
+    height: 38,
+    borderRadius: '50%',
+    objectFit: 'cover',
+    flexShrink: 0,
+  },
+  threadsBody: {
+    flex: 1,
+    minWidth: 0,
+  },
+  threadsMeta: {
+    alignItems: 'center',
+    gap: 2,
+  },
+  threadsUsername: {
+    fontSize: '14px',
+    fontWeight: 700,
+    color: '#101010',
+  },
+  threadsTime: {
+    fontSize: '12px',
+    color: '#999',
+  },
+  threadsCaption: {
+    mt: '4px',
+    fontSize: '14px',
+    lineHeight: 1.5,
+    color: '#101010',
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'anywhere',
+  },
+  threadsMedia: {
+    mt: '10px',
+    borderRadius: '12px',
+    overflow: 'hidden',
+    border: '1px solid #e6e6e6',
+    backgroundColor: '#f1f3f4',
+  },
+  threadsMediaImg: {
+    display: 'block',
+    width: '100%',
+    height: 'auto',
+  },
+  threadsActions: {
+    alignItems: 'center',
+    gap: '18px',
+    mt: '10px',
+    color: '#777',
+    fontSize: '15px',
+  },
+  liCard: {
+    width: '100%',
+    maxWidth: 540,
+    mx: 'auto',
+    backgroundColor: '#fff',
+    border: '1px solid #d9d9d9',
+    borderRadius: '8px',
+    overflow: 'hidden',
+    boxShadow: '0 1px 3px rgba(0,0,0,.06)',
+  },
+  liHeader: {
+    alignItems: 'flex-start',
+    gap: 2,
+    p: '14px 14px 8px',
+  },
+  liAvatar: {
+    width: 46,
+    height: 46,
+    borderRadius: '50%',
+    objectFit: 'cover',
+    flexShrink: 0,
+  },
+  liName: {
+    display: 'block',
+    fontSize: '14px',
+    fontWeight: 700,
+    color: 'rgba(0,0,0,.9)',
+  },
+  liSub: {
+    display: 'block',
+    fontSize: '12px',
+    color: 'rgba(0,0,0,.6)',
+    lineHeight: 1.35,
+  },
+  liBody: {
+    px: '14px',
+    pb: '10px',
+  },
+  liCaption: {
+    fontSize: '13px',
+    lineHeight: 1.55,
+    color: 'rgba(0,0,0,.9)',
+    whiteSpace: 'pre-wrap',
+    overflowWrap: 'anywhere',
+  },
+  liMedia: {
+    borderTop: '1px solid #e8e8e8',
+    backgroundColor: '#f3f4f6',
+  },
+  liMediaImg: {
+    display: 'block',
+    width: '100%',
+    height: 'auto',
+  },
+  liActions: {
+    alignItems: 'center',
+    justifyContent: 'space-around',
+    px: '8px',
+    py: '8px',
+    borderTop: '1px solid #e8e8e8',
+  },
+  liAction: {
+    alignItems: 'center',
+    gap: '6px',
+    px: 2,
+    py: 1,
+    borderRadius: 4,
+    fontSize: '12px',
+    fontWeight: 600,
+    color: 'rgba(0,0,0,.6)',
   },
   postPreviewGrid: {
     display: 'grid',
