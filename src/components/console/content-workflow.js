@@ -254,9 +254,11 @@ function CaptionText({ text, prefix, sx }) {
 function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
   const caps = captions || (draft && draft.captions) || {};
   const plats = platforms || (draft && draft.platforms) || {};
-  const enabled = PLATFORM_ORDER.filter((platform) => plats[platform] !== false);
-  const withText = enabled.filter((platform) => String(caps[platform] || '').trim());
-  const shown = withText.length ? withText : enabled;
+  // Preview every platform that will be posted or already has a caption, even
+  // when the platform is toggled off (e.g. LinkedIn while not connected).
+  const shown = PLATFORM_ORDER.filter(
+    (platform) => plats[platform] !== false || String(caps[platform] || '').trim()
+  );
   const imageFor = (platform) => {
     if (imageUrls && imageUrls[platform] !== undefined) return imageUrls[platform];
     return draftPreviewImageUrl(draft, platform);
@@ -282,6 +284,7 @@ function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
         const image = imageFor(platform);
         const caption = String(caps[platform] || '').trim();
         const charCount = caption.length;
+        const platformNote = plats[platform] === false ? ' · platform off' : '';
         if (platform === 'instagram') {
           return (
             <Box key={platform} sx={styles.socialPreviewBlock}>
@@ -289,7 +292,7 @@ function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
                 <Flex sx={styles.postPreviewPlatformTitle}>
                   <Text sx={styles.postPreviewPlatformName}>Instagram</Text>
                   <Text sx={styles.postPreviewPlatformSpec}>
-                    1080×1350 · feed post
+                    1080×1350 · feed post{platformNote}
                   </Text>
                 </Flex>
                 <Text sx={styles.postPreviewPlatformCount}>{charCount} chars</Text>
@@ -345,7 +348,7 @@ function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
                 <Flex sx={styles.postPreviewPlatformTitle}>
                   <Text sx={styles.postPreviewPlatformName}>Threads</Text>
                   <Text sx={styles.postPreviewPlatformSpec}>
-                    1080×1080 · post
+                    1080×1080 · post{platformNote}
                   </Text>
                 </Flex>
                 <Text sx={styles.postPreviewPlatformCount}>{charCount} chars</Text>
@@ -382,7 +385,7 @@ function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
               <Flex sx={styles.postPreviewPlatformTitle}>
                 <Text sx={styles.postPreviewPlatformName}>LinkedIn</Text>
                 <Text sx={styles.postPreviewPlatformSpec}>
-                  1200×627 · feed post
+                  1200×627 · feed post{platformNote}
                 </Text>
               </Flex>
               <Text sx={styles.postPreviewPlatformCount}>{charCount} chars</Text>
@@ -1349,9 +1352,10 @@ export default function ContentWorkflow({
             <Text as="p" sx={styles.hintTight}>
               HTML/CSS template rendered with headless Chromium at exact platform size (IG 1080×1350, Threads
               1080×1080, LinkedIn 1200×627) — Noto Sans TC, weekday theme backdrop (Mon project / Wed insight
-              / Fri tip), yellow accent + white logo chip + white headline on teal, rounded image card with
-              branded fallback. Each platform uses its own related-image source/crop. Generating makes local
-              JPG previews only — images upload to CDN only at publish time.
+              / Fri tip), yellow accent + standalone we2Tech icon logo + white headline. we2tech.pro images
+              render full-bleed with the title on the image; external article images stay in a rounded card.
+              Chinese image copy is used on Threads, English image copy on Instagram &amp; LinkedIn.
+              Generating makes local JPG previews only — images upload to CDN only at publish time.
             </Text>
           </Box>
           <button
