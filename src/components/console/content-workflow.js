@@ -67,8 +67,6 @@ function editorFromDraft(draft) {
       threads: platforms.threads !== false,
       linkedin: platforms.linkedin !== false,
     },
-    imageUrl: draft.imageUrl || '',
-    articleImageUrl: draft.articleImageUrl || '',
     imageCopy: {
       kicker: (draft.imageCopy && draft.imageCopy.kicker) || '',
       headline: (draft.imageCopy && draft.imageCopy.headline) || '',
@@ -76,6 +74,8 @@ function editorFromDraft(draft) {
         (draft.imageCopy && draft.imageCopy.serviceLine) || '香港網站・App・系統開發',
       threadsPrompt: (draft.imageCopy && draft.imageCopy.threadsPrompt) || '',
     },
+    imageUrl: draft.imageUrl || '',
+    articleImageUrl: draft.articleImageUrl || '',
   };
 }
 
