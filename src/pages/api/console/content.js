@@ -7,6 +7,7 @@ import {
   getContentState,
   publishDraft,
   rewriteDraft,
+  swapDraftImage,
   updateDraft,
 } from '../../../lib/console/content';
 
@@ -40,7 +41,15 @@ export default async function handler(req, res) {
     } else if (action === 'rewrite') {
       result = await rewriteDraft(body.id);
     } else if (action === 'compose-image') {
-      result = await composeDraftImage(body.id, { upload: false });
+      result = await composeDraftImage(body.id, {
+        upload: false,
+        platforms: body.platforms,
+      });
+    } else if (action === 'swap-image') {
+      result = await swapDraftImage(body.id, {
+        platform: body.platform,
+        imageUrl: body.imageUrl,
+      });
     } else if (action === 'publish') {
       result = await publishDraft(body.id, {
         platforms: body.platforms,

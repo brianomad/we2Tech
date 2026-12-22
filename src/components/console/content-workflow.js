@@ -136,7 +136,19 @@ function CaptionText({ text, prefix, sx }) {
   );
 }
 
-function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
+function DraftPreview({
+  draft,
+  captions,
+  platforms,
+  imageUrls,
+  label,
+  imageControls = false,
+  onSwapImage,
+  onRegenerateImage,
+  busy = '',
+}) {
+  const [customImageOpen, setCustomImageOpen] = useState({});
+  const [customImageUrls, setCustomImageUrls] = useState({});
   const caps = captions || (draft && draft.captions) || {};
   const plats = platforms || (draft && draft.platforms) || {};
   // Preview every platform that will be posted or already has a caption, even
@@ -153,6 +165,108 @@ function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
     (draft && draft.status === 'scheduled' && draft.scheduledAt
       ? `Scheduled · ${formatDateTime(draft.scheduledAt)}`
       : 'Post preview');
+  const platformNames = { instagram: 'Instagram', threads: 'Threads', linkedin: 'LinkedIn' };
+  const candidateUrls = Array.from(
+    new Set(
+      ((draft && draft.imageCandidates) || [])
+        .map((candidate) => (candidate && candidate.url) || (typeof candidate === 'string' ? candidate : ''))
+        .filter(Boolean)
+    )
+  );
+  const canEditImages = Boolean(
+    imageControls &&
+      draft &&
+      draft.status !== 'published' &&
+      (onSwapImage || onRegenerateImage)
+  );
+  const renderImageControls = (platform) => {
+    if (!canEditImages) return null;
+    const key = `image-${draft.id}:${platform}`;
+    const working = busy === key;
+    const currentSource =
+      (draft.platformSourceImages && draft.platformSourceImages[platform]) || '';
+    const isCustomOpen = Boolean(customImageOpen[platform]);
+    const selectValue = isCustomOpen
+      ? '__custom__'
+      : !currentSource
+      ? '__default__'
+      : currentSource;
+    const showCurrentOption =
+      currentSource &&
+      !candidateUrls.includes(currentSource) &&
+      currentSource !== draft.articleImageUrl;
+    return (
+      <Box sx={styles.imageControlBox}>
+        <Text sx={styles.imageControlLabel}>
+          {platformNames[platform]} image — preview check
+        </Text>
+        <Flex sx={styles.imageControlRow}>
+          <Box
+            as="select"
+            value={selectValue}
+            disabled={working}
+            onChange={(event) => {
+              const value = event.target.value;
+              if (value === '__custom__') {
+                setCustomImageOpen((prev) => ({ ...prev, [platform]: true }));
+                setCustomImageUrls((prev) => ({ ...prev, [platform]: currentSource || '' }));
+                return;
+              }
+              setCustomImageOpen((prev) => ({ ...prev, [platform]: false }));
+              if (onSwapImage) {
+                onSwapImage(draft, platform, value === '__default__' ? '' : value);
+              }
+            }}
+            sx={styles.imageControlSelect}>
+            <option value="__default__">Article image (default)</option>
+            {candidateUrls.map((url, index) => (
+              <option key={url} value={url}>
+                Candidate {index + 1}
+                {url === draft.articleImageUrl ? ' · article' : ''}
+              </option>
+            ))}
+            {showCurrentOption ? <option value={currentSource}>Current image URL</option> : null}
+            <option value="__custom__">Custom URL…</option>
+          </Box>
+          {onRegenerateImage ? (
+            <button
+              type="button"
+              sx={styles.ghostSmall}
+              disabled={working}
+              onClick={() => onRegenerateImage(draft, platform)}>
+              <FaSyncAlt /> {working ? 'Working…' : 'Regenerate'}
+            </button>
+          ) : null}
+        </Flex>
+        {isCustomOpen ? (
+          <Flex sx={styles.imageControlRow}>
+            <Box
+              as="input"
+              value={customImageUrls[platform] || ''}
+              disabled={working}
+              onChange={(event) =>
+                setCustomImageUrls((prev) => ({ ...prev, [platform]: event.target.value }))
+              }
+              placeholder="https://example.com/image.jpg"
+              sx={styles.imageControlInput}
+            />
+            <button
+              type="button"
+              sx={styles.ghostSmall}
+              disabled={working || !String(customImageUrls[platform] || '').trim()}
+              onClick={() => {
+                const url = String(customImageUrls[platform] || '').trim();
+                if (!url || !onSwapImage) return;
+                setCustomImageOpen((prev) => ({ ...prev, [platform]: false }));
+                onSwapImage(draft, platform, url);
+              }}>
+              Apply
+            </button>
+          </Flex>
+        ) : null}
+      </Box>
+    );
+  };
   return (
     <Box sx={styles.socialPreviewWrap}>
       <Flex sx={styles.postPreviewHeader}>
@@ -225,6 +339,7 @@ function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
                   </Text>
                 </Box>
               </Box>
+              {renderImageControls('instagram')}
             </Box>
           );
         }
@@ -266,6 +381,7 @@ function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
                   </Box>
                 </Flex>
               </Box>
+              {renderImageControls('threads')}
             </Box>
           );
         }
@@ -320,10 +436,17 @@ function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
                 </Flex>
               </Flex>
             </Box>
+            {renderImageControls('linkedin')}
           </Box>
         );
       })}
       </Box>
+      {canEditImages ? (
+        <Text sx={styles.imageControlHint}>
+          Image changes re-render local previews only — uploads happen at publish time. Image
+          swaps keep the current approval/schedule so a prepared post can still publish.
+        </Text>
+      ) : null}
     </Box>
   );
 }
@@ -583,6 +706,32 @@ export default function ContentWorkflow({
     } finally {
       setQueueBusy('');
     }
+  };
+
+  const swapDraftImage = async (draft, platform, imageUrl) => {
+    const data = await callContent(
+      'swap-image',
+      { id: draft.id, platform, imageUrl },
+      `image-${draft.id}:${platform}`
+    );
+    if (!data) return;
+    setNotice({
+      type: 'ok',
+      text: data.message || 'Image updated (local preview only).',
+    });
+  };
+
+  const regenerateDraftImage = async (draft, platform) => {
+    const data = await callContent(
+      'compose-image',
+      { id: draft.id, platforms: [platform] },
+      `image-${draft.id}:${platform}`
+    );
+    if (!data) return;
+    setNotice({
+      type: 'ok',
+      text: `${platform} preview re-rendered locally. Nothing was uploaded.`,
+    });
   };
 
   const filteredItems = items.filter((item) => {
@@ -985,6 +1134,10 @@ export default function ContentWorkflow({
                 ? `Scheduled · ${formatDateTime(selectedDraft.scheduledAt)}`
                 : 'Post preview'
             }
+            imageControls
+            onSwapImage={swapDraftImage}
+            onRegenerateImage={regenerateDraftImage}
+            busy={busy}
           />
         </Box>
       ) : null}
@@ -2475,6 +2628,60 @@ const styles = {
   },
   socialPreviewBlock: {
     minWidth: 0,
+  },
+  imageControlBox: {
+    mt: 2,
+    p: 2,
+    borderRadius: 8,
+    border: '1px solid #e3edef',
+    backgroundColor: '#fff',
+  },
+  imageControlLabel: {
+    display: 'block',
+    fontSize: 0,
+    fontWeight: 700,
+    color: '#0f2a2e',
+    mb: 1,
+  },
+  imageControlRow: {
+    alignItems: 'center',
+    gap: 2,
+    flexWrap: 'wrap',
+  },
+  imageControlSelect: {
+    flex: '1 1 150px',
+    minWidth: 0,
+    border: '1px solid #cfdfe2',
+    borderRadius: 8,
+    px: 2,
+    py: 1,
+    fontSize: 0,
+    backgroundColor: '#fff',
+    color: '#16343a',
+    fontFamily: 'Ubuntu, sans-serif',
+    outline: 'none',
+    '&:focus': { borderColor: '#006D6D' },
+  },
+  imageControlInput: {
+    flex: '1 1 180px',
+    minWidth: 0,
+    border: '1px solid #cfdfe2',
+    borderRadius: 8,
+    px: 2,
+    py: 1,
+    fontSize: 0,
+    backgroundColor: '#fff',
+    color: '#16343a',
+    fontFamily: 'Ubuntu, sans-serif',
+    outline: 'none',
+    '&:focus': { borderColor: '#006D6D' },
+  },
+  imageControlHint: {
+    display: 'block',
+    mt: 2,
+    fontSize: 0,
+    lineHeight: 1.5,
+    color: '#5d7a80',
   },
   socialMediaEmpty: {
     alignItems: 'center',

@@ -372,6 +372,32 @@ async function fetchOwnSite(source) {
     publishedAt: null,
   });
 
+  items.push({
+    title: 'About we2Tech — A technology team you can talk to',
+    url: `${site}/about`,
+    summary:
+      'we2Tech is a Hong Kong-based development team. Small senior teams, short feedback loops and clear written decisions; you talk to the people building the product.',
+    imageUrl: null,
+    publishedAt: null,
+  });
+
+  items.push({
+    title: 'Meet the team — The people who design, build and support your product',
+    url: `${site}/team`,
+    summary: 'The people who design, build and support your product.',
+    imageUrl: null,
+    publishedAt: null,
+  });
+
+  items.push({
+    title: 'FAQ — Frequently asked questions about working with we2Tech',
+    url: `${site}/faq`,
+    summary:
+      'Answers to common questions about scope, cost, timelines, technologies and support for we2Tech app and web development services in Hong Kong.',
+    imageUrl: null,
+    publishedAt: null,
+  });
+
   const seen = new Set();
   return items
     .filter((item) => {

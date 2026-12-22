@@ -1254,6 +1254,32 @@ export function deleteDraft(id) {
   return { deletedId: id, state: getContentState() };
 }
 
+const POST_CTA_EN = 'DM "PROJECT"';
+const POST_CTA_ZH = 'DM「PROJECT」';
+
+function ensureSingleCta(caption, language) {
+  const text = String(caption || '').trim();
+  if (!text) return text;
+  if (/DM\s*[「"'“]?\s*PROJECT/i.test(text)) return text;
+  const cta = language === 'zh-Hant' ? POST_CTA_ZH : POST_CTA_EN;
+  const lines = text.split('\n');
+  const tailPattern =
+    /^((https?:\/\/\S+)|#[\w\u4e00-\u9fff-]+)(\s+((https?:\/\/\S+)|#[\w\u4e00-\u9fff-]+))*$/;
+  let insertAt = lines.length;
+  while (insertAt > 0) {
+    const line = lines[insertAt - 1].trim();
+    if (!line || tailPattern.test(line)) {
+      insertAt -= 1;
+      continue;
+    }
+    break;
+  }
+  const head = lines.slice(0, insertAt).join('\n').trimEnd();
+  const tail = lines.slice(insertAt).join('\n').trim();
+  const withCta = head ? `${head}\n\n${cta}` : cta;
+  return tail ? `${withCta}\n\n${tail}` : withCta;
+}
+
 function languageName(code) {
   if (code === 'zh-Hant') return 'Traditional Chinese (Hong Kong style, 繁體中文)';
   if (code === 'zh-CN') return 'Simplified Chinese (简体中文)';
@@ -1372,6 +1398,8 @@ Write original social posts from a supplied source item. You must:
 - Never invent facts, figures, dates, quotes, reviews, clients, project results or technical claims.
 - Never claim we2Tech built the source product or worked with the source company.
 - Keep a grounded, practical tone for Hong Kong business owners and product teams.
+- End every caption with exactly one call to action: DM「PROJECT」 (for English captions write DM "PROJECT"). Put it at the end of the main copy, before any source URL or hashtags.
+- Use that single CTA only. Do not add any other call to action, email address, phone number or website CTA.
 - Follow the requested output language and platform limits exactly.
 Return a single JSON object and nothing else.`;
 
@@ -1384,18 +1412,24 @@ Summary: ${source.summary || '(no summary supplied — rely only on the title, d
 
 PLATFORM REQUIREMENTS
 1. instagram — language: ${languageName(languages.instagram || 'en')}
-   - 2-4 short sentences for an image caption.
+   - 2-4 short sentences or short points of original insight for an image caption.
+   - End the main copy with the single CTA (${languages.instagram === 'zh-Hant' ? 'DM「PROJECT」' : 'DM "PROJECT"'}).
    - Include 3-5 relevant hashtags at the end.
    - Do not put a raw URL in the caption.
+   - Do not add any other CTA, email or website CTA.
    - Maximum 600 characters.
 2. threads — language: Traditional Chinese (Hong Kong style, 繁體中文)
-   - 1-2 short sentences: a concise opinion, practical takeaway or question.
+   - 1-2 short sentences: a concise opinion or practical takeaway, plus an interactive question for readers.
    - Conversational and specific, not an article summary.
+   - End the main copy with the single CTA: DM「PROJECT」.
    - Put the source URL on its own line at the end, then up to 2 short hashtags.
+   - Do not add any other CTA, email or website CTA.
    - Maximum 480 characters.
 3. linkedin — language: ${languageName(languages.linkedin || 'en')}
-   - 3 short paragraphs: a professional insight, what it means for Hong Kong businesses, and a discussion question or call to action.
+   - 3 short paragraphs: a professional insight, what it means for Hong Kong businesses, and a practical takeaway.
+   - End the main copy with the single CTA (${languages.linkedin === 'zh-Hant' ? 'DM「PROJECT」' : 'DM "PROJECT"'}).
    - Include the source URL and 3-5 relevant hashtags at the end.
+   - Do not add any other CTA, email or website CTA.
    - Maximum 1200 characters.
 
 IMAGE COPY (printed on our branded post images)
@@ -1427,9 +1461,15 @@ Return JSON with exactly these string keys: instagram, threads, linkedin, imageT
     maxTokens: 1800,
   });
   const captions = {
-    instagram: cleanString(data.instagram, 2200).trim(),
-    threads: cleanString(data.threads, 500).trim(),
-    linkedin: cleanString(data.linkedin, 3000).trim(),
+    instagram: ensureSingleCta(
+      cleanString(data.instagram, 2200).trim(),
+      languages.instagram || 'en'
+    ),
+    threads: ensureSingleCta(cleanString(data.threads, 500).trim(), 'zh-Hant'),
+    linkedin: ensureSingleCta(
+      cleanString(data.linkedin, 3000).trim(),
+      languages.linkedin || 'en'
+    ),
   };
   if (!captions.instagram || !captions.threads || !captions.linkedin) {
     throw new Error('DeepSeek returned incomplete captions — try again');
@@ -1737,6 +1777,43 @@ export async function composeDraftImage(id, { upload = false, platforms } = {}) 
     imageSpecs: IMAGE_SPECS,
     uploaded: Boolean(upload),
     state: getContentState(),
+  };
+}
+
+export async function swapDraftImage(id, { platform, imageUrl } = {}) {
+  const key = String(platform || '').toLowerCase();
+  if (!PLATFORM_KEYS.includes(key)) {
+    throw new Error('Choose a platform image to change');
+  }
+  const store = readContent();
+  const draft = requireDraft(store, id);
+  if (draft.status === 'published') {
+    throw new Error('Published drafts are locked');
+  }
+  if (draft.results && draft.results[key] && draft.results[key].ok) {
+    throw new Error(`${PLATFORM_LABELS[key]} has already been published and cannot be changed`);
+  }
+  const value = cleanString(imageUrl, 1000).trim();
+  if (value && !validHttpUrl(value)) {
+    throw new Error('Image URL must be public http(s)');
+  }
+  draft.platformSourceImages = {
+    ...(draft.platformSourceImages || {}),
+    [key]: value,
+  };
+  // Image swap is the manual preview check step: keep approval state so a
+  // prepared/scheduled post can still publish after the image is corrected.
+  draft.updatedAt = nowIso();
+  const nextStore = {
+    ...store,
+    drafts: (store.drafts || []).map((item) => (item.id === id ? draft : item)),
+  };
+  writeContent(nextStore);
+  const composed = await composeDraftImage(id, { upload: false, platforms: [key] });
+  return {
+    ...composed,
+    swappedPlatform: key,
+    message: `${PLATFORM_LABELS[key]} image updated (local preview only).`,
   };
 }
 

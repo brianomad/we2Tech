@@ -162,19 +162,21 @@ systemd user units are in `scripts/ubuntu/`:
 - `we2tech-console.service` — Next production server on port `3130`
 - `we2tech-console-worker.service` — one-shot worker call (publishes due scheduled drafts)
 - `we2tech-console-worker.timer` — runs the worker every minute
-- `we2tech-console-auto.service` / `.timer` — runs the full auto content pilot every 15 minutes
+- `we2tech-console-auto.service` / `.timer` — runs the full auto content pilot every 5 minutes (prepares at the slot; publishes each platform at its own staged time)
 
 ### 6. Fully automatic content pilot (`CONSOLE_AUTO_ENABLED=true`)
 `scripts/console-auto-worker.js` → `POST /api/console/auto` → `src/lib/console/auto.js`. Each pipeline run (`runAutoPipeline`):
-1. Weekly slots: when `CONSOLE_AUTO_SLOTS` is set (e.g. `1,3,5@10:00` HKT = Mon/Wed/Fri 10:00), only runs during a slot grace window (`CONSOLE_AUTO_SLOT_GRACE_MINUTES`, default 120) and enforces `CONSOLE_AUTO_MAX_PER_WEEK` (default 3 rolling days limit when set). Otherwise returns `skipped: off-slot|slot-done|weekly-limit` with `nextEligibleAt`.
-   - Theme by weekday HKT: **Mon = project** (own project/case candidates preferred), **Wed = insight** (news/AI/cloud non-own sources preferred), **Fri = tip** (own services/blog/how-to candidates preferred). Theme is passed to `createDraft` and stored in `draft.imageCopy.theme`; DeepSeek rewrite preserves it.
-2. Also enforces `CONSOLE_AUTO_MIN_INTERVAL_HOURS` (default **12h**) since the most recent successful platform publish; otherwise returns `skipped: interval` with `nextEligibleAt`.
-2. Refreshes all enabled sources at most every `CONSOLE_AUTO_FETCH_MINUTES` (default 60) and dedupes.
-3. Ranks unused candidates by source priority, relevance keywords, recency, article image availability and summary length; excludes negative/off-topic keywords (movie, gift guide, celebrity, etc.).
-4. Creates a draft → DeepSeek rewrite (Threads always Traditional Chinese + image kicker/headline/service line/Threads prompt) → three per-platform branded images (IG 1080×1350, Threads 1080×1080, LinkedIn 1200×627) on the unified `#073B40` / `#FFC440` brand system compose + Cloudinary upload.
-5. Enables only currently connected platforms with captions, approves, and publishes immediately with history `triggeredBy: 'auto'`, using each platform's own image URL.
-6. If an item has no usable article image, it is recorded in `meta.autoSkipped` and the next candidate is tried (up to 3). Transient failures (DeepSeek/Cloudinary/network) abort the run without marking the item skipped, so the next timer run retries it. Publish failures keep the draft in `partial`/`failed` for manual retry and do not retry automatically.
-7. Writes `meta.auto` (`lastCheckAt`, `lastResult`, `nextEligibleAt`, `lastError`, `fetchResults`) shown in the Queue tab.
+1. Weekly prep slots: when `CONSOLE_AUTO_SLOTS` is set (e.g. `1,3,5@09:00` HKT = Mon/Wed/Fri 09:00), the draft is prepared during a slot grace window (`CONSOLE_AUTO_SLOT_GRACE_MINUTES`, default 120) and `CONSOLE_AUTO_MAX_PER_WEEK` (default 3 rolling days limit when set) is enforced. Otherwise returns `skipped: off-slot|slot-done|weekly-limit` with `nextEligibleAt`.
+   - Theme by weekday HKT: **Mon = project** (own project/case only; falls back to a rotating own team/process post from `https://we2tech.pro/about` so Monday never skips), **Wed = insight** (RSS tech news only; own site excluded), **Fri = tip** (own FAQ / services / blog first, then how-to/guide articles). Theme is passed to `createDraft` and stored in `draft.imageCopy.theme`; DeepSeek rewrite preserves it.
+   - Platform publish times: `CONSOLE_AUTO_PLATFORM_TIMES` (e.g. `linkedin@09:30,instagram@12:30,threads@12:30` HKT) stages the approved auto draft: each connected platform publishes at its own time via `publishDraft`, and the draft stays `partial` until all enabled platforms succeed. If a platform fails it retries up to 3 times within the slot grace window. The timer must run frequently (repo unit: every 5 minutes).
+2. Also enforces `CONSOLE_AUTO_MIN_INTERVAL_HOURS` (default **12h**) since the most recent successful platform publish before preparing a new post; otherwise returns `skipped: interval` with `nextEligibleAt`.
+3. Refreshes all enabled sources at most every `CONSOLE_AUTO_FETCH_MINUTES` (default 60) and dedupes.
+4. Ranks unused candidates by source priority, relevance keywords, recency, article image availability and summary length; excludes negative/off-topic keywords (movie, gift guide, celebrity, etc.).
+5. Creates a draft → DeepSeek rewrite (Threads always Traditional Chinese; every caption ends with the single CTA `DM「PROJECT」` / `DM "PROJECT"`; Threads = 1–2 句觀點 + 互動提問, IG = short points + hashtags, LinkedIn = professional insight + source link + hashtags) → three per-platform branded local previews (IG 1080×1350, Threads 1080×1080, LinkedIn 1200×627) with no Cloudinary upload yet.
+6. Enables only currently connected platforms with captions, approves, records staged publish times, then publishes each platform when due (Cloudinary upload happens inside `publishDraft` at that moment), with history `triggeredBy: 'auto'`.
+7. If an item has no usable article image, it is recorded in `meta.autoSkipped` and the next candidate is tried (up to 3). Transient prep failures (DeepSeek/network) abort the run without marking the item skipped, so the next timer run retries it. Publish failures keep the draft in `partial`/`failed` (retried up to 3 times within grace).
+8. Writes `meta.auto` (`lastCheckAt`, `lastPrepared`, `lastResult`, `nextEligibleAt`, `lastError`, `fetchResults`) shown in the Queue tab.
+9. Drafts tab preview cards have a compact per-platform **image check** control: swap to an article candidate / custom URL, or regenerate the preview. Swaps render local previews only, upload nothing, and keep the current approval/schedule so a prepared auto post can still publish after the image is corrected.
 
 Environment:
 ```bash
@@ -183,6 +185,8 @@ CONSOLE_AUTO_MIN_INTERVAL_HOURS=12
 CONSOLE_AUTO_FETCH_MINUTES=60
 CONSOLE_AUTO_MAX_AGE_HOURS=168
 CONSOLE_AUTO_SOURCE_IDS=          # empty = all enabled sources; or comma-separated source ids
+CONSOLE_AUTO_SLOTS=1,3,5@09:00
+CONSOLE_AUTO_PLATFORM_TIMES=linkedin@09:30,instagram@12:30,threads@12:30
 ```
 Test dry run (creates draft + rewrite + image, no approve/publish):
 ```bash
@@ -223,6 +227,8 @@ On the Ubuntu `.env.local` add:
 CONSOLE_AUTO_ENABLED=true
 CONSOLE_AUTO_MIN_INTERVAL_HOURS=12
 CONSOLE_AUTO_FETCH_MINUTES=60
+CONSOLE_AUTO_SLOTS=1,3,5@09:00
+CONSOLE_AUTO_PLATFORM_TIMES=linkedin@09:30,instagram@12:30,threads@12:30
 ```
 Access the private console at **`http://brian-ubuntu.local:3130/console`** (LAN) or `http://100.82.173.18:3130/console` (Tailscale). It is not deployed to Vercel and returns 404 on the public domain or any unlisted Host header.
 
