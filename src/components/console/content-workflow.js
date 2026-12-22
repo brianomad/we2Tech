@@ -736,7 +736,7 @@ export default function ContentWorkflow({
     if (!draft) return;
     setSelectedDraftId(draft.id);
     syncEditorFromDraft(draft);
-    setEditorPreviewOpen(false);
+    setEditorPreviewOpen(true);
     setNotice(null);
   };
 
