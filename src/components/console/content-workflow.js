@@ -222,30 +222,46 @@ function draftPreviewImageUrl(draft, platform) {
 function CaptionText({ text, prefix, sx }) {
   const value = String(text || '').trim();
   if (!value) return <Text sx={sx}>(empty caption)</Text>;
-  const parts = value.split(/(https?:\/\/[^\s]+|#[\w\u4e00-\u9fff-]+)/g);
+  const renderInline = (chunk) => {
+    const parts = chunk.split(/(https?:\/\/[^\s]+|#[\w\u4e00-\u9fff-]+)/g);
+    return parts.map((part, index) => {
+      if (/^https?:\/\//.test(part)) {
+        return (
+          <Box as="span" key={index} sx={styles.captionLink}>
+            {part}
+          </Box>
+        );
+      }
+      if (/^#/.test(part)) {
+        return (
+          <Box as="span" key={index} sx={styles.captionTag}>
+            {part}
+          </Box>
+        );
+      }
+      return <span key={index}>{part}</span>;
+    });
+  };
+  const paragraphs = value.split(/\n{2,}/);
   return (
     <Box sx={sx}>
-      {prefix ? (
-        <Box as="span" sx={styles.captionStrong}>
-          {prefix}{' '}
-        </Box>
-      ) : null}
-      {parts.map((part, index) => {
-        if (/^https?:\/\//.test(part)) {
-          return (
-            <Box as="span" key={index} sx={styles.captionLink}>
-              {part}
-            </Box>
-          );
-        }
-        if (/^#/.test(part)) {
-          return (
-            <Box as="span" key={index} sx={styles.captionTag}>
-              {part}
-            </Box>
-          );
-        }
-        return <span key={index}>{part}</span>;
+      {paragraphs.map((paragraph, pIndex) => {
+        const lines = paragraph.split(/\n/);
+        return (
+          <Box key={pIndex} sx={{ marginTop: pIndex ? '0.75em' : 0 }}>
+            {lines.map((line, lIndex) => (
+              <Box as="span" key={lIndex}>
+                {lIndex > 0 ? <br /> : null}
+                {pIndex === 0 && lIndex === 0 && prefix ? (
+                  <Box as="span" sx={styles.captionStrong}>
+                    {prefix}{' '}
+                  </Box>
+                ) : null}
+                {renderInline(line)}
+              </Box>
+            ))}
+          </Box>
+        );
       })}
     </Box>
   );
