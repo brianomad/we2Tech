@@ -297,6 +297,7 @@ function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
         <Text sx={styles.postPreviewBadge}>{previewBadge}</Text>
       </Flex>
       {!shown.length ? <Text sx={styles.empty}>No platform is enabled yet.</Text> : null}
+      <Box sx={styles.socialPreviewGrid}>
       {shown.map((platform) => {
         const image = imageFor(platform);
         const caption = String(caps[platform] || '').trim();
@@ -454,6 +455,7 @@ function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
           </Box>
         );
       })}
+      </Box>
     </Box>
   );
 }
@@ -489,7 +491,7 @@ export default function ContentWorkflow({
   });
   const [draftFilter, setDraftFilter] = useState('all');
   const [queueBusy, setQueueBusy] = useState('');
-  const [editorPreviewOpen, setEditorPreviewOpen] = useState(false);
+  const [editorPreviewOpen, setEditorPreviewOpen] = useState(true);
   const [queuePreviewId, setQueuePreviewId] = useState('');
   const [imagePreviewPlatform, setImagePreviewPlatform] = useState('instagram');
   const onCountsRef = useRef(onCounts);
@@ -1729,6 +1731,29 @@ export default function ContentWorkflow({
     );
   };
 
+  const selectedPreviewImageUrls = () => {
+    const urls = {};
+    if (!selectedDraft || !editor) return urls;
+    PLATFORM_ORDER.forEach((platform) => {
+      const platformSource =
+        (editor.platformSourceImages && editor.platformSourceImages[platform]) ||
+        editor.articleImageUrl ||
+        '';
+      const generated = selectedDraft.platformImages && selectedDraft.platformImages[platform];
+      const generatedSource = generated && generated.sourceUrl ? generated.sourceUrl : '';
+      if (editor.imageUrl) {
+        urls[platform] = editor.imageUrl;
+      } else if (generatedSource !== platformSource) {
+        urls[platform] = platformSource;
+      } else if ((editor.articleImageUrl || '') !== (selectedDraft.articleImageUrl || '')) {
+        urls[platform] = editor.articleImageUrl || '';
+      } else {
+        urls[platform] = draftPreviewImageUrl(selectedDraft, platform);
+      }
+    });
+    return urls;
+  };
+
   const renderDraftEditor = () => {
     if (!selectedDraft || !editor) {
       return (
@@ -1744,24 +1769,6 @@ export default function ContentWorkflow({
     const hasResults = PLATFORM_ORDER.some((platform) => results[platform]);
     const isPartialOrFailed =
       selectedDraft.status === 'partial' || selectedDraft.status === 'failed';
-    const previewImageUrls = {};
-    PLATFORM_ORDER.forEach((platform) => {
-      const platformSource =
-        (editor.platformSourceImages && editor.platformSourceImages[platform]) ||
-        editor.articleImageUrl ||
-        '';
-      const generated = selectedDraft.platformImages && selectedDraft.platformImages[platform];
-      const generatedSource = generated && generated.sourceUrl ? generated.sourceUrl : '';
-      if (editor.imageUrl) {
-        previewImageUrls[platform] = editor.imageUrl;
-      } else if (generatedSource !== platformSource) {
-        previewImageUrls[platform] = platformSource;
-      } else if ((editor.articleImageUrl || '') !== (selectedDraft.articleImageUrl || '')) {
-        previewImageUrls[platform] = editor.articleImageUrl || '';
-      } else {
-        previewImageUrls[platform] = draftPreviewImageUrl(selectedDraft, platform);
-      }
-    });
     return (
       <Box sx={styles.editorColumn}>
         <Box sx={styles.card}>
@@ -1823,25 +1830,6 @@ export default function ContentWorkflow({
               </button>
             </Flex>
           </Flex>
-
-          {editorPreviewOpen ? (
-            <Box sx={styles.editorSection}>
-              <Text sx={styles.sectionLabel}>
-                <FaEye /> Post preview
-              </Text>
-              <DraftPreview
-                draft={selectedDraft}
-                captions={editor.captions}
-                platforms={editor.platforms}
-                imageUrls={previewImageUrls}
-                label={
-                  selectedDraft.scheduledAt
-                    ? `Scheduled · ${formatDateTime(selectedDraft.scheduledAt)}`
-                    : 'Post preview'
-                }
-              />
-            </Box>
-          ) : null}
 
           {renderImageSection()}
 
@@ -2238,6 +2226,34 @@ export default function ContentWorkflow({
         </Box>
         {renderDraftEditor()}
       </Grid>
+
+      {editorPreviewOpen && selectedDraft && editor ? (
+        <Box sx={{ ...styles.card, mt: 4 }}>
+          <Flex sx={styles.sectionHead}>
+            <Box>
+              <Text sx={styles.sectionLabel}>
+                <FaEye /> Social post previews — 3 platforms
+              </Text>
+              <Text as="p" sx={styles.hintTight}>
+                Each platform is shown separately as its own complete post: header, image, full
+                caption and action bar. Instagram &amp; LinkedIn use English image copy; Threads
+                uses Traditional Chinese.
+              </Text>
+            </Box>
+          </Flex>
+          <DraftPreview
+            draft={selectedDraft}
+            captions={editor.captions}
+            platforms={editor.platforms}
+            imageUrls={selectedPreviewImageUrls()}
+            label={
+              selectedDraft.scheduledAt
+                ? `Scheduled · ${formatDateTime(selectedDraft.scheduledAt)}`
+                : 'Post preview'
+            }
+          />
+        </Box>
+      ) : null}
     </Box>
   );
 
@@ -3716,10 +3732,15 @@ const styles = {
     fontSize: 0,
     color: '#5d7a80',
   },
-  socialPreviewBlock: {
+  socialPreviewGrid: {
+    display: 'grid',
+    gridTemplateColumns: ['1fr', null, 'repeat(3, minmax(0, 1fr))'],
+    gap: 4,
+    alignItems: 'start',
     mt: 3,
-    pt: 3,
-    borderTop: '1px solid #e3edef',
+  },
+  socialPreviewBlock: {
+    minWidth: 0,
   },
   socialMediaEmpty: {
     alignItems: 'center',
