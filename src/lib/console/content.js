@@ -91,6 +91,28 @@ function clampHeadline(value, maxVisible = 28) {
   return out.trim();
 }
 
+const BRAND_IMAGE_VERSION = 'unified-v3';
+
+function getPlatformSourceImageUrl(draft, platform) {
+  const value = draft && draft.platformSourceImages && draft.platformSourceImages[platform];
+  if (value && validHttpUrl(value)) return String(value).trim();
+  return (draft && draft.articleImageUrl) || '';
+}
+
+function imageInputKey(platform, sourceUrl, copy) {
+  const payload = [
+    BRAND_IMAGE_VERSION,
+    platform,
+    sourceUrl || '',
+    copy.kicker || '',
+    copy.headline || '',
+    copy.serviceLine || '',
+    copy.threadsPrompt || '',
+    copy.topicIcon || 'general',
+  ].join('|');
+  return crypto.createHash('sha1').update(payload).digest('hex');
+}
+
 function effectiveImageCopy(draft) {
   const stored = (draft && draft.imageCopy) || {};
   const source = (draft && draft.source) || {};
@@ -453,6 +475,19 @@ function imageCandidateKey(url) {
   }
 }
 
+function hammingDistanceHex(a, b) {
+  if (!a || !b || a.length !== b.length) return 999;
+  let distance = 0;
+  for (let i = 0; i < a.length; i += 1) {
+    const x = parseInt(a[i], 16) ^ parseInt(b[i], 16);
+    if (x & 1) distance += 1;
+    if (x & 2) distance += 1;
+    if (x & 4) distance += 1;
+    if (x & 8) distance += 1;
+  }
+  return distance;
+}
+
 function pickOwnFallbackImage(source) {
   const text = `${(source && source.title) || ''} ${(source && source.summary) || ''} ${
     (source && source.category) || ''
@@ -550,6 +585,7 @@ async function selectImageCandidates(rawCandidates, source) {
           height,
           size: entry.buffer.length,
           format,
+          dhash: info.dhash || '',
           fallback: false,
         };
         const scored = scoreImageCandidate(candidate, context);
@@ -562,11 +598,25 @@ async function selectImageCandidates(rawCandidates, source) {
         return b.width * b.height - a.width * a.height;
       });
       if (passing.length) {
-        return {
-          candidates: passing.slice(0, IMAGE_CANDIDATE_RULES.maxStored),
-          bestUrl: passing[0].url,
-          isFallback: false,
-        };
+        const unique = [];
+        const seenHashes = [];
+        for (const candidate of passing) {
+          if (
+            candidate.dhash &&
+            seenHashes.some((hash) => hammingDistanceHex(hash, candidate.dhash) <= 8)
+          ) {
+            continue;
+          }
+          if (candidate.dhash) seenHashes.push(candidate.dhash);
+          unique.push(candidate);
+        }
+        if (unique.length) {
+          return {
+            candidates: unique.slice(0, IMAGE_CANDIDATE_RULES.maxStored),
+            bestUrl: unique[0].url,
+            isFallback: false,
+          };
+        }
       }
     } finally {
       downloads.forEach((entry) => {
@@ -853,6 +903,14 @@ export async function createDraft({ itemId, manual } = {}) {
   const selection = await selectImageCandidates(rawCandidates, sourceData);
   const articleImageUrl = selection.bestUrl || null;
   if (articleImageUrl) sourceData.imageUrl = articleImageUrl;
+  const candidateUrls = (selection.candidates || [])
+    .map((candidate) => candidate.url)
+    .filter(Boolean);
+  const platformSourceImages = {
+    instagram: candidateUrls[0] || articleImageUrl || '',
+    threads: candidateUrls[1] || candidateUrls[0] || articleImageUrl || '',
+    linkedin: candidateUrls[2] || candidateUrls[1] || candidateUrls[0] || articleImageUrl || '',
+  };
 
   const createdAt = nowIso();
   const draft = {
@@ -864,6 +922,7 @@ export async function createDraft({ itemId, manual } = {}) {
     articleImageUrl,
     imageCandidates: selection.candidates,
     imageFallback: Boolean(selection.isFallback),
+    platformSourceImages,
     imageUrl: '',
     localImageFile: null,
     composedImageUrl: null,
@@ -907,6 +966,7 @@ export function updateDraft(id, patch = {}) {
   next.languages = { ...(draft.languages || { instagram: 'en', threads: 'zh-Hant', linkedin: 'en' }) };
   next.platforms = { ...(draft.platforms || { instagram: true, threads: true, linkedin: true }) };
   next.imageCopy = { ...DEFAULT_IMAGE_COPY, ...(draft.imageCopy || {}) };
+  next.platformSourceImages = { ...(draft.platformSourceImages || {}) };
 
   const contentSnapshot = (value) =>
     JSON.stringify({
@@ -915,9 +975,25 @@ export function updateDraft(id, patch = {}) {
       platforms: value.platforms || {},
       imageCopy: value.imageCopy || {},
       articleImageUrl: value.articleImageUrl || '',
+      platformSourceImages: value.platformSourceImages || {},
       imageUrl: value.imageUrl || '',
     });
+  const imageInputSnapshot = (value) =>
+    JSON.stringify({
+      imageCopy: value.imageCopy || {},
+      articleImageUrl: value.articleImageUrl || '',
+      platformSourceImages: value.platformSourceImages || {},
+      imageUrl: value.imageUrl || '',
+    });
+  const clearGeneratedImages = (target) => {
+    target.composedImageUrl = null;
+    target.localImageFile = null;
+    target.composedAt = null;
+    target.imageSourceUrl = null;
+    target.platformImages = {};
+  };
   const beforeContent = contentSnapshot(next);
+  const beforeImageInputs = imageInputSnapshot(next);
 
   if (patch.captions && typeof patch.captions === 'object') {
     PLATFORM_KEYS.forEach((platform) => {
@@ -947,14 +1023,18 @@ export function updateDraft(id, patch = {}) {
   if (patch.articleImageUrl !== undefined) {
     const value = cleanString(patch.articleImageUrl, 1000).trim();
     if (value && !validHttpUrl(value)) throw new Error('Article image URL must be http(s)');
-    if (value !== (draft.articleImageUrl || '')) {
-      next.articleImageUrl = value || null;
-      next.composedImageUrl = null;
-      next.localImageFile = null;
-      next.composedAt = null;
-      next.imageSourceUrl = null;
-      next.platformImages = {};
-    }
+    next.articleImageUrl = value || null;
+  }
+
+  if (patch.platformSourceImages && typeof patch.platformSourceImages === 'object') {
+    PLATFORM_KEYS.forEach((platform) => {
+      if (patch.platformSourceImages[platform] === undefined) return;
+      const value = cleanString(patch.platformSourceImages[platform], 1000).trim();
+      if (value && !validHttpUrl(value)) {
+        throw new Error(`${PLATFORM_LABELS[platform]} image URL must be http(s)`);
+      }
+      next.platformSourceImages[platform] = value;
+    });
   }
 
   if (patch.imageCopy && typeof patch.imageCopy === 'object') {
@@ -986,6 +1066,8 @@ export function updateDraft(id, patch = {}) {
 
   const afterContent = contentSnapshot(next);
   const contentChanged = beforeContent !== afterContent;
+  const imageInputsChanged = beforeImageInputs !== imageInputSnapshot(next);
+  if (imageInputsChanged) clearGeneratedImages(next);
 
   if (contentChanged) {
     next.approved = false;
@@ -1372,7 +1454,7 @@ async function runComposeScript(inputPath, outputPath, platform, copy, noImage) 
   }
 }
 
-export async function composeDraftImage(id, { upload = true, platforms } = {}) {
+export async function composeDraftImage(id, { upload = false, platforms } = {}) {
   let store = readContent();
   let draft = requireDraft(store, id);
   if (draft.status === 'published') {
@@ -1385,12 +1467,11 @@ export async function composeDraftImage(id, { upload = true, platforms } = {}) {
     throw new Error('Choose at least one platform image to compose');
   }
 
-  let sourceImage = draft.articleImageUrl || '';
-  if (!sourceImage && draft.source && draft.source.url) {
+  // Legacy fallback for older drafts without a stored article image.
+  if (!draft.articleImageUrl && draft.source && draft.source.url) {
     const preview = await fetchArticlePreview(draft.source.url);
     if (preview && preview.imageUrl) {
-      sourceImage = preview.imageUrl;
-      draft.articleImageUrl = sourceImage;
+      draft.articleImageUrl = preview.imageUrl;
       draft.updatedAt = nowIso();
       store.drafts = (store.drafts || []).map((item) => (item.id === id ? draft : item));
       writeContent(store);
@@ -1400,29 +1481,28 @@ export async function composeDraftImage(id, { upload = true, platforms } = {}) {
   ensureMediaDir();
   const copy = effectiveImageCopy(draft);
   const safeId = draft.id.replace(/[^a-zA-Z0-9_-]/g, '_');
-  let noImage = !sourceImage;
-  let imageBuffer = null;
-  let sourceWarning = null;
-  if (!noImage) {
-    try {
-      imageBuffer = await downloadImage(sourceImage);
-    } catch (err) {
-      noImage = true;
-      sourceWarning =
-        (err && err.message) || 'Article image could not be downloaded';
-    }
-  }
-  const inputPath = noImage ? null : path.join(MEDIA_DIR, `${safeId}.source`);
-  if (!noImage) fs.writeFileSync(inputPath, imageBuffer, { mode: 0o600 });
-
   const outputs = {};
   const warnings = [];
-  if (noImage && sourceWarning) {
-    warnings.push(`Brand text card used: ${sourceWarning}`);
-  }
-  try {
-    for (const platform of requestedPlatforms) {
-      const spec = IMAGE_SPECS[platform];
+
+  for (const platform of requestedPlatforms) {
+    const spec = IMAGE_SPECS[platform];
+    const sourceUrl = getPlatformSourceImageUrl(draft, platform) || '';
+    const inputKey = imageInputKey(platform, sourceUrl, copy);
+    let noImage = !sourceUrl;
+    let inputPath = null;
+    if (!noImage) {
+      try {
+        const buffer = await downloadImage(sourceUrl);
+        inputPath = path.join(MEDIA_DIR, `${safeId}-${platform}.source`);
+        fs.writeFileSync(inputPath, buffer, { mode: 0o600 });
+      } catch (err) {
+        noImage = true;
+        const message = (err && err.message) || 'Article image could not be downloaded';
+        warnings.push(`${platform}: brand text card used (${message})`);
+      }
+    }
+
+    try {
       const outputFile = `${safeId}-${platform}.jpg`;
       const outputPath = path.join(MEDIA_DIR, outputFile);
       await runComposeScript(inputPath, outputPath, platform, copy, noImage);
@@ -1443,17 +1523,19 @@ export async function composeDraftImage(id, { upload = true, platforms } = {}) {
         composedAt: nowIso(),
         width: spec.width,
         height: spec.height,
-        sourceUrl: noImage ? null : sourceImage,
+        sourceUrl: noImage ? null : sourceUrl,
         noImage,
+        inputKey,
+        uploadedAt: publicUrl ? nowIso() : null,
         uploadError,
       };
-    }
-  } finally {
-    if (inputPath) {
-      try {
-        fs.unlinkSync(inputPath);
-      } catch (err) {
-        // ignore temp cleanup failure
+    } finally {
+      if (inputPath) {
+        try {
+          fs.unlinkSync(inputPath);
+        } catch (err) {
+          // ignore temp cleanup failure
+        }
       }
     }
   }
@@ -1461,7 +1543,6 @@ export async function composeDraftImage(id, { upload = true, platforms } = {}) {
   // Re-read so edits made while the images were rendering are not lost.
   store = readContent();
   draft = requireDraft(store, id);
-  draft.articleImageUrl = draft.articleImageUrl || sourceImage;
   const currentCopy = draft.imageCopy || {};
   draft.imageCopy = {
     kicker: cleanOneLine(currentCopy.kicker, 20) || copy.kicker,
@@ -1481,9 +1562,8 @@ export async function composeDraftImage(id, { upload = true, platforms } = {}) {
   if (firstImage && firstImage.file) {
     draft.localImageFile = firstImage.file;
     draft.composedAt = firstImage.composedAt;
-    draft.imageSourceUrl = noImage ? null : sourceImage;
-    if (firstImage.url) draft.composedImageUrl = firstImage.url;
-    else if (!draft.composedImageUrl) draft.composedImageUrl = null;
+    draft.imageSourceUrl = firstImage.sourceUrl || null;
+    draft.composedImageUrl = firstImage.url || null;
   }
   draft.updatedAt = nowIso();
   store.drafts = (store.drafts || []).map((item) => (item.id === id ? draft : item));
@@ -1511,60 +1591,96 @@ export async function composeDraftImage(id, { upload = true, platforms } = {}) {
     publicUrls,
     warning,
     imageSpecs: IMAGE_SPECS,
+    uploaded: Boolean(upload),
     state: getContentState(),
   };
 }
 
 async function ensurePublishImages(id, selected) {
-  let store = readContent();
-  let draft = requireDraft(store, id);
+  let draft = requireDraft(readContent(), id);
   const override = draft.imageUrl && validHttpUrl(draft.imageUrl) ? draft.imageUrl : null;
   if (override) {
     const images = {};
     selected.forEach((platform) => {
       images[platform] = override;
     });
-    return { draft, images, imageError: null };
+    return { draft, images, imageError: null, missingImageOnly: false };
   }
 
-  const existing = draft.platformImages || {};
-  const missing = selected.filter(
-    (platform) => !(existing[platform] && existing[platform].url)
-  );
-  let warning = null;
-  let fatalError = null;
-  let missingImageError = null;
+  const copy = effectiveImageCopy(draft);
+  const images = {};
+  const missing = [];
+  const warnings = [];
+
+  for (const platform of selected) {
+    const sourceUrl = getPlatformSourceImageUrl(draft, platform) || '';
+    const key = imageInputKey(platform, sourceUrl, copy);
+    const existing = draft.platformImages && draft.platformImages[platform];
+
+    if (existing && existing.url && existing.inputKey === key) {
+      images[platform] = existing.url;
+      continue;
+    }
+
+    if (existing && existing.file && existing.inputKey === key) {
+      const filePath = path.join(MEDIA_DIR, path.basename(existing.file));
+      if (fs.existsSync(filePath)) {
+        try {
+          const url = await uploadToCloudinary(filePath, `${draft.id}-${platform}`);
+          const freshStore = readContent();
+          const freshDraft = requireDraft(freshStore, id);
+          freshDraft.platformImages = {
+            ...(freshDraft.platformImages || {}),
+            [platform]: {
+              ...existing,
+              url,
+              uploadedAt: nowIso(),
+              uploadError: null,
+            },
+          };
+          if (platform === 'instagram') freshDraft.composedImageUrl = url;
+          freshDraft.updatedAt = nowIso();
+          freshStore.drafts = (freshStore.drafts || []).map((item) =>
+            item.id === id ? freshDraft : item
+          );
+          writeContent(freshStore);
+          draft = freshDraft;
+          images[platform] = url;
+          continue;
+        } catch (err) {
+          const message = (err && err.message) || 'Cloudinary upload failed';
+          warnings.push(`${platform}: ${message}`);
+          images[platform] = null;
+          continue;
+        }
+      }
+    }
+
+    missing.push(platform);
+  }
 
   if (missing.length) {
     try {
       const composed = await composeDraftImage(id, { upload: true, platforms: missing });
       draft = composed.draft;
-      warning = composed.warning || null;
+      if (composed.warning) warnings.push(composed.warning);
+      missing.forEach((platform) => {
+        const image = draft.platformImages && draft.platformImages[platform];
+        images[platform] = (image && image.url) || null;
+      });
     } catch (err) {
-      const message = (err && err.message) || 'Branded image creation failed';
-      if (/no article image/i.test(message)) missingImageError = message;
-      else fatalError = message;
+      warnings.push((err && err.message) || 'Branded image creation failed');
+      missing.forEach((platform) => {
+        if (!images[platform]) images[platform] = null;
+      });
     }
   }
-
-  const latest = readContent();
-  draft = requireDraft(latest, id);
-  const hasAnyPlatformImages = Object.keys(draft.platformImages || {}).length > 0;
-  const legacyImage =
-    !hasAnyPlatformImages && draft.composedImageUrl && validHttpUrl(draft.composedImageUrl)
-      ? draft.composedImageUrl
-      : null;
-  const images = {};
-  selected.forEach((platform) => {
-    const image = draft.platformImages && draft.platformImages[platform];
-    images[platform] = (image && image.url) || legacyImage || null;
-  });
 
   return {
     draft,
     images,
-    imageError: fatalError || warning || missingImageError || null,
-    missingImageOnly: Boolean(missingImageError && !fatalError && !warning),
+    imageError: warnings.length ? warnings.join('; ') : null,
+    missingImageOnly: false,
   };
 }
 

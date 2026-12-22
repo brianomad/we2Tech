@@ -75,6 +75,13 @@ function editorFromDraft(draft) {
       threadsPrompt: (draft.imageCopy && draft.imageCopy.threadsPrompt) || '',
       topicIcon: (draft.imageCopy && draft.imageCopy.topicIcon) || 'general',
     },
+    platformSourceImages: {
+      instagram:
+        (draft.platformSourceImages && draft.platformSourceImages.instagram) || '',
+      threads: (draft.platformSourceImages && draft.platformSourceImages.threads) || '',
+      linkedin:
+        (draft.platformSourceImages && draft.platformSourceImages.linkedin) || '',
+    },
     imageUrl: draft.imageUrl || '',
     articleImageUrl: draft.articleImageUrl || '',
   };
@@ -427,6 +434,13 @@ export default function ContentWorkflow({
         threadsPrompt: (editor.imageCopy && editor.imageCopy.threadsPrompt) || '',
         topicIcon: (editor.imageCopy && editor.imageCopy.topicIcon) || 'general',
       },
+      platformSourceImages: {
+        instagram:
+          (editor.platformSourceImages && editor.platformSourceImages.instagram) || '',
+        threads: (editor.platformSourceImages && editor.platformSourceImages.threads) || '',
+        linkedin:
+          (editor.platformSourceImages && editor.platformSourceImages.linkedin) || '',
+      },
       imageUrl: editor.imageUrl || '',
       articleImageUrl: editor.articleImageUrl || '',
     });
@@ -475,6 +489,7 @@ export default function ContentWorkflow({
       languages: { ...editor.languages, threads: 'zh-Hant' },
       platforms: { ...editor.platforms },
       imageCopy: { ...(editor.imageCopy || {}) },
+      platformSourceImages: { ...(editor.platformSourceImages || {}) },
       imageUrl: editor.imageUrl || '',
       articleImageUrl: editor.articleImageUrl || '',
     };
@@ -649,20 +664,17 @@ export default function ContentWorkflow({
       if (!res.ok || !data.ok) throw new Error(data.message || 'Image compose failed');
       if (data.state) acceptState(data.state);
       if (data.draft) syncEditorFromDraft(data.draft);
-      const uploadedCount = data.publicUrls
-        ? PLATFORM_ORDER.filter((platform) => data.publicUrls[platform]).length
-        : data.publicUrl
+      const previewCount = data.previewUrls
+        ? PLATFORM_ORDER.filter((platform) => data.previewUrls[platform]).length
+        : data.previewUrl
         ? 1
         : 0;
       if (data.warning) {
-        setNotice({
-          type: 'info',
-          text: `Local previews generated, but some uploads failed: ${data.warning}`,
-        });
+        setNotice({ type: 'info', text: `Local previews generated with notes: ${data.warning}` });
       } else {
         setNotice({
           type: 'ok',
-          text: `Generated ${uploadedCount} platform images: Instagram 1080×1350, Threads 1080×1080, LinkedIn 1200×627 — uploaded for publishing.`,
+          text: `Generated ${previewCount} local platform previews (IG 1080×1350, Threads 1080×1080, LinkedIn 1200×627). Nothing is uploaded to CDN yet — images upload only when the post is published.`,
         });
       }
     } catch (err) {
@@ -1104,13 +1116,26 @@ export default function ContentWorkflow({
     const platformImages = selectedDraft.platformImages || {};
     const candidates = selectedDraft.imageCandidates || [];
     const articleChanged = (editor.articleImageUrl || '') !== (selectedDraft.articleImageUrl || '');
+    const sourceFor = (platform) =>
+      (editor.platformSourceImages && editor.platformSourceImages[platform]) ||
+      editor.articleImageUrl ||
+      '';
+    const sourceForPlatform = sourceFor(imagePreviewPlatform);
+    const activeImage = platformImages[imagePreviewPlatform] || null;
+    const generatedSource = activeImage && activeImage.sourceUrl ? activeImage.sourceUrl : '';
+    const sourceChanged = Boolean(
+      !activeImage || (sourceForPlatform || '') !== (generatedSource || '')
+    );
     const previewFor = (platform) => {
       if (editor.imageUrl) return editor.imageUrl;
-      if (articleChanged) return editor.articleImageUrl || '';
-      return draftPreviewImageUrl(selectedDraft, platform);
+      const image = platformImages[platform];
+      const platformSource = sourceFor(platform);
+      if (platform === imagePreviewPlatform && sourceChanged) return platformSource || '';
+      if (image && (image.file || image.url)) return draftPreviewImageUrl(selectedDraft, platform);
+      if (articleChanged) return editor.articleImageUrl || platformSource;
+      return platformSource || draftPreviewImageUrl(selectedDraft, platform);
     };
     const previewSrc = previewFor(imagePreviewPlatform);
-    const activeImage = platformImages[imagePreviewPlatform] || null;
     const generatedCount = PLATFORM_ORDER.filter(
       (platform) => platformImages[platform] && (platformImages[platform].file || platformImages[platform].url)
     ).length;
@@ -1122,10 +1147,10 @@ export default function ContentWorkflow({
               <FaImage /> Platform images ({generatedCount}/3 generated)
             </Text>
             <Text as="p" sx={styles.hintTight}>
-              Unified we2Tech brand system (#073B40 + #FFC440 + trimmed white logo chip). Each platform gets
-              its own layout from the best related article image: Instagram 1080×1350, Threads 1080×1080,
-              LinkedIn 1200×627. If no suitable image exists, a we2Tech fallback image or pure brand text card
-              is used.
+              Unified we2Tech brand system (#073B40 + #FFC440 + trimmed white logo chip). Each platform uses
+              its own related-image source and layout: Instagram 1080×1350, Threads 1080×1080, LinkedIn
+              1200×627. Generating makes local previews only — images upload to CDN only at publish time.
+              If no suitable image exists, a we2Tech fallback image or pure brand text card is used.
             </Text>
           </Box>
           <button
@@ -1133,7 +1158,7 @@ export default function ContentWorkflow({
             sx={styles.ghostBtn}
             onClick={composeSelected}
             disabled={locked || busy === 'compose'}>
-            <FaImage /> {busy === 'compose' ? 'Generating images…' : 'Generate 3 branded images'}
+            <FaImage /> {busy === 'compose' ? 'Generating previews…' : 'Generate 3 preview images'}
           </button>
         </Flex>
 
@@ -1159,38 +1184,75 @@ export default function ContentWorkflow({
 
         <Box sx={styles.candidateBox}>
           <Text sx={styles.candidateTitle}>
-            Related images{candidates.length ? ` (${candidates.length})` : ''} — auto-ranked, click to override
+            Related images{candidates.length ? ` (${candidates.length})` : ''} — click to set the source
+            for <strong>{PLATFORM_LABELS[imagePreviewPlatform]}</strong>
           </Text>
           {candidates.length ? (
-            <Flex sx={styles.candidateList}>
-              {candidates.slice(0, 4).map((candidate) => {
-                const active = (editor.articleImageUrl || '').trim() === candidate.url;
-                return (
-                  <Box
-                    key={candidate.url}
-                    as="button"
-                    type="button"
-                    disabled={locked}
-                    onClick={() => updateEditor({ articleImageUrl: candidate.url })}
-                    sx={active ? styles.candidateCardOn : styles.candidateCardOff}>
-                    <Box sx={styles.candidateThumbWrap}>
-                      <img
-                        src={candidate.url}
-                        alt={candidate.alt || 'Related image candidate'}
-                        sx={styles.candidateThumb}
-                      />
+            <Box>
+              <Flex sx={styles.candidateList}>
+                {candidates.slice(0, 4).map((candidate) => {
+                  const active = (sourceForPlatform || '').trim() === candidate.url;
+                  const usedBy = PLATFORM_ORDER.filter(
+                    (platform) => (sourceFor(platform) || '').trim() === candidate.url
+                  );
+                  return (
+                    <Box
+                      key={candidate.url}
+                      as="button"
+                      type="button"
+                      disabled={locked}
+                      onClick={() =>
+                        updateEditor((current) => ({
+                          ...current,
+                          platformSourceImages: {
+                            ...(current.platformSourceImages || {}),
+                            [imagePreviewPlatform]: candidate.url,
+                          },
+                        }))
+                      }
+                      sx={active ? styles.candidateCardOn : styles.candidateCardOff}>
+                      <Box sx={styles.candidateThumbWrap}>
+                        <img
+                          src={candidate.url}
+                          alt={candidate.alt || 'Related image candidate'}
+                          sx={styles.candidateThumb}
+                        />
+                      </Box>
+                      <Text sx={styles.candidateMeta}>
+                        {candidate.width}×{candidate.height} · {candidate.source}
+                        {active ? ' · selected' : ''}
+                      </Text>
+                      {usedBy.length ? (
+                        <Text sx={styles.candidateUsed}>
+                          Used in: {usedBy.map((p) => PLATFORM_LABELS[p]).join(', ')}
+                        </Text>
+                      ) : null}
+                      {candidate.alt ? (
+                        <Text sx={styles.candidateAlt}>{candidate.alt}</Text>
+                      ) : null}
                     </Box>
-                    <Text sx={styles.candidateMeta}>
-                      {candidate.width}×{candidate.height} · {candidate.source}
-                      {active ? ' · selected' : ''}
-                    </Text>
-                    {candidate.alt ? (
-                      <Text sx={styles.candidateAlt}>{candidate.alt}</Text>
-                    ) : null}
-                  </Box>
-                );
-              })}
-            </Flex>
+                  );
+                })}
+              </Flex>
+              <Flex sx={styles.candidateActions}>
+                <button
+                  type="button"
+                  sx={styles.ghostSmall}
+                  disabled={locked || !sourceForPlatform}
+                  onClick={() =>
+                    updateEditor((current) => ({
+                      ...current,
+                      platformSourceImages: {
+                        instagram: sourceForPlatform,
+                        threads: sourceForPlatform,
+                        linkedin: sourceForPlatform,
+                      },
+                    }))
+                  }>
+                  Use current image for all 3 platforms
+                </button>
+              </Flex>
+            </Box>
           ) : (
             <Text sx={styles.hintTight}>
               No suitable article image candidate found — Compose will use a pure brand text card, or paste
@@ -1219,18 +1281,26 @@ export default function ContentWorkflow({
               {editor.imageUrl
                 ? 'using public image override'
                 : activeImage && activeImage.url
-                ? 'generated + public URL ready'
+                ? 'preview ready + already on CDN'
+                : sourceChanged
+                ? 'source changed — click Generate 3 preview images'
                 : activeImage && activeImage.file
-                ? 'generated locally (upload pending)'
+                ? 'local preview only — uploads to CDN at publish'
                 : 'not generated yet'}
             </Text>
           </Box>
           <Box sx={{ minWidth: 0 }}>
-            <Text sx={styles.label}>Article image URL</Text>
+            <Text sx={styles.label}>Default article image URL (fallback for platforms without override)</Text>
             <Box
               as="input"
               value={editor.articleImageUrl || ''}
-              onChange={(e) => updateEditor({ articleImageUrl: e.target.value })}
+              onChange={(e) =>
+                updateEditor((current) => ({
+                  ...current,
+                  articleImageUrl: e.target.value,
+                  platformSourceImages: { instagram: '', threads: '', linkedin: '' },
+                }))
+              }
               disabled={locked}
               placeholder="https://..."
               sx={styles.input}
@@ -1269,10 +1339,14 @@ export default function ContentWorkflow({
                     target="_blank"
                     rel="noopener noreferrer"
                     sx={styles.inlineLink}>
-                    {PLATFORM_LABELS[platform]} public image <FaExternalLinkAlt />
+                    {PLATFORM_LABELS[platform]} CDN image <FaExternalLinkAlt />
                   </a>
                 );
               })}
+              <Text sx={styles.hintTight}>
+                CDN upload only happens when the post is actually published; local previews never call
+                Cloudinary.
+              </Text>
             </Box>
           </Box>
         </Grid>
@@ -1368,8 +1442,16 @@ export default function ContentWorkflow({
       selectedDraft.status === 'partial' || selectedDraft.status === 'failed';
     const previewImageUrls = {};
     PLATFORM_ORDER.forEach((platform) => {
+      const platformSource =
+        (editor.platformSourceImages && editor.platformSourceImages[platform]) ||
+        editor.articleImageUrl ||
+        '';
+      const generated = selectedDraft.platformImages && selectedDraft.platformImages[platform];
+      const generatedSource = generated && generated.sourceUrl ? generated.sourceUrl : '';
       if (editor.imageUrl) {
         previewImageUrls[platform] = editor.imageUrl;
+      } else if (generatedSource !== platformSource) {
+        previewImageUrls[platform] = platformSource;
       } else if ((editor.articleImageUrl || '') !== (selectedDraft.articleImageUrl || '')) {
         previewImageUrls[platform] = editor.articleImageUrl || '';
       } else {
@@ -2859,6 +2941,19 @@ const styles = {
     overflow: 'hidden',
     WebkitLineClamp: 2,
     WebkitBoxOrient: 'vertical',
+  },
+  candidateUsed: {
+    display: 'block',
+    fontSize: 0,
+    color: '#006D6D',
+    fontWeight: 600,
+    lineHeight: 1.35,
+    mt: 1,
+  },
+  candidateActions: {
+    flexWrap: 'wrap',
+    gap: 2,
+    mt: 2,
   },
   imageCopyBox: {
     mt: 4,

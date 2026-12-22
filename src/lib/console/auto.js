@@ -394,7 +394,9 @@ export async function runAutoPipeline({ now, dryRun = false, force = false } = {
       draft = rewritten.draft;
 
       stage = 'compose-image';
-      const composed = await composeDraftImage(draft.id, { upload: true });
+      // Local previews only; Cloudinary upload happens in publishDraft right
+      // before the post is actually published.
+      const composed = await composeDraftImage(draft.id, { upload: false });
       draft = composed.draft;
 
       const platforms = {};
@@ -411,15 +413,12 @@ export async function runAutoPipeline({ now, dryRun = false, force = false } = {
       const missingImages = enabledPlatforms.filter((platform) => {
         const image = draft.platformImages && draft.platformImages[platform];
         return !(
-          (image && image.url) ||
+          (image && (image.file || image.url)) ||
           (draft.imageUrl && /^https?:\/\//i.test(draft.imageUrl))
         );
       });
       if (missingImages.length) {
-        throw new Error(
-          composed.warning ||
-            `Missing branded image for: ${missingImages.join(', ')}`
-        );
+        throw new Error(`Missing branded image preview for: ${missingImages.join(', ')}`);
       }
 
       if (dryRun) {

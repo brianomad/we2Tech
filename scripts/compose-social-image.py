@@ -162,7 +162,7 @@ def rounded_mask(size, radius):
     return mask
 
 
-def paste_photo(canvas, article, box, radius=30, shadow=True):
+def paste_photo(canvas, article, box, radius=30, shadow=True, centering=(0.5, 0.5)):
     x, y, w, h = box
     if shadow:
         layer = Image.new('RGBA', canvas.size, (0, 0, 0, 0))
@@ -171,7 +171,7 @@ def paste_photo(canvas, article, box, radius=30, shadow=True):
         layer = layer.filter(ImageFilter.GaussianBlur(24))
         canvas.alpha_composite(layer)
 
-    fitted = ImageOps.fit(article, (w, h), method=resample(), centering=(0.5, 0.5)).convert('RGBA')
+    fitted = ImageOps.fit(article, (w, h), method=resample(), centering=centering).convert('RGBA')
     fitted.putalpha(rounded_mask((w, h), radius))
     canvas.alpha_composite(fitted, (x, y))
 
@@ -436,7 +436,7 @@ def compose_instagram(canvas, article, logo_path, copy, no_image=False):
     if no_image or article is None:
         draw_brand_panel(canvas, (margin, 430, content_w, 640), topic_icon)
     else:
-        paste_photo(canvas, article, (margin, 430, content_w, 640), radius=30)
+        paste_photo(canvas, article, (margin, 430, content_w, 640), radius=30, centering=(0.5, 0.5))
 
     # Brand footer: white logo chip left, service line + handle right.
     draw_logo_chip(canvas, logo_path, (margin, 1134, 256, 92, 22))
@@ -486,7 +486,7 @@ def compose_threads(canvas, article, logo_path, copy, no_image=False):
     else:
         # Top half: full-width article image (no text overlay).
         image_height = 540
-        fitted = ImageOps.fit(article, (width, image_height), method=resample(), centering=(0.5, 0.5)).convert('RGBA')
+        fitted = ImageOps.fit(article, (width, image_height), method=resample(), centering=(0.5, 0.34)).convert('RGBA')
         canvas.alpha_composite(fitted, (0, 0))
 
         draw = ImageDraw.Draw(canvas)
@@ -533,7 +533,7 @@ def compose_linkedin(canvas, article, logo_path, copy, no_image=False):
         draw_headline(draw, margin, 216, copy['headline'], width - margin * 2, 3, 62, 40)
         footer_w = width - margin * 2
     else:
-        paste_photo(canvas, article, (616, 52, 532, 523), radius=28)
+        paste_photo(canvas, article, (616, 52, 532, 523), radius=28, centering=(0.42, 0.5))
         draw = ImageDraw.Draw(canvas)
         draw_topic_badge(canvas, topic_icon, margin + left_w - 58, 62, 58)
         draw = ImageDraw.Draw(canvas)

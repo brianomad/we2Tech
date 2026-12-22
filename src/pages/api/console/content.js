@@ -39,7 +39,7 @@ export default async function handler(req, res) {
     } else if (action === 'rewrite') {
       result = await rewriteDraft(body.id);
     } else if (action === 'compose-image') {
-      result = await composeDraftImage(body.id, { upload: true });
+      result = await composeDraftImage(body.id, { upload: false });
     } else if (action === 'publish') {
       result = await publishDraft(body.id, {
         platforms: body.platforms,

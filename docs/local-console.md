@@ -118,8 +118,8 @@ Fetching stores only **title, link, short summary, image URL and date** — neve
   1. Fetch article HTML and extract candidate images: `og:image`, `twitter:image`, JSON-LD image, `link rel=image_src`/preload, and large in-article `<img>` (including `srcset`).
   2. Drop bad candidates by URL/name (logo/icon/avatar/sprite/tracking/pixel/favicon/etc.), SVG/GIF and tiny attrs.
   3. Probe actual bytes with `scripts/inspect-images.py` (Pillow); keep images `>= 800×450`, aspect ratio `0.8–2.4`, `>= 5KB` (max 8 probed).
-  4. Rank by source (rss/og/twitter), resolution, landscape ratio, article position and keyword relevance.
-  5. Store top 4 in `draft.imageCandidates`; auto-pick best as `draft.articleImageUrl`. Drafts UI shows related-image thumbnails (click to override) + manual URL/override inputs.
+  4. Dedupe visually similar images via 64-bit dHash (`scripts/inspect-images.py`) and rank by source (rss/og/twitter), resolution, landscape ratio, article position and keyword relevance.
+  5. Store top 4 in `draft.imageCandidates`; auto-pick best as `draft.articleImageUrl`. Drafts UI shows related-image thumbnails; each platform tab (`Instagram` / `Threads` / `LinkedIn`) can pick its own source (`draft.platformSourceImages`), plus “Use current image for all 3 platforms” and manual URL/override inputs. New drafts auto-assign different candidates per platform where available; single-image posts use platform-specific crops/focal points.
   6. No suitable image → topic-matched we2Tech own project cover (`we2tech-fallback`); if compose has no usable image (or download fails) → **pure brand text card** (no photo; large topic icon + headline + brand footer).
 - Creating a draft also uses Open Graph metadata to fill missing summaries/publishers.
 - DeepSeek rewrite returns `imageKicker`, `imageHeadline`, `imageServiceLine`, `threadsPrompt`, `imageTopicIcon` (one of `ai/mobile/web/cloud/ecommerce/security/data/iot/community/general`) stored in `draft.imageCopy` and editable in the Drafts UI (including the topic icon select).
@@ -127,13 +127,8 @@ Fetching stores only **title, link, short summary, image URL and date** — neve
   - **Instagram** — `1080×1350` (4:5): top kicker + headline; middle article image card; bottom service line + `@we2tech` + logo chip.
   - **Threads** — `1080×1080` (square): top full-width article image; bottom kicker + headline + conversational prompt + `@we2tech` + logo chip.
   - **LinkedIn** — `1200×627` (landscape): left logo + kicker + professional headline; right article image card; bottom `we2tech.pro` + service line.
-- Each composed JPEG is saved locally in `.console-data/media/` as `<draftId>-<platform>.jpg` and uploaded separately to **Cloudinary** (signed upload, folder `we2tech/social`, public IDs `<draftId>-<platform>`) for public HTTPS URLs.
-  ```bash
-  CLOUDINARY_CLOUD_NAME=
-  CLOUDINARY_API_KEY=
-  CLOUDINARY_API_SECRET=
-  CLOUDINARY_FOLDER=we2tech/social
-  ```
+- Each composed JPEG is saved locally in `.console-data/media/` as `<draftId>-<platform>.jpg`. **Generate 3 preview images** and auto-pipeline dry runs never upload to CDN.
+- Cloudinary upload happens **only inside `publishDraft`** when the post is actually published (existing local preview files are uploaded directly; missing/stale ones are composed then uploaded). Public IDs `<draftId>-<platform>` in folder `we2tech/social` (env `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER`). Each platform image records an `inputKey` hash of source image + image copy + topic icon; stale images are regenerated at publish.
 - Drafts store `platformImages.{instagram,threads,linkedin}` (`file`, `url`, dimensions, compose time). Publisher uses each platform's own image URL; the UI shows per-platform tabs/previews/links, and Queue/Drafts previews show each platform's own image + caption.
 - A public image URL override replaces all three platform images (and bypasses branded images).
 - Publishing auto-generates + uploads any missing platform images before posting. News article photos are only used as source imagery at the operator's choice.

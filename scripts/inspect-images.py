@@ -7,15 +7,34 @@ from pathlib import Path
 from PIL import Image
 
 
+def dhash(image):
+    resampling = getattr(Image, 'Resampling', Image).LANCZOS
+    small = image.convert('L').resize((9, 8), resampling)
+    pixels = list(small.getdata())
+    bits = 0
+    for row in range(8):
+        for col in range(8):
+            left = pixels[row * 9 + col]
+            right = pixels[row * 9 + col + 1]
+            bits = (bits << 1) | (1 if left > right else 0)
+    return format(bits, '016x')
+
+
 def inspect_file(path):
     try:
         with Image.open(path) as image:
-            image.verify()
-        with Image.open(path) as image:
+            width = image.width
+            height = image.height
+            fmt = (image.format or '').lower()
+            try:
+                hash_value = dhash(image)
+            except Exception:
+                hash_value = ''
             return {
-                'width': image.width,
-                'height': image.height,
-                'format': (image.format or '').lower(),
+                'width': width,
+                'height': height,
+                'format': fmt,
+                'dhash': hash_value,
             }
     except Exception as exc:
         return {'error': str(exc)[:200]}
