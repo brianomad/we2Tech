@@ -27,6 +27,7 @@ import {
   FaRegThumbsUp,
   FaRetweet,
   FaEllipsisH,
+  FaGlobeAmericas,
 } from 'react-icons/fa';
 
 const PLATFORM_ORDER = ['instagram', 'threads', 'linkedin'];
@@ -308,7 +309,7 @@ function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
                 <Flex sx={styles.postPreviewPlatformTitle}>
                   <Text sx={styles.postPreviewPlatformName}>Instagram</Text>
                   <Text sx={styles.postPreviewPlatformSpec}>
-                    1080×1350 · feed post{platformNote}
+                    1080×1350 · feed post layout{platformNote}
                   </Text>
                 </Flex>
                 <Text sx={styles.postPreviewPlatformCount}>{charCount} chars</Text>
@@ -342,6 +343,7 @@ function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
                   <FaBookmark />
                 </Flex>
                 <Box sx={styles.igCaptionWrap}>
+                  <Text sx={styles.igLikes}>Be the first to like this</Text>
                   <CaptionText
                     text={caption}
                     prefix="we2tech"
@@ -364,7 +366,7 @@ function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
                 <Flex sx={styles.postPreviewPlatformTitle}>
                   <Text sx={styles.postPreviewPlatformName}>Threads</Text>
                   <Text sx={styles.postPreviewPlatformSpec}>
-                    1080×1080 · post{platformNote}
+                    1080×1080 · mobile post layout{platformNote}
                   </Text>
                 </Flex>
                 <Text sx={styles.postPreviewPlatformCount}>{charCount} chars</Text>
@@ -376,6 +378,9 @@ function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
                     <Flex sx={styles.threadsMeta}>
                       <Text sx={styles.threadsUsername}>we2tech</Text>
                       <Text sx={styles.threadsTime}>now</Text>
+                      <Box sx={styles.socialMore}>
+                        <FaEllipsisH />
+                      </Box>
                     </Flex>
                     <CaptionText text={caption} sx={styles.threadsCaption} />
                     {image ? (
@@ -401,7 +406,7 @@ function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
               <Flex sx={styles.postPreviewPlatformTitle}>
                 <Text sx={styles.postPreviewPlatformName}>LinkedIn</Text>
                 <Text sx={styles.postPreviewPlatformSpec}>
-                  1200×627 · feed post{platformNote}
+                  1200×627 · feed post layout{platformNote}
                 </Text>
               </Flex>
               <Text sx={styles.postPreviewPlatformCount}>{charCount} chars</Text>
@@ -412,7 +417,10 @@ function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
                 <Box sx={{ minWidth: 0 }}>
                   <Text sx={styles.liName}>we2Tech</Text>
                   <Text sx={styles.liSub}>Hong Kong · Software development</Text>
-                  <Text sx={styles.liSub}>now</Text>
+                  <Flex sx={styles.liMetaRow}>
+                    <Text sx={styles.liSub}>now</Text>
+                    <FaGlobeAmericas size={11} />
+                  </Flex>
                 </Box>
                 <Box sx={styles.igMore}>
                   <FaEllipsisH />
@@ -430,6 +438,7 @@ function DraftPreview({ draft, captions, platforms, imageUrls, label }) {
                   <FaImage />
                 </Flex>
               )}
+              <Text sx={styles.liBeFirst}>Be the first to react</Text>
               <Flex sx={styles.liActions}>
                 <Flex sx={styles.liAction}>
                   <FaRegThumbsUp /> Like
@@ -3811,6 +3820,12 @@ const styles = {
     px: '12px',
     pb: '12px',
   },
+  igLikes: {
+    mb: '6px',
+    fontSize: '13px',
+    fontWeight: 600,
+    color: '#262626',
+  },
   igCaption: {
     fontSize: '13px',
     lineHeight: 1.5,
@@ -3855,6 +3870,13 @@ const styles = {
   threadsTime: {
     fontSize: '12px',
     color: '#999',
+  },
+  socialMore: {
+    display: 'flex',
+    alignItems: 'center',
+    ml: 'auto',
+    color: '#777',
+    fontSize: '13px',
   },
   threadsCaption: {
     mt: '4px',
@@ -3916,6 +3938,17 @@ const styles = {
     fontSize: '12px',
     color: 'rgba(0,0,0,.6)',
     lineHeight: 1.35,
+  },
+  liMetaRow: {
+    alignItems: 'center',
+    gap: '5px',
+    color: 'rgba(0,0,0,.6)',
+  },
+  liBeFirst: {
+    px: '14px',
+    pb: '8px',
+    fontSize: '12px',
+    color: 'rgba(0,0,0,.6)',
   },
   liBody: {
     px: '14px',
