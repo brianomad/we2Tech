@@ -1444,13 +1444,13 @@ Preferred imageTheme: ${preferredTheme || '(choose the best one below)'}
     - project -> PROJECT INSIGHT • 項目洞察
     - insight -> TECH INSIGHT • 科技洞察
     - tip -> PRACTICAL TIP • 實用貼士
-  - imageHeadline: ONE concise Traditional Chinese headline, 18-28 Chinese characters excluding punctuation and spaces. One clear message, original wording, no clickbait, no quotes, no emoji, not copied from the source title.
+  - imageHeadline: ONE concise Traditional Chinese headline, 18-28 Chinese characters excluding punctuation and spaces. It must state the core idea of the post in concrete terms (the main takeaway the reader should remember), matching the captions — not a vague topic label. One clear message, original wording, no clickbait, no quotes, no emoji, not copied from the source title.
 - English image copy (used on Instagram and LinkedIn):
   - imageKickerEn: use the EXACT matching label:
     - project -> PROJECT INSIGHT
     - insight -> TECH INSIGHT
     - tip -> PRACTICAL TIP
-  - imageHeadlineEn: ONE concise English headline, 30-60 characters including spaces, same core message as the Chinese headline, original wording, no clickbait, no quotes, no emoji, not copied from the source title.
+  - imageHeadlineEn: ONE concise English headline, 30-60 characters including spaces, same core message as the Chinese headline. It must state the core idea of the post in concrete terms (the main takeaway the reader should remember), matching the captions — not a vague topic label. Original wording, no clickbait, no quotes, no emoji, not copied from the source title.
 
 Return JSON with exactly these string keys: instagram, threads, linkedin, imageTheme, imageKicker, imageHeadline, imageKickerEn, imageHeadlineEn, imageTopicIcon.`;
 
