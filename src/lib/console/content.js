@@ -2354,10 +2354,13 @@ export async function verifyPublishedDrafts({ draftId } = {}) {
   const verifications = Array.from(cache.values());
   const liveCount = verifications.filter((item) => item.live).length;
   const notLiveCount = verifications.length - liveCount;
+  const marked = draftsUpdated || historyUpdated;
   const summary =
-    `Checked ${verifications.length} published media ID${verifications.length === 1 ? '' : 's'} ` +
-    `against Instagram/Threads: ${liveCount} live, ${notLiveCount} not live.` +
-    (notLiveCount ? ` ${draftsUpdated || historyUpdated ? 'Marked false results as not published.' : ''}`.trimEnd() : '');
+    verifications.length === 0
+      ? 'No successful published results left to verify.'
+      : `Checked ${verifications.length} published media ID${verifications.length === 1 ? '' : 's'} ` +
+        `against Instagram/Threads: ${liveCount} live, ${notLiveCount} not live.` +
+        (notLiveCount && marked ? ' Marked false results as not published.' : '');
 
   return {
     ok: true,
