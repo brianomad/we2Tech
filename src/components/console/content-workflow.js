@@ -6,19 +6,12 @@ import {
   FaPlus,
   FaMagic,
   FaClock,
-  FaCheck,
   FaExclamationTriangle,
   FaImage,
   FaNewspaper,
-  FaSave,
-  FaLink,
   FaSyncAlt,
-  FaTrashAlt,
-  FaExternalLinkAlt,
   FaCheckCircle,
-  FaTimesCircle,
   FaPaperPlane,
-  FaRedo,
   FaEye,
   FaRegHeart,
   FaRegComment,
@@ -31,16 +24,6 @@ import {
 } from 'react-icons/fa';
 
 const PLATFORM_ORDER = ['instagram', 'threads', 'linkedin'];
-const PLATFORM_LABELS = {
-  instagram: 'Instagram',
-  threads: 'Threads',
-  linkedin: 'LinkedIn',
-};
-const CHAR_LIMITS = {
-  instagram: 2200,
-  threads: 500,
-  linkedin: 3000,
-};
 const STATUS_META = {
   draft: { label: 'Draft' },
   approved: { label: 'Approved' },
@@ -49,68 +32,6 @@ const STATUS_META = {
   partial: { label: 'Partial' },
   failed: { label: 'Failed' },
 };
-const LANGUAGE_OPTIONS = [
-  { value: 'en', label: 'English' },
-  { value: 'zh-Hant', label: '繁體中文（香港）' },
-  { value: 'zh-CN', label: '简体中文' },
-];
-
-function editorFromDraft(draft) {
-  const captions = draft.captions || {};
-  const languages = draft.languages || {};
-  const platforms = draft.platforms || {};
-  return {
-    captions: {
-      instagram: captions.instagram || '',
-      threads: captions.threads || '',
-      linkedin: captions.linkedin || '',
-    },
-    languages: {
-      instagram: languages.instagram || 'en',
-      threads: 'zh-Hant',
-      linkedin: languages.linkedin || 'en',
-    },
-    platforms: {
-      instagram: platforms.instagram !== false,
-      threads: platforms.threads !== false,
-      linkedin: platforms.linkedin !== false,
-    },
-    imageCopy: {
-      kicker: (draft.imageCopy && draft.imageCopy.kicker) || '',
-      headline: (draft.imageCopy && draft.imageCopy.headline) || '',
-      serviceLine:
-        (draft.imageCopy && draft.imageCopy.serviceLine) || '香港網站・App・系統開發',
-      threadsPrompt: (draft.imageCopy && draft.imageCopy.threadsPrompt) || '',
-      topicIcon: (draft.imageCopy && draft.imageCopy.topicIcon) || 'general',
-      theme: (draft.imageCopy && draft.imageCopy.theme) || 'insight',
-      focalPoint: (draft.imageCopy && draft.imageCopy.focalPoint) || '',
-    },
-    imageCopyEn: {
-      kicker: (draft.imageCopyEn && draft.imageCopyEn.kicker) || '',
-      headline: (draft.imageCopyEn && draft.imageCopyEn.headline) || '',
-    },
-    platformSourceImages: {
-      instagram:
-        (draft.platformSourceImages && draft.platformSourceImages.instagram) || '',
-      threads: (draft.platformSourceImages && draft.platformSourceImages.threads) || '',
-      linkedin:
-        (draft.platformSourceImages && draft.platformSourceImages.linkedin) || '',
-    },
-    imageUrl: draft.imageUrl || '',
-    articleImageUrl: draft.articleImageUrl || '',
-  };
-}
-
-function toDateTimeLocal(value) {
-  if (!value) return '';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return '';
-  const pad = (n) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(
-    date.getHours()
-  )}:${pad(date.getMinutes())}`;
-}
-
 function formatDateTime(value) {
   if (!value) return '—';
   const date = new Date(value);
@@ -125,14 +46,6 @@ function formatShortDate(value) {
   return date.toLocaleDateString();
 }
 
-function hostFromUrl(value) {
-  try {
-    return new URL(value).hostname.replace(/^www\./, '');
-  } catch (err) {
-    return '';
-  }
-}
-
 function draftsMatchFilter(draft, filter) {
   if (filter === 'all') return true;
   if (filter === 'draft') return draft.status === 'draft';
@@ -142,51 +55,6 @@ function draftsMatchFilter(draft, filter) {
   if (filter === 'published') return draft.status === 'published';
   if (filter === 'issues') return draft.status === 'partial' || draft.status === 'failed';
   return true;
-}
-
-const IMAGE_SPEC_LABELS = {
-  instagram: '1080×1350 (4:5)',
-  threads: '1080×1080 (square)',
-  linkedin: '1200×627 (landscape)',
-};
-
-const TOPIC_ICON_OPTIONS = [
-  { value: 'ai', label: 'AI / 人工智能' },
-  { value: 'mobile', label: 'Mobile / App' },
-  { value: 'web', label: 'Web / 網站' },
-  { value: 'cloud', label: 'Cloud / 雲端' },
-  { value: 'ecommerce', label: 'E-commerce / 電商' },
-  { value: 'security', label: 'Security / 安全' },
-  { value: 'data', label: 'Data / 數據' },
-  { value: 'iot', label: 'IoT / 物聯網' },
-  { value: 'community', label: 'Community / 社群' },
-  { value: 'general', label: 'General / 一般' },
-];
-
-const THEME_OPTIONS = [
-  { value: 'project', label: 'Project / Case (Mon) — PROJECT INSIGHT • 項目洞察' },
-  { value: 'insight', label: 'Tech Insight (Wed) — TECH INSIGHT • 科技洞察' },
-  { value: 'tip', label: 'Practical Tip (Fri) — PRACTICAL TIP • 實用貼士' },
-];
-
-const THEME_KICKERS = {
-  project: 'PROJECT INSIGHT • 項目洞察',
-  insight: 'TECH INSIGHT • 科技洞察',
-  tip: 'PRACTICAL TIP • 實用貼士',
-};
-
-const THEME_KICKERS_EN = {
-  project: 'PROJECT INSIGHT',
-  insight: 'TECH INSIGHT',
-  tip: 'PRACTICAL TIP',
-};
-
-const DEFAULT_IMAGE_SERVICE_LINE = '香港網站・App・系統開發';
-
-function visibleHeadlineChars(value) {
-  return Array.from(String(value || '')).filter(
-    (ch) => !/[\s，。、！？：；,.!?:;·\-—…「」『』（）()"“”'‘’]/.test(ch)
-  ).length;
 }
 
 function mediaPreviewUrl(image) {
@@ -474,8 +342,6 @@ export default function ContentWorkflow({
   const [busy, setBusy] = useState('');
   const [notice, setNotice] = useState(null);
   const [selectedDraftId, setSelectedDraftId] = useState('');
-  const [editor, setEditor] = useState(null);
-  const [scheduleInput, setScheduleInput] = useState('');
   const [sourceSelection, setSourceSelection] = useState({});
   const [sourceReady, setSourceReady] = useState(false);
   const [fetchResults, setFetchResults] = useState(null);
@@ -492,9 +358,7 @@ export default function ContentWorkflow({
   });
   const [draftFilter, setDraftFilter] = useState('all');
   const [queueBusy, setQueueBusy] = useState('');
-  const [editorPreviewOpen, setEditorPreviewOpen] = useState(true);
   const [queuePreviewId, setQueuePreviewId] = useState('');
-  const [imagePreviewPlatform, setImagePreviewPlatform] = useState('instagram');
   const onCountsRef = useRef(onCounts);
   onCountsRef.current = onCounts;
 
@@ -562,22 +426,11 @@ export default function ContentWorkflow({
       if (exists) return;
     }
     if (drafts.length) {
-      const first = drafts[0];
-      setSelectedDraftId(first.id);
-      setEditor(editorFromDraft(first));
-      setScheduleInput(toDateTimeLocal(first.scheduledAt));
+      setSelectedDraftId(drafts[0].id);
     } else {
       setSelectedDraftId('');
-      setEditor(null);
-      setScheduleInput('');
     }
   }, [content, selectedDraftId]);
-
-  const syncEditorFromDraft = (draft) => {
-    if (!draft) return;
-    setEditor(editorFromDraft(draft));
-    setScheduleInput(toDateTimeLocal(draft.scheduledAt));
-  };
 
   const callContent = async (action, payload, busyKey) => {
     setBusy(busyKey || action);
@@ -626,138 +479,12 @@ export default function ContentWorkflow({
   const drafts = content.drafts || [];
   const integrations = content.integrations || {};
   const meta = content.meta || {};
-  const mediaOptions = (status && status.media) || [];
-  const connections = (status && status.connections) || {};
   const selectedDraft = drafts.find((draft) => draft.id === selectedDraftId) || null;
-  const locked = Boolean(selectedDraft && selectedDraft.status === 'published');
-
-  const editorSnapshot = () => {
-    if (!editor) return '';
-    return JSON.stringify({
-      captions: {
-        instagram: editor.captions.instagram || '',
-        threads: editor.captions.threads || '',
-        linkedin: editor.captions.linkedin || '',
-      },
-      languages: {
-        instagram: editor.languages.instagram || 'en',
-        threads: 'zh-Hant',
-        linkedin: editor.languages.linkedin || 'en',
-      },
-      platforms: {
-        instagram: editor.platforms.instagram !== false,
-        threads: editor.platforms.threads !== false,
-        linkedin: editor.platforms.linkedin !== false,
-      },
-      imageCopy: {
-        kicker: (editor.imageCopy && editor.imageCopy.kicker) || '',
-        headline: (editor.imageCopy && editor.imageCopy.headline) || '',
-        serviceLine: (editor.imageCopy && editor.imageCopy.serviceLine) || '',
-        threadsPrompt: (editor.imageCopy && editor.imageCopy.threadsPrompt) || '',
-        topicIcon: (editor.imageCopy && editor.imageCopy.topicIcon) || 'general',
-        theme: (editor.imageCopy && editor.imageCopy.theme) || 'insight',
-        focalPoint: (editor.imageCopy && editor.imageCopy.focalPoint) || '',
-      },
-      imageCopyEn: {
-        kicker: (editor.imageCopyEn && editor.imageCopyEn.kicker) || '',
-        headline: (editor.imageCopyEn && editor.imageCopyEn.headline) || '',
-      },
-      platformSourceImages: {
-        instagram:
-          (editor.platformSourceImages && editor.platformSourceImages.instagram) || '',
-        threads: (editor.platformSourceImages && editor.platformSourceImages.threads) || '',
-        linkedin:
-          (editor.platformSourceImages && editor.platformSourceImages.linkedin) || '',
-      },
-      imageUrl: editor.imageUrl || '',
-      articleImageUrl: editor.articleImageUrl || '',
-    });
-  };
-  const serverSnapshot = () => {
-    if (!selectedDraft) return '';
-    return JSON.stringify(editorFromDraft(selectedDraft));
-  };
-  const dirty = Boolean(selectedDraft && editor && editorSnapshot() !== serverSnapshot());
-
-  const updateEditor = (updater) => {
-    setEditor((current) => {
-      if (!current) return current;
-      return typeof updater === 'function' ? updater(current) : { ...current, ...updater };
-    });
-  };
-
-  const updateCaption = (platform, value) => {
-    updateEditor((current) => ({
-      ...current,
-      captions: { ...current.captions, [platform]: value },
-    }));
-  };
-
-  const updateLanguage = (platform, value) => {
-    updateEditor((current) => ({
-      ...current,
-      languages: { ...current.languages, [platform]: value },
-    }));
-  };
-
-  const togglePlatform = (platform) => {
-    updateEditor((current) => ({
-      ...current,
-      platforms: {
-        ...current.platforms,
-        [platform]: !current.platforms[platform],
-      },
-    }));
-  };
-
-  const editorPatch = () => {
-    if (!editor) return {};
-    return {
-      captions: { ...editor.captions },
-      languages: { ...editor.languages, threads: 'zh-Hant' },
-      platforms: { ...editor.platforms },
-      imageCopy: { ...(editor.imageCopy || {}) },
-      imageCopyEn: { ...(editor.imageCopyEn || {}) },
-      platformSourceImages: { ...(editor.platformSourceImages || {}) },
-      imageUrl: editor.imageUrl || '',
-      articleImageUrl: editor.articleImageUrl || '',
-    };
-  };
-
-  const updateImageCopy = (key, value) => {
-    updateEditor((current) => ({
-      ...current,
-      imageCopy: { ...(current.imageCopy || {}), [key]: value },
-    }));
-  };
-
-  const updateImageCopyEn = (key, value) => {
-    updateEditor((current) => ({
-      ...current,
-      imageCopyEn: { ...(current.imageCopyEn || {}), [key]: value },
-    }));
-  };
 
   const selectDraft = (draft) => {
     if (!draft) return;
     setSelectedDraftId(draft.id);
-    syncEditorFromDraft(draft);
-    setEditorPreviewOpen(true);
     setNotice(null);
-  };
-
-  const saveSelected = async (extraPatch, busyKey) => {
-    if (!selectedDraft) return null;
-    const patch = { ...editorPatch(), ...(extraPatch || {}) };
-    const data = await callContent(
-      'update-draft',
-      { id: selectedDraft.id, patch },
-      busyKey || 'save'
-    );
-    if (data && data.draft) {
-      syncEditorFromDraft(data.draft);
-    }
-    return data;
   };
 
   const toggleSource = (id) => {
@@ -805,13 +532,12 @@ export default function ContentWorkflow({
     const data = await callContent('create-draft', { itemId: item.id }, `create-${item.id}`);
     if (!data || !data.draft) return;
     setSelectedDraftId(data.draft.id);
-    syncEditorFromDraft(data.draft);
     setTab('drafts');
     setNotice({
       type: 'ok',
       text: data.existing
         ? 'Opened the existing draft for this source item.'
-        : 'Draft created. Rewrite with DeepSeek or edit the captions, then approve it.',
+        : 'Draft created. Platform previews are shown below.',
     });
   };
 
@@ -825,245 +551,7 @@ export default function ContentWorkflow({
     setManualOpen(false);
     setManual({ title: '', url: '', summary: '', publisher: '', imageUrl: '' });
     setSelectedDraftId(data.draft.id);
-    syncEditorFromDraft(data.draft);
     setNotice({ type: 'ok', text: 'Manual draft created.' });
-  };
-
-  const rewriteSelected = async () => {
-    if (!selectedDraft) return;
-    if (locked) return;
-    setBusy('rewrite');
-    setNotice(null);
-    try {
-      // Save current language/platform settings first so the AI uses them.
-      const saveRes = await fetch('/api/console/content', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'update-draft',
-          id: selectedDraft.id,
-          patch: editorPatch(),
-        }),
-      });
-      const saveData = await saveRes.json();
-      if (!saveRes.ok || !saveData.ok) {
-        throw new Error(saveData.message || 'Could not save draft before rewrite');
-      }
-      if (saveData.state) acceptState(saveData.state);
-
-      const res = await fetch('/api/console/content', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'rewrite', id: selectedDraft.id }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.message || 'DeepSeek rewrite failed');
-      if (data.state) acceptState(data.state);
-      if (data.draft) syncEditorFromDraft(data.draft);
-      setNotice({
-        type: 'ok',
-        text: `DeepSeek (${data.model || 'model'}) wrote Instagram, LinkedIn and Traditional Chinese Threads captions. Review every line, then approve the draft.`,
-      });
-    } catch (err) {
-      setNotice({ type: 'err', text: (err && err.message) || 'DeepSeek rewrite failed' });
-    } finally {
-      setBusy('');
-    }
-  };
-
-  const composeSelected = async () => {
-    if (!selectedDraft || locked) return;
-    setBusy('compose');
-    setNotice(null);
-    try {
-      const saveRes = await fetch('/api/console/content', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'update-draft',
-          id: selectedDraft.id,
-          patch: editorPatch(),
-        }),
-      });
-      const saveData = await saveRes.json();
-      if (!saveRes.ok || !saveData.ok) {
-        throw new Error(saveData.message || 'Could not save draft before image compose');
-      }
-      if (saveData.state) acceptState(saveData.state);
-
-      const res = await fetch('/api/console/content', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ action: 'compose-image', id: selectedDraft.id }),
-      });
-      const data = await res.json();
-      if (!res.ok || !data.ok) throw new Error(data.message || 'Image compose failed');
-      if (data.state) acceptState(data.state);
-      if (data.draft) syncEditorFromDraft(data.draft);
-      const previewCount = data.previewUrls
-        ? PLATFORM_ORDER.filter((platform) => data.previewUrls[platform]).length
-        : data.previewUrl
-        ? 1
-        : 0;
-      if (data.warning) {
-        setNotice({ type: 'info', text: `Local previews generated with notes: ${data.warning}` });
-      } else {
-        setNotice({
-          type: 'ok',
-          text: `Generated ${previewCount} local platform previews (IG 1080×1350, Threads 1080×1080, LinkedIn 1200×627). Nothing is uploaded to CDN yet — images upload only when the post is published.`,
-        });
-      }
-    } catch (err) {
-      setNotice({ type: 'err', text: (err && err.message) || 'Image compose failed' });
-    } finally {
-      setBusy('');
-    }
-  };
-
-  const saveDraftOnly = async () => {
-    const data = await saveSelected({}, 'save');
-    if (data) {
-      setNotice({
-        type: 'ok',
-        text: data.draft.approved
-          ? 'Draft saved.'
-          : 'Draft saved. Review the content and approve it when ready.',
-      });
-    }
-  };
-
-  const approveSelected = async () => {
-    const data = await saveSelected({ approved: true }, 'approve');
-    if (data) {
-      setNotice({ type: 'ok', text: 'Draft approved. You can schedule it or publish now.' });
-    }
-  };
-
-  const revokeApproval = async () => {
-    if (!selectedDraft) return;
-    const data = await callContent(
-      'update-draft',
-      { id: selectedDraft.id, patch: { approved: false } },
-      'approve'
-    );
-    if (data) {
-      syncEditorFromDraft(data.draft);
-      setNotice({ type: 'ok', text: 'Approval revoked and schedule cleared.' });
-    }
-  };
-
-  const scheduleSelected = async () => {
-    if (!selectedDraft) return;
-    if (!scheduleInput) {
-      setNotice({ type: 'err', text: 'Choose a date and time to schedule this draft.' });
-      return;
-    }
-    const date = new Date(scheduleInput);
-    if (Number.isNaN(date.getTime())) {
-      setNotice({ type: 'err', text: 'Invalid schedule date/time.' });
-      return;
-    }
-    const data = await saveSelected(
-      { approved: true, scheduledAt: date.toISOString() },
-      'schedule'
-    );
-    if (data) {
-      setNotice({
-        type: 'ok',
-        text: `Draft approved and scheduled for ${formatDateTime(data.draft.scheduledAt)}. The worker will publish it when due.`,
-      });
-    }
-  };
-
-  const clearSchedule = async () => {
-    if (!selectedDraft) return;
-    const data = await callContent(
-      'update-draft',
-      { id: selectedDraft.id, patch: { scheduledAt: null } },
-      'schedule'
-    );
-    if (data) {
-      syncEditorFromDraft(data.draft);
-      setNotice({ type: 'ok', text: 'Schedule cleared. Draft stays approved for manual publish.' });
-    }
-  };
-
-  const publishSelected = async () => {
-    if (!selectedDraft) return;
-    if (dirty) {
-      const saved = await saveSelected({}, 'save');
-      if (saved) {
-        setNotice({
-          type: 'err',
-          text: 'Saved your edits — changes reset approval. Review and approve the draft again before publishing.',
-        });
-      }
-      return;
-    }
-    if (!selectedDraft.approved) {
-      setNotice({ type: 'err', text: 'Approve the draft before publishing.' });
-      return;
-    }
-    const selectedPlatforms = PLATFORM_ORDER.filter(
-      (platform) => editor && editor.platforms[platform]
-    );
-    if (!selectedPlatforms.length) {
-      setNotice({ type: 'err', text: 'Enable at least one platform.' });
-      return;
-    }
-    const data = await callContent(
-      'publish',
-      { id: selectedDraft.id, platforms: selectedPlatforms },
-      'publish'
-    );
-    if (!data) return;
-    if (data.draft) syncEditorFromDraft(data.draft);
-    if (data.draft && data.draft.status === 'published') {
-      const links = (data.results || [])
-        .filter((result) => result.ok && result.permalink)
-        .map((result) => `${result.label}: ${result.permalink}`)
-        .join(' · ');
-      setNotice({
-        type: 'ok',
-        text: links
-          ? `Published. ${links}`
-          : 'Published successfully. Local history was updated.',
-      });
-    } else if (data.draft && data.draft.status === 'partial') {
-      setNotice({
-        type: 'err',
-        text: 'Some platforms published and some failed — see the platform results below. Retry failed platforms without re-posting the successful ones.',
-      });
-    } else {
-      setNotice({
-        type: 'err',
-        text: 'Publish failed — see the platform results below for the exact error.',
-      });
-    }
-    if (onStatusRefresh) onStatusRefresh();
-  };
-
-  const deleteSelected = async () => {
-    if (!selectedDraft) return;
-    if (
-      typeof window !== 'undefined' &&
-      !window.confirm('Delete this local draft and its generated image? Published posts are not affected.')
-    ) {
-      return;
-    }
-    const data = await callContent('delete-draft', { id: selectedDraft.id }, 'delete');
-    if (data) {
-      const remaining = (data.state && data.state.drafts) || [];
-      if (remaining.length) {
-        setSelectedDraftId(remaining[0].id);
-        syncEditorFromDraft(remaining[0]);
-      } else {
-        setSelectedDraftId('');
-        setEditor(null);
-        setScheduleInput('');
-      }
-      setNotice({ type: 'ok', text: 'Local draft deleted.' });
-    }
   };
 
   const publishQueueDraft = async (draft) => {
@@ -1081,13 +569,12 @@ export default function ContentWorkflow({
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.message || 'Publish failed');
       if (data.state) acceptState(data.state);
-      if (data.draft && draft.id === selectedDraftId) syncEditorFromDraft(data.draft);
       if (data.draft && data.draft.status === 'published') {
         setNotice({ type: 'ok', text: `Published “${draft.source && draft.source.title}”.` });
       } else {
         setNotice({
           type: 'err',
-          text: `“${draft.source && draft.source.title}” finished with issues — open the draft to inspect platform errors.`,
+          text: `“${draft.source && draft.source.title}” finished with issues — check Publish history for details.`,
         });
       }
       if (onStatusRefresh) onStatusRefresh();
@@ -1347,759 +834,6 @@ export default function ContentWorkflow({
     </Box>
   );
 
-  const renderImageSection = () => {
-    if (!selectedDraft || !editor) return null;
-    const platformImages = selectedDraft.platformImages || {};
-    const candidates = selectedDraft.imageCandidates || [];
-    const articleChanged = (editor.articleImageUrl || '') !== (selectedDraft.articleImageUrl || '');
-    const sourceFor = (platform) =>
-      (editor.platformSourceImages && editor.platformSourceImages[platform]) ||
-      editor.articleImageUrl ||
-      '';
-    const sourceForPlatform = sourceFor(imagePreviewPlatform);
-    const activeImage = platformImages[imagePreviewPlatform] || null;
-    const generatedSource = activeImage && activeImage.sourceUrl ? activeImage.sourceUrl : '';
-    const sourceChanged = Boolean(
-      !activeImage || (sourceForPlatform || '') !== (generatedSource || '')
-    );
-    const previewFor = (platform) => {
-      if (editor.imageUrl) return editor.imageUrl;
-      const image = platformImages[platform];
-      const platformSource = sourceFor(platform);
-      if (platform === imagePreviewPlatform && sourceChanged) return platformSource || '';
-      if (image && (image.file || image.url)) return draftPreviewImageUrl(selectedDraft, platform);
-      if (articleChanged) return editor.articleImageUrl || platformSource;
-      return platformSource || draftPreviewImageUrl(selectedDraft, platform);
-    };
-    const previewSrc = previewFor(imagePreviewPlatform);
-    const generatedCount = PLATFORM_ORDER.filter(
-      (platform) => platformImages[platform] && (platformImages[platform].file || platformImages[platform].url)
-    ).length;
-    return (
-      <Box sx={styles.editorSection}>
-        <Flex sx={styles.sectionHead}>
-          <Box>
-            <Text sx={styles.sectionLabel}>
-              <FaImage /> Platform images ({generatedCount}/3 generated)
-            </Text>
-            <Text as="p" sx={styles.hintTight}>
-              HTML/CSS template rendered with headless Chromium at exact platform size (IG 1080×1350, Threads
-              1080×1080, LinkedIn 1200×627) — Noto Sans TC, weekday theme backdrop (Mon project / Wed insight
-              / Fri tip), yellow accent + standalone we2Tech icon logo + white headline. we2tech.pro images
-              render full-bleed with the title on the image; external article images stay in a rounded card.
-              Chinese image copy is used on Threads, English image copy on Instagram &amp; LinkedIn.
-              Generating makes local JPG previews only — images upload to CDN only at publish time.
-            </Text>
-          </Box>
-          <button
-            type="button"
-            sx={styles.ghostBtn}
-            onClick={composeSelected}
-            disabled={locked || busy === 'compose'}>
-            <FaImage /> {busy === 'compose' ? 'Generating previews…' : 'Generate 3 preview images'}
-          </button>
-        </Flex>
-
-        <Flex sx={styles.imagePlatformTabs}>
-          {PLATFORM_ORDER.map((platform) => {
-            const image = platformImages[platform];
-            const ready = Boolean(image && (image.file || image.url));
-            const active = imagePreviewPlatform === platform;
-            return (
-              <button
-                key={platform}
-                type="button"
-                sx={active ? styles.imagePlatformTabOn : styles.imagePlatformTabOff}
-                onClick={() => setImagePreviewPlatform(platform)}>
-                <span>{PLATFORM_LABELS[platform]}</span>
-                <span sx={styles.imagePlatformTabMeta}>
-                  {IMAGE_SPEC_LABELS[platform]} {ready ? '· ✓' : ''}
-                </span>
-              </button>
-            );
-          })}
-        </Flex>
-
-        <Box sx={styles.candidateBox}>
-          <Text sx={styles.candidateTitle}>
-            Related images{candidates.length ? ` (${candidates.length})` : ''} — click to set the source
-            for <strong>{PLATFORM_LABELS[imagePreviewPlatform]}</strong>
-          </Text>
-          {candidates.length ? (
-            <Box>
-              <Flex sx={styles.candidateList}>
-                {candidates.slice(0, 4).map((candidate) => {
-                  const active = (sourceForPlatform || '').trim() === candidate.url;
-                  const usedBy = PLATFORM_ORDER.filter(
-                    (platform) => (sourceFor(platform) || '').trim() === candidate.url
-                  );
-                  return (
-                    <Box
-                      key={candidate.url}
-                      as="button"
-                      type="button"
-                      disabled={locked}
-                      onClick={() =>
-                        updateEditor((current) => ({
-                          ...current,
-                          platformSourceImages: {
-                            ...(current.platformSourceImages || {}),
-                            [imagePreviewPlatform]: candidate.url,
-                          },
-                        }))
-                      }
-                      sx={active ? styles.candidateCardOn : styles.candidateCardOff}>
-                      <Box sx={styles.candidateThumbWrap}>
-                        <img
-                          src={candidate.url}
-                          alt={candidate.alt || 'Related image candidate'}
-                          sx={styles.candidateThumb}
-                        />
-                      </Box>
-                      <Text sx={styles.candidateMeta}>
-                        {candidate.width}×{candidate.height} · {candidate.source}
-                        {active ? ' · selected' : ''}
-                      </Text>
-                      {usedBy.length ? (
-                        <Text sx={styles.candidateUsed}>
-                          Used in: {usedBy.map((p) => PLATFORM_LABELS[p]).join(', ')}
-                        </Text>
-                      ) : null}
-                      {candidate.alt ? (
-                        <Text sx={styles.candidateAlt}>{candidate.alt}</Text>
-                      ) : null}
-                    </Box>
-                  );
-                })}
-              </Flex>
-              <Flex sx={styles.candidateActions}>
-                <button
-                  type="button"
-                  sx={styles.ghostSmall}
-                  disabled={locked || !sourceForPlatform}
-                  onClick={() =>
-                    updateEditor((current) => ({
-                      ...current,
-                      platformSourceImages: {
-                        instagram: sourceForPlatform,
-                        threads: sourceForPlatform,
-                        linkedin: sourceForPlatform,
-                      },
-                    }))
-                  }>
-                  Use current image for all 3 platforms
-                </button>
-              </Flex>
-            </Box>
-          ) : (
-            <Text sx={styles.hintTight}>
-              No suitable article image candidate found — Compose will use a pure brand text card, or paste
-              an image URL below.
-            </Text>
-          )}
-        </Box>
-
-        <Grid sx={styles.imageGrid}>
-          <Box>
-            <Box sx={styles.previewBox}>
-              {previewSrc ? (
-                <img
-                  src={previewSrc}
-                  alt={`${PLATFORM_LABELS[imagePreviewPlatform]} draft image preview`}
-                  sx={styles.previewImg}
-                />
-              ) : (
-                <Flex sx={styles.previewEmpty}>
-                  <Text>No article image yet — paste an image URL below.</Text>
-                </Flex>
-              )}
-            </Box>
-            <Text sx={styles.imagePreviewMeta}>
-              {PLATFORM_LABELS[imagePreviewPlatform]} · {IMAGE_SPEC_LABELS[imagePreviewPlatform]} ·{' '}
-              {editor.imageUrl
-                ? 'using public image override'
-                : activeImage && activeImage.url
-                ? 'preview ready + already on CDN'
-                : sourceChanged
-                ? 'source changed — click Generate 3 preview images'
-                : activeImage && activeImage.file
-                ? 'local preview only — uploads to CDN at publish'
-                : 'not generated yet'}
-            </Text>
-          </Box>
-          <Box sx={{ minWidth: 0 }}>
-            <Text sx={styles.label}>Default article image URL (fallback for platforms without override)</Text>
-            <Box
-              as="input"
-              value={editor.articleImageUrl || ''}
-              onChange={(e) =>
-                updateEditor((current) => ({
-                  ...current,
-                  articleImageUrl: e.target.value,
-                  platformSourceImages: { instagram: '', threads: '', linkedin: '' },
-                }))
-              }
-              disabled={locked}
-              placeholder="https://..."
-              sx={styles.input}
-            />
-            <Text sx={styles.label}>Override public image URL (optional — replaces all 3 platform images)</Text>
-            <Box
-              as="input"
-              value={editor.imageUrl || ''}
-              onChange={(e) => updateEditor({ imageUrl: e.target.value })}
-              disabled={locked}
-              placeholder="Leave blank to use the branded per-platform images"
-              sx={styles.input}
-            />
-            <select
-              value=""
-              disabled={locked}
-              onChange={(e) => {
-                if (e.target.value) updateEditor({ imageUrl: e.target.value });
-              }}
-              sx={styles.select}>
-              <option value="">Or choose a we2Tech site image…</option>
-              {mediaOptions.map((item) => (
-                <option key={item.url} value={item.url}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-            <Box sx={styles.imagePublicLinks}>
-              {PLATFORM_ORDER.map((platform) => {
-                const image = platformImages[platform];
-                if (!image || !image.url) return null;
-                return (
-                  <a
-                    key={platform}
-                    href={image.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    sx={styles.inlineLink}>
-                    {PLATFORM_LABELS[platform]} CDN image <FaExternalLinkAlt />
-                  </a>
-                );
-              })}
-              <Text sx={styles.hintTight}>
-                CDN upload only happens when the post is actually published; local previews never call
-                Cloudinary.
-              </Text>
-            </Box>
-          </Box>
-        </Grid>
-
-        <Box sx={styles.imageCopyBox}>
-          <Text sx={styles.imageCopyTitle}>
-            Image copy & theme (HTML/CSS template → Chromium render)
-          </Text>
-          <Grid sx={styles.imageCopyGrid}>
-            <Box>
-              <Text sx={styles.sublabel}>Weekday theme & kicker</Text>
-              <select
-                value={(editor.imageCopy && editor.imageCopy.theme) || 'insight'}
-                disabled={locked}
-                onChange={(e) => {
-                  const nextTheme = e.target.value;
-                  updateEditor((current) => {
-                    const copy = current.imageCopy || {};
-                    const enCopy = current.imageCopyEn || {};
-                    const currentKicker = copy.kicker || '';
-                    const currentEnKicker = enCopy.kicker || '';
-                    const isThemeKicker = Object.keys(THEME_KICKERS).some(
-                      (key) => THEME_KICKERS[key] === currentKicker
-                    );
-                    const isThemeKickerEn = Object.keys(THEME_KICKERS_EN).some(
-                      (key) => THEME_KICKERS_EN[key] === currentEnKicker
-                    );
-                    return {
-                      ...current,
-                      imageCopy: {
-                        ...copy,
-                        theme: nextTheme,
-                        kicker: !currentKicker || isThemeKicker ? THEME_KICKERS[nextTheme] : currentKicker,
-                      },
-                      imageCopyEn: {
-                        ...enCopy,
-                        kicker:
-                          !currentEnKicker || isThemeKickerEn
-                            ? THEME_KICKERS_EN[nextTheme]
-                            : currentEnKicker,
-                      },
-                    };
-                  });
-                }}
-                sx={styles.select}>
-                {THEME_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </Box>
-            <Box>
-              <Text sx={styles.sublabel}>Kicker — Threads image (Traditional Chinese)</Text>
-              <Box
-                as="input"
-                value={(editor.imageCopy && editor.imageCopy.kicker) || ''}
-                onChange={(e) => updateImageCopy('kicker', e.target.value)}
-                disabled={locked}
-                placeholder="PROJECT INSIGHT • 項目洞察"
-                sx={styles.input}
-              />
-            </Box>
-          </Grid>
-
-          <Text sx={styles.sublabel}>
-            Headline — Threads image (Traditional Chinese, 18–28 characters, auto-shrink to 3 lines)
-          </Text>
-          <Box
-            as="textarea"
-            rows={2}
-            value={(editor.imageCopy && editor.imageCopy.headline) || ''}
-            onChange={(e) => updateImageCopy('headline', e.target.value)}
-            disabled={locked}
-            placeholder="e.g. 香港企業採用 AI 應用程式開發前要諗清楚嘅三件事"
-            sx={styles.textarea}
-          />
-          <Text
-            sx={
-              visibleHeadlineChars(editor.imageCopy && editor.imageCopy.headline) > 28
-                ? styles.counterOver
-                : styles.counter
-            }>
-            {visibleHeadlineChars(editor.imageCopy && editor.imageCopy.headline)} / 28 中文字
-            （建議 18–28 字）
-          </Text>
-
-          <Grid sx={styles.imageCopyGrid}>
-            <Box>
-              <Text sx={styles.sublabel}>Kicker — Instagram &amp; LinkedIn image (English)</Text>
-              <Box
-                as="input"
-                value={(editor.imageCopyEn && editor.imageCopyEn.kicker) || ''}
-                onChange={(e) => updateImageCopyEn('kicker', e.target.value)}
-                disabled={locked}
-                placeholder="PROJECT INSIGHT"
-                sx={styles.input}
-              />
-            </Box>
-            <Box>
-              <Text sx={styles.sublabel}>Headline — Instagram &amp; LinkedIn image (English)</Text>
-              <Box
-                as="input"
-                value={(editor.imageCopyEn && editor.imageCopyEn.headline) || ''}
-                onChange={(e) => updateImageCopyEn('headline', e.target.value)}
-                disabled={locked}
-                placeholder="e.g. What Hong Kong teams should plan before adopting AI"
-                sx={styles.input}
-              />
-              <Text sx={styles.hintTight}>
-                {visibleHeadlineChars(editor.imageCopyEn && editor.imageCopyEn.headline)} / 64
-                characters — concise, auto-shrinks to 3 lines.
-              </Text>
-            </Box>
-          </Grid>
-
-          <Grid sx={styles.imageCopyGrid}>
-            <Box>
-              <Text sx={styles.sublabel}>Image focal point override (optional)</Text>
-              <Box
-                as="input"
-                value={(editor.imageCopy && editor.imageCopy.focalPoint) || ''}
-                onChange={(e) => updateImageCopy('focalPoint', e.target.value)}
-                disabled={locked}
-                placeholder="e.g. 50% 35% or top center"
-                sx={styles.input}
-              />
-              <Text sx={styles.hintTight}>
-                CSS object-position. Leave blank for platform defaults: IG 50% 50%, Threads 50% 34%,
-                LinkedIn 42% 50%.
-              </Text>
-            </Box>
-            <Box>
-              <Text sx={styles.sublabel}>Topic icon badge</Text>
-              <select
-                value={(editor.imageCopy && editor.imageCopy.topicIcon) || 'general'}
-                disabled={locked}
-                onChange={(e) => updateImageCopy('topicIcon', e.target.value)}
-                sx={styles.select}>
-                {TOPIC_ICON_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </Box>
-          </Grid>
-        </Box>
-      </Box>
-    );
-  };
-
-  const selectedPreviewImageUrls = () => {
-    const urls = {};
-    if (!selectedDraft || !editor) return urls;
-    PLATFORM_ORDER.forEach((platform) => {
-      const platformSource =
-        (editor.platformSourceImages && editor.platformSourceImages[platform]) ||
-        editor.articleImageUrl ||
-        '';
-      const generated = selectedDraft.platformImages && selectedDraft.platformImages[platform];
-      const generatedSource = generated && generated.sourceUrl ? generated.sourceUrl : '';
-      if (editor.imageUrl) {
-        urls[platform] = editor.imageUrl;
-      } else if (generatedSource !== platformSource) {
-        urls[platform] = platformSource;
-      } else if ((editor.articleImageUrl || '') !== (selectedDraft.articleImageUrl || '')) {
-        urls[platform] = editor.articleImageUrl || '';
-      } else {
-        urls[platform] = draftPreviewImageUrl(selectedDraft, platform);
-      }
-    });
-    return urls;
-  };
-
-  const renderDraftEditor = () => {
-    if (!selectedDraft || !editor) {
-      return (
-        <Box sx={styles.card}>
-          <Text sx={styles.empty}>
-            No draft selected. Create one from <strong>Sources</strong> or add a manual draft.
-          </Text>
-        </Box>
-      );
-    }
-
-    const results = selectedDraft.results || {};
-    const hasResults = PLATFORM_ORDER.some((platform) => results[platform]);
-    const isPartialOrFailed =
-      selectedDraft.status === 'partial' || selectedDraft.status === 'failed';
-    return (
-      <Box sx={styles.editorColumn}>
-        <Box sx={styles.card}>
-          <Flex sx={styles.editorHead}>
-            <Box sx={{ minWidth: 0 }}>
-              <Flex sx={styles.editorTitleRow}>
-                {draftBadge(selectedDraft.status)}
-                <Text sx={styles.editorTitle}>
-                  {selectedDraft.source && selectedDraft.source.title
-                    ? selectedDraft.source.title
-                    : 'Untitled draft'}
-                </Text>
-              </Flex>
-              <Text sx={styles.editorSourceLine}>
-                {selectedDraft.source && selectedDraft.source.publisher
-                  ? selectedDraft.source.publisher
-                  : 'Unknown source'}
-                {selectedDraft.source && selectedDraft.source.publishedAt
-                  ? ` · ${formatShortDate(selectedDraft.source.publishedAt)}`
-                  : ''}
-                {' · '}
-                {selectedDraft.source && selectedDraft.source.url ? (
-                  <a
-                    href={selectedDraft.source.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    sx={styles.inlineLink}>
-                    {hostFromUrl(selectedDraft.source.url) || 'Source link'} <FaExternalLinkAlt />
-                  </a>
-                ) : (
-                  'Manual draft (no source link)'
-                )}
-              </Text>
-              {locked ? (
-                <Text sx={styles.lockedNote}>
-                  <FaCheckCircle /> Published — this draft is locked. Create a new draft to post again.
-                </Text>
-              ) : null}
-              {selectedDraft.scheduledAt && selectedDraft.status === 'scheduled' ? (
-                <Text sx={styles.scheduledNote}>
-                  <FaClock /> Scheduled for {formatDateTime(selectedDraft.scheduledAt)}
-                </Text>
-              ) : null}
-            </Box>
-            <Flex sx={styles.editorHeadActions}>
-              <button
-                type="button"
-                sx={styles.ghostSmall}
-                onClick={() => setEditorPreviewOpen((open) => !open)}>
-                <FaEye /> {editorPreviewOpen ? 'Hide preview' : 'Preview post'}
-              </button>
-              {dirty ? <Text sx={styles.dirtyBadge}>Unsaved changes</Text> : null}
-              <button
-                type="button"
-                sx={styles.dangerSmall}
-                onClick={deleteSelected}
-                disabled={busy === 'delete'}>
-                <FaTrashAlt /> Delete draft
-              </button>
-            </Flex>
-          </Flex>
-
-          {renderImageSection()}
-
-          <Box sx={styles.editorSection}>
-            <Flex sx={styles.sectionHead}>
-              <Box>
-                <Text sx={styles.sectionLabel}>
-                  <FaMagic /> AI rewrite (optional)
-                </Text>
-                <Text as="p" sx={styles.hintTight}>
-                  DeepSeek writes we2Tech-style captions from the source title, link and summary only. Threads is
-                  always written in Traditional Chinese (Hong Kong). AI output never publishes without your
-                  approval.
-                </Text>
-              </Box>
-              <button
-                type="button"
-                sx={styles.aiBtn}
-                onClick={rewriteSelected}
-                disabled={locked || busy === 'rewrite'}>
-                <FaMagic /> {busy === 'rewrite' ? 'Writing captions…' : 'Rewrite with DeepSeek'}
-              </button>
-            </Flex>
-            {selectedDraft.ai && selectedDraft.ai.used ? (
-              <Text sx={styles.aiMeta}>
-                Generated by {selectedDraft.ai.model} at {formatDateTime(selectedDraft.ai.generatedAt)} —
-                approval reset; review every line.
-              </Text>
-            ) : null}
-
-            <Grid sx={styles.languageGrid}>
-              <Box>
-                <Text sx={styles.label}>Instagram / LinkedIn caption language</Text>
-                <Flex sx={styles.languageRow}>
-                  <Box as="label" sx={styles.languageLabel}>
-                    <Text as="span" sx={styles.languageName}>
-                      Instagram
-                    </Text>
-                    <select
-                      value={editor.languages.instagram}
-                      disabled={locked}
-                      onChange={(e) => updateLanguage('instagram', e.target.value)}
-                      sx={styles.selectSmall}>
-                      {LANGUAGE_OPTIONS.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                  </Box>
-                  <Box as="label" sx={styles.languageLabel}>
-                    <Text as="span" sx={styles.languageName}>
-                      LinkedIn
-                    </Text>
-                    <select
-                      value={editor.languages.linkedin}
-                      disabled={locked}
-                      onChange={(e) => updateLanguage('linkedin', e.target.value)}
-                      sx={styles.selectSmall}>
-                      {LANGUAGE_OPTIONS.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                  </Box>
-                  <Box as="label" sx={styles.languageLabel}>
-                    <Text as="span" sx={styles.languageName}>
-                      Threads
-                    </Text>
-                    <Box sx={styles.lockedLanguage}>繁體中文（香港）</Box>
-                  </Box>
-                </Flex>
-              </Box>
-            </Grid>
-          </Box>
-
-          <Box sx={styles.editorSection}>
-            <Text sx={styles.sectionLabel}>Captions & platforms</Text>
-            {PLATFORM_ORDER.map((platform) => {
-              const conn = connections[platform] || {};
-              const value = editor.captions[platform] || '';
-              const limit = CHAR_LIMITS[platform];
-              const over = value.length > limit;
-              return (
-                <Box
-                  key={platform}
-                  sx={
-                    editor.platforms[platform] ? styles.platformBlockOn : styles.platformBlockOff
-                  }>
-                  <Flex sx={styles.platformHead}>
-                    <Box as="label" sx={styles.platformToggle}>
-                      <input
-                        type="checkbox"
-                        checked={Boolean(editor.platforms[platform])}
-                        disabled={locked}
-                        onChange={() => togglePlatform(platform)}
-                      />
-                      <Text as="span" sx={styles.platformName}>
-                        {PLATFORM_LABELS[platform]}
-                      </Text>
-                      {platform === 'threads' ? (
-                        <Text as="span" sx={styles.platformTag}>
-                          Traditional Chinese
-                        </Text>
-                      ) : null}
-                    </Box>
-                    <Box sx={conn.connected ? styles.badge_approved : styles.badge_off}>
-                      {conn.connected ? 'Connected' : 'Not connected'}
-                    </Box>
-                  </Flex>
-                  <Box
-                    as="textarea"
-                    rows={platform === 'linkedin' ? 6 : platform === 'instagram' ? 5 : 3}
-                    value={value}
-                    readOnly={locked}
-                    onChange={(e) => updateCaption(platform, e.target.value)}
-                    placeholder={
-                      platform === 'threads'
-                        ? 'Write a short Traditional Chinese Threads post or click Rewrite with DeepSeek…'
-                        : `Write the ${PLATFORM_LABELS[platform]} caption or click Rewrite with DeepSeek…`
-                    }
-                    sx={styles.textarea}
-                  />
-                  <Text sx={over ? styles.counterOver : styles.counter}>
-                    {value.length} / {limit} characters
-                    {over ? ' — too long for this platform' : ''}
-                  </Text>
-                </Box>
-              );
-            })}
-          </Box>
-
-          {!locked ? (
-            <Box sx={styles.editorSection}>
-              <Text sx={styles.sectionLabel}>Review, approve & publish</Text>
-              <Text as="p" sx={styles.hintTight}>
-                Editing captions, image or platform settings resets approval. Approval is required before
-                publishing. Scheduling uses the timezone of this browser.
-              </Text>
-              <Flex sx={styles.saveRow}>
-                <button
-                  type="button"
-                  sx={styles.ghostBtn}
-                  onClick={saveDraftOnly}
-                  disabled={Boolean(busy)}>
-                  <FaSave /> {busy === 'save' ? 'Saving…' : 'Save draft'}
-                </button>
-                <button
-                  type="button"
-                  sx={styles.approveBtn}
-                  onClick={approveSelected}
-                  disabled={Boolean(busy) || (selectedDraft.approved && !dirty)}>
-                  <FaCheck />{' '}
-                  {busy === 'approve'
-                    ? 'Approving…'
-                    : selectedDraft.approved && !dirty
-                    ? 'Approved'
-                    : 'Approve draft'}
-                </button>
-                {selectedDraft.approved ? (
-                  <button
-                    type="button"
-                    sx={styles.ghostSmall}
-                    onClick={revokeApproval}
-                    disabled={Boolean(busy)}>
-                    Revoke approval
-                  </button>
-                ) : null}
-              </Flex>
-
-              <Box sx={styles.scheduleBox}>
-                <Flex sx={styles.scheduleRow}>
-                  <Box sx={{ flex: 1, minWidth: 220 }}>
-                    <Text sx={styles.label}>Schedule date & time</Text>
-                    <Box
-                      as="input"
-                      type="datetime-local"
-                      value={scheduleInput}
-                      onChange={(e) => setScheduleInput(e.target.value)}
-                      sx={styles.input}
-                    />
-                  </Box>
-                  <Flex sx={styles.scheduleButtons}>
-                    <button
-                      type="button"
-                      sx={styles.primaryBtnSmall}
-                      onClick={scheduleSelected}
-                      disabled={Boolean(busy) || !scheduleInput}>
-                      <FaClock /> {busy === 'schedule' ? 'Scheduling…' : 'Approve & schedule'}
-                    </button>
-                    {selectedDraft.scheduledAt ? (
-                      <button
-                        type="button"
-                        sx={styles.ghostSmall}
-                        onClick={clearSchedule}
-                        disabled={Boolean(busy)}>
-                        Clear schedule
-                      </button>
-                    ) : null}
-                  </Flex>
-                </Flex>
-              </Box>
-
-              <Flex sx={styles.publishRow}>
-                <button
-                  type="button"
-                  sx={styles.publishBtn}
-                  onClick={publishSelected}
-                  disabled={Boolean(busy)}>
-                  <FaPaperPlane />{' '}
-                  {busy === 'publish'
-                    ? 'Publishing…'
-                    : isPartialOrFailed
-                    ? 'Retry failed platforms'
-                    : 'Publish now'}
-                </button>
-                <Text sx={styles.hint}>
-                  Publishes to checked platforms that are connected. Already-published platforms are skipped
-                  automatically on retry.
-                </Text>
-              </Flex>
-            </Box>
-          ) : null}
-
-          {hasResults ? (
-            <Box sx={styles.editorSection}>
-              <Text sx={styles.sectionLabel}>Platform results</Text>
-              {PLATFORM_ORDER.filter((platform) => results[platform]).map((platform) => {
-                const result = results[platform];
-                return (
-                  <Flex
-                    key={platform}
-                    sx={result.ok ? styles.resultOk : styles.resultErr}>
-                    {result.ok ? <FaCheckCircle /> : <FaTimesCircle />}
-                    <Box sx={{ flex: 1, minWidth: 0 }}>
-                      <Text sx={styles.resultTitle}>
-                        {result.label || PLATFORM_LABELS[platform]}:{' '}
-                        {result.ok ? 'Published' : 'Failed'}
-                      </Text>
-                      <Text sx={styles.resultMeta}>
-                        {result.ok
-                          ? `ID: ${result.id || '—'}${result.skipped ? ' (already published, skipped)' : ''}`
-                          : result.error || 'Unknown error'}
-                      </Text>
-                    </Box>
-                    {result.permalink ? (
-                      <a
-                        href={result.permalink}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        sx={styles.inlineLink}>
-                        Open <FaExternalLinkAlt />
-                      </a>
-                    ) : null}
-                  </Flex>
-                );
-              })}
-            </Box>
-          ) : null}
-        </Box>
-      </Box>
-    );
-  };
 
   const renderDrafts = () => (
     <Box>
@@ -2110,7 +844,7 @@ export default function ContentWorkflow({
               Drafts ({drafts.length})
             </Heading>
             <Text as="p" sx={styles.sub}>
-              Edit → approve → schedule or publish. AI output never goes live until you approve it.
+              Select a draft to view its complete post previews for Instagram, Threads and LinkedIn.
             </Text>
           </Box>
           <button
@@ -2175,65 +909,62 @@ export default function ContentWorkflow({
         ) : null}
       </Box>
 
-      <Grid sx={styles.draftsLayout}>
-        <Box sx={styles.draftListCard}>
-          <Flex sx={styles.draftFilterRow}>
-            {[
-              ['all', 'All'],
-              ['draft', 'Draft'],
-              ['scheduled', 'Approved / scheduled'],
-              ['published', 'Published'],
-              ['issues', 'Issues'],
-            ].map(([value, label]) => (
-              <button
-                key={value}
-                type="button"
-                sx={draftFilter === value ? styles.filterPillOn : styles.filterPillOff}
-                onClick={() => setDraftFilter(value)}>
-                {label}
-              </button>
-            ))}
-          </Flex>
-          {!filteredDrafts.length ? (
-            <Text sx={styles.empty}>
-              {drafts.length ? 'No drafts in this filter.' : 'No drafts yet. Create one from Sources.'}
-            </Text>
-          ) : (
-            <Box sx={styles.draftList}>
-              {filteredDrafts.map((draft) => {
-                const active = draft.id === selectedDraftId;
-                const captionFilled =
-                  draft.captions &&
-                  PLATFORM_ORDER.some((platform) => (draft.captions[platform] || '').trim());
-                return (
-                  <Box
-                    key={draft.id}
-                    as="button"
-                    type="button"
-                    onClick={() => selectDraft(draft)}
-                    sx={active ? styles.draftRowOn : styles.draftRowOff}>
-                    <Flex sx={styles.draftRowTop}>
-                      {draftBadge(draft.status)}
-                      <Text sx={styles.draftRowDate}>{formatShortDate(draft.updatedAt)}</Text>
-                    </Flex>
-                    <Text sx={styles.draftRowTitle}>
-                      {draft.source && draft.source.title ? draft.source.title : 'Untitled draft'}
-                    </Text>
-                    <Text sx={styles.draftRowMeta}>
-                      {draft.source && draft.source.publisher ? draft.source.publisher : 'Manual'} ·{' '}
-                      {captionFilled ? 'captions ready' : 'captions empty'}
-                      {draft.scheduledAt ? ` · ${formatDateTime(draft.scheduledAt)}` : ''}
-                    </Text>
-                  </Box>
-                );
-              })}
-            </Box>
-          )}
-        </Box>
-        {renderDraftEditor()}
-      </Grid>
+      <Box sx={styles.draftListCard}>
+        <Flex sx={styles.draftFilterRow}>
+          {[
+            ['all', 'All'],
+            ['draft', 'Draft'],
+            ['scheduled', 'Approved / scheduled'],
+            ['published', 'Published'],
+            ['issues', 'Issues'],
+          ].map(([value, label]) => (
+            <button
+              key={value}
+              type="button"
+              sx={draftFilter === value ? styles.filterPillOn : styles.filterPillOff}
+              onClick={() => setDraftFilter(value)}>
+              {label}
+            </button>
+          ))}
+        </Flex>
+        {!filteredDrafts.length ? (
+          <Text sx={styles.empty}>
+            {drafts.length ? 'No drafts in this filter.' : 'No drafts yet. Create one from Sources.'}
+          </Text>
+        ) : (
+          <Box sx={styles.draftList}>
+            {filteredDrafts.map((draft) => {
+              const active = draft.id === selectedDraftId;
+              const captionFilled =
+                draft.captions &&
+                PLATFORM_ORDER.some((platform) => (draft.captions[platform] || '').trim());
+              return (
+                <Box
+                  key={draft.id}
+                  as="button"
+                  type="button"
+                  onClick={() => selectDraft(draft)}
+                  sx={active ? styles.draftRowOn : styles.draftRowOff}>
+                  <Flex sx={styles.draftRowTop}>
+                    {draftBadge(draft.status)}
+                    <Text sx={styles.draftRowDate}>{formatShortDate(draft.updatedAt)}</Text>
+                  </Flex>
+                  <Text sx={styles.draftRowTitle}>
+                    {draft.source && draft.source.title ? draft.source.title : 'Untitled draft'}
+                  </Text>
+                  <Text sx={styles.draftRowMeta}>
+                    {draft.source && draft.source.publisher ? draft.source.publisher : 'Manual'} ·{' '}
+                    {captionFilled ? 'captions ready' : 'captions empty'}
+                    {draft.scheduledAt ? ` · ${formatDateTime(draft.scheduledAt)}` : ''}
+                  </Text>
+                </Box>
+              );
+            })}
+          </Box>
+        )}
+      </Box>
 
-      {editorPreviewOpen && selectedDraft && editor ? (
+      {selectedDraft ? (
         <Box sx={{ ...styles.card, mt: 4 }}>
           <Flex sx={styles.sectionHead}>
             <Box>
@@ -2249,9 +980,6 @@ export default function ContentWorkflow({
           </Flex>
           <DraftPreview
             draft={selectedDraft}
-            captions={editor.captions}
-            platforms={editor.platforms}
-            imageUrls={selectedPreviewImageUrls()}
             label={
               selectedDraft.scheduledAt
                 ? `Scheduled · ${formatDateTime(selectedDraft.scheduledAt)}`
