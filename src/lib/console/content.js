@@ -58,6 +58,76 @@ function cleanString(value, max = 4000) {
   return String(value === undefined || value === null ? '' : value).slice(0, max);
 }
 
+const DEFAULT_IMAGE_COPY = {
+  kicker: '科技觀察',
+  headline: 'we2Tech 科技觀察',
+  serviceLine: '香港網站・App・系統開發',
+  threadsPrompt: '你點睇呢個發展？',
+};
+
+function cleanOneLine(value, max = 200) {
+  return cleanString(value, max).replace(/\s+/g, ' ').trim();
+}
+
+function visibleCharCount(value) {
+  return Array.from(String(value || '')).filter(
+    (ch) => !/[\s，。、！？：；,.!?:;·\-—…「」『』（）()"“”'‘’]/.test(ch)
+  ).length;
+}
+
+function clampHeadline(value, maxVisible = 28) {
+  const text = cleanOneLine(value, 160).replace(/^["'「『]+|["'」』]+$/g, '');
+  let out = '';
+  let count = 0;
+  for (const ch of Array.from(text)) {
+    const ignored = /[\s，。、！？：；,.!?:;·\-—…「」『』（）()"“”'‘’]/.test(ch);
+    if (!ignored) {
+      if (count >= maxVisible) break;
+      count += 1;
+    }
+    out += ch;
+  }
+  return out.trim();
+}
+
+function effectiveImageCopy(draft) {
+  const stored = (draft && draft.imageCopy) || {};
+  const source = (draft && draft.source) || {};
+  const fallbackHeadline =
+    clampHeadline(source.title || '', 28) || DEFAULT_IMAGE_COPY.headline;
+  return {
+    kicker:
+      cleanOneLine(stored.kicker, 20) ||
+      cleanOneLine(source.category, 20) ||
+      DEFAULT_IMAGE_COPY.kicker,
+    headline: clampHeadline(stored.headline, 28) || fallbackHeadline,
+    serviceLine: cleanOneLine(stored.serviceLine, 36) || DEFAULT_IMAGE_COPY.serviceLine,
+    threadsPrompt:
+      cleanOneLine(stored.threadsPrompt, 60) || DEFAULT_IMAGE_COPY.threadsPrompt,
+  };
+}
+
+function normalizeImageCopyFromAi(data, source) {
+  const raw = data || {};
+  const sourceInfo = source || {};
+  const fallbackHeadline =
+    clampHeadline(sourceInfo.title || '', 28) || DEFAULT_IMAGE_COPY.headline;
+  return {
+    kicker:
+      cleanOneLine(raw.imageKicker || raw.kicker || '', 20) ||
+      cleanOneLine(sourceInfo.category || '', 20) ||
+      DEFAULT_IMAGE_COPY.kicker,
+    headline:
+      clampHeadline(raw.imageHeadline || raw.headline || '', 28) || fallbackHeadline,
+    serviceLine:
+      cleanOneLine(raw.imageServiceLine || raw.serviceLine || '', 36) ||
+      DEFAULT_IMAGE_COPY.serviceLine,
+    threadsPrompt:
+      cleanOneLine(raw.threadsPrompt || raw.threads_prompt || '', 60) ||
+      DEFAULT_IMAGE_COPY.threadsPrompt,
+  };
+}
+
 function canonicalUrl(raw) {
   try {
     const url = new URL(String(raw || '').trim());
@@ -342,6 +412,12 @@ export async function createDraft({ itemId, manual } = {}) {
     composedAt: null,
     imageSourceUrl: null,
     platformImages: {},
+    imageCopy: {
+      kicker: '',
+      headline: '',
+      serviceLine: DEFAULT_IMAGE_COPY.serviceLine,
+      threadsPrompt: '',
+    },
     captions: { instagram: '', threads: '', linkedin: '' },
     languages: { instagram: 'en', threads: 'zh-Hant', linkedin: 'en' },
     platforms: { instagram: true, threads: true, linkedin: true },
@@ -369,14 +445,18 @@ export function updateDraft(id, patch = {}) {
   next.captions = { ...(draft.captions || {}) };
   next.languages = { ...(draft.languages || { instagram: 'en', threads: 'zh-Hant', linkedin: 'en' }) };
   next.platforms = { ...(draft.platforms || { instagram: true, threads: true, linkedin: true }) };
+  next.imageCopy = { ...DEFAULT_IMAGE_COPY, ...(draft.imageCopy || {}) };
 
-  const beforeContent = JSON.stringify({
-    captions: next.captions,
-    languages: next.languages,
-    platforms: next.platforms,
-    articleImageUrl: draft.articleImageUrl || '',
-    imageUrl: draft.imageUrl || '',
-  });
+  const contentSnapshot = (value) =>
+    JSON.stringify({
+      captions: value.captions || {},
+      languages: value.languages || {},
+      platforms: value.platforms || {},
+      imageCopy: value.imageCopy || {},
+      articleImageUrl: value.articleImageUrl || '',
+      imageUrl: value.imageUrl || '',
+    });
+  const beforeContent = contentSnapshot(next);
 
   if (patch.captions && typeof patch.captions === 'object') {
     PLATFORM_KEYS.forEach((platform) => {
@@ -416,6 +496,21 @@ export function updateDraft(id, patch = {}) {
     }
   }
 
+  if (patch.imageCopy && typeof patch.imageCopy === 'object') {
+    if (patch.imageCopy.kicker !== undefined) {
+      next.imageCopy.kicker = cleanOneLine(patch.imageCopy.kicker, 20);
+    }
+    if (patch.imageCopy.headline !== undefined) {
+      next.imageCopy.headline = cleanOneLine(patch.imageCopy.headline, 80);
+    }
+    if (patch.imageCopy.serviceLine !== undefined) {
+      next.imageCopy.serviceLine = cleanOneLine(patch.imageCopy.serviceLine, 36);
+    }
+    if (patch.imageCopy.threadsPrompt !== undefined) {
+      next.imageCopy.threadsPrompt = cleanOneLine(patch.imageCopy.threadsPrompt, 60);
+    }
+  }
+
   if (patch.imageUrl !== undefined) {
     const value = cleanString(patch.imageUrl, 1000).trim();
     if (value && !validHttpUrl(value)) {
@@ -424,13 +519,7 @@ export function updateDraft(id, patch = {}) {
     next.imageUrl = value;
   }
 
-  const afterContent = JSON.stringify({
-    captions: next.captions,
-    languages: next.languages,
-    platforms: next.platforms,
-    articleImageUrl: next.articleImageUrl || '',
-    imageUrl: next.imageUrl || '',
-  });
+  const afterContent = contentSnapshot(next);
   const contentChanged = beforeContent !== afterContent;
 
   if (contentChanged) {
@@ -639,7 +728,13 @@ PLATFORM REQUIREMENTS
    - Include the source URL and 3-5 relevant hashtags at the end.
    - Maximum 1200 characters.
 
-Return JSON with exactly these string keys: instagram, threads, linkedin.`;
+IMAGE COPY (printed on our branded post images; always Traditional Chinese)
+- imageKicker: 2-8 Chinese characters, a short category label (e.g. 香港科技, AI應用, 產品觀察). No hashtag, no emoji, no punctuation.
+- imageHeadline: ONE concise Traditional Chinese headline, 18-28 Chinese characters excluding punctuation and spaces. One clear message, original wording, no clickbait, no quotes, no emoji, not copied from the source title.
+- imageServiceLine: 8-16 Chinese characters, one short we2Tech service line (e.g. 香港網站・App・系統開發). No hard sell.
+- threadsPrompt: 12-24 Chinese characters, one natural conversational question for Threads. Not salesy.
+
+Return JSON with exactly these string keys: instagram, threads, linkedin, imageKicker, imageHeadline, imageServiceLine, threadsPrompt.`;
 
   const { data, usage, model } = await callDeepSeek({
     system,
@@ -655,6 +750,7 @@ Return JSON with exactly these string keys: instagram, threads, linkedin.`;
   if (!captions.instagram || !captions.threads || !captions.linkedin) {
     throw new Error('DeepSeek returned incomplete captions — try again');
   }
+  const imageCopy = normalizeImageCopyFromAi(data, source);
 
   const freshStore = readContent();
   const freshDraft = requireDraft(freshStore, id);
@@ -662,6 +758,7 @@ Return JSON with exactly these string keys: instagram, threads, linkedin.`;
     throw new Error('Published drafts are locked');
   }
   freshDraft.captions = captions;
+  freshDraft.imageCopy = imageCopy;
   freshDraft.approved = false;
   freshDraft.approvedAt = null;
   freshDraft.scheduledAt = null;
@@ -767,16 +864,17 @@ const IMAGE_SPECS = {
   linkedin: { width: 1200, height: 627, label: 'LinkedIn landscape' },
 };
 
-async function runComposeScript(inputPath, outputPath, platform) {
+async function runComposeScript(inputPath, outputPath, platform, copy) {
   const scriptPath = path.join(process.cwd(), 'scripts', 'compose-social-image.py');
   const logoPath = path.join(
     process.cwd(),
     'src',
     'assets',
     'we2Tech',
-    'we2Tech_logo2.png'
+    'we2Tech_logo3.png'
   );
   const python = process.env.PYTHON_BIN || 'python3';
+  const imageCopy = copy || DEFAULT_IMAGE_COPY;
   try {
     await execFileAsync(
       python,
@@ -790,6 +888,14 @@ async function runComposeScript(inputPath, outputPath, platform) {
         logoPath,
         '--platform',
         platform,
+        '--kicker',
+        imageCopy.kicker || '',
+        '--headline',
+        imageCopy.headline || '',
+        '--service-line',
+        imageCopy.serviceLine || '',
+        '--threads-prompt',
+        imageCopy.threadsPrompt || '',
       ],
       { timeout: 45000, maxBuffer: 1024 * 1024 }
     );
@@ -832,6 +938,7 @@ export async function composeDraftImage(id, { upload = true, platforms } = {}) {
   }
 
   ensureMediaDir();
+  const copy = effectiveImageCopy(draft);
   const buffer = await downloadImage(sourceImage);
   const safeId = draft.id.replace(/[^a-zA-Z0-9_-]/g, '_');
   const inputPath = path.join(MEDIA_DIR, `${safeId}.source`);
@@ -844,7 +951,7 @@ export async function composeDraftImage(id, { upload = true, platforms } = {}) {
       const spec = IMAGE_SPECS[platform];
       const outputFile = `${safeId}-${platform}.jpg`;
       const outputPath = path.join(MEDIA_DIR, outputFile);
-      await runComposeScript(inputPath, outputPath, platform);
+      await runComposeScript(inputPath, outputPath, platform, copy);
 
       let publicUrl = null;
       let uploadError = null;
@@ -878,6 +985,13 @@ export async function composeDraftImage(id, { upload = true, platforms } = {}) {
   store = readContent();
   draft = requireDraft(store, id);
   draft.articleImageUrl = draft.articleImageUrl || sourceImage;
+  const currentCopy = draft.imageCopy || {};
+  draft.imageCopy = {
+    kicker: cleanOneLine(currentCopy.kicker, 20) || copy.kicker,
+    headline: cleanOneLine(currentCopy.headline, 80) || copy.headline,
+    serviceLine: cleanOneLine(currentCopy.serviceLine, 36) || copy.serviceLine,
+    threadsPrompt: cleanOneLine(currentCopy.threadsPrompt, 60) || copy.threadsPrompt,
+  };
   draft.platformImages = { ...(draft.platformImages || {}), ...outputs };
   const igImage = draft.platformImages.instagram;
   const firstImage =

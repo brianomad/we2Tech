@@ -112,12 +112,14 @@ Fetching stores only **title, link, short summary, image URL and date** — neve
   DEEPSEEK_MODEL=deepseek-chat
   ```
 
-### 3. Images (one article image → three platform images)
+### 3. Images (one article image → unified brand system → three platform images)
+- Unified brand: deep teal `#073B40`, yellow accent `#FFC440`, white logo chip with trimmed transparent/white margins (uses `we2Tech_logo3.png`). One message per image: kicker + Chinese headline (18–28 characters) + article image card + brand footer. No caption paragraphs on images, no text over full-bleed news photos.
 - Creating a draft extracts the article image from RSS media fields or the article page's `og:image`.
-- **Generate 3 branded images** downloads the article image and runs `scripts/compose-social-image.py --platform <platform>` (Pillow) to compose **three separate files**:
-  - **Instagram** — `1080×1350` (4:5 portrait): article image card + logo chip + `we2tech.pro`.
-  - **Threads** — `1080×1080` (square): compact square layout with logo chip + `we2tech.pro`.
-  - **LinkedIn** — `1200×627` (landscape): split layout with logo, tagline and article image on the right.
+- DeepSeek rewrite also returns `imageKicker`, `imageHeadline`, `imageServiceLine`, `threadsPrompt` stored in `draft.imageCopy` and editable in the Drafts UI.
+- **Generate 3 branded images** downloads the article image and runs `scripts/compose-social-image.py --platform <platform>` (Pillow; Noto Sans CJK TC/HK on Ubuntu, Hiragino/Heiti on macOS):
+  - **Instagram** — `1080×1350` (4:5): top kicker + headline; middle article image card; bottom service line + `@we2tech` + logo chip.
+  - **Threads** — `1080×1080` (square): top full-width article image; bottom kicker + headline + conversational prompt + `@we2tech` + logo chip.
+  - **LinkedIn** — `1200×627` (landscape): left logo + kicker + professional headline; right article image card; bottom `we2tech.pro` + service line.
 - Each composed JPEG is saved locally in `.console-data/media/` as `<draftId>-<platform>.jpg` and uploaded separately to **Cloudinary** (signed upload, folder `we2tech/social`, public IDs `<draftId>-<platform>`) for public HTTPS URLs.
   ```bash
   CLOUDINARY_CLOUD_NAME=
@@ -157,7 +159,7 @@ systemd user units are in `scripts/ubuntu/`:
 1. Enforces `CONSOLE_AUTO_MIN_INTERVAL_HOURS` (default **12h**) since the most recent successful platform publish; otherwise returns `skipped: interval` with `nextEligibleAt`.
 2. Refreshes all enabled sources at most every `CONSOLE_AUTO_FETCH_MINUTES` (default 60) and dedupes.
 3. Ranks unused candidates by source priority, relevance keywords, recency, article image availability and summary length; excludes negative/off-topic keywords (movie, gift guide, celebrity, etc.).
-4. Creates a draft → DeepSeek rewrite (Threads always Traditional Chinese) → three per-platform branded images (IG 1080×1350, Threads 1080×1080, LinkedIn 1200×627) compose + Cloudinary upload.
+4. Creates a draft → DeepSeek rewrite (Threads always Traditional Chinese + image kicker/headline/service line/Threads prompt) → three per-platform branded images (IG 1080×1350, Threads 1080×1080, LinkedIn 1200×627) on the unified `#073B40` / `#FFC440` brand system compose + Cloudinary upload.
 5. Enables only currently connected platforms with captions, approves, and publishes immediately with history `triggeredBy: 'auto'`, using each platform's own image URL.
 6. If an item has no usable article image, it is recorded in `meta.autoSkipped` and the next candidate is tried (up to 3). Transient failures (DeepSeek/Cloudinary/network) abort the run without marking the item skipped, so the next timer run retries it. Publish failures keep the draft in `partial`/`failed` for manual retry and do not retry automatically.
 7. Writes `meta.auto` (`lastCheckAt`, `lastResult`, `nextEligibleAt`, `lastError`, `fetchResults`) shown in the Queue tab.

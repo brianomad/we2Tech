@@ -69,6 +69,13 @@ function editorFromDraft(draft) {
     },
     imageUrl: draft.imageUrl || '',
     articleImageUrl: draft.articleImageUrl || '',
+    imageCopy: {
+      kicker: (draft.imageCopy && draft.imageCopy.kicker) || '',
+      headline: (draft.imageCopy && draft.imageCopy.headline) || '',
+      serviceLine:
+        (draft.imageCopy && draft.imageCopy.serviceLine) || '香港網站・App・系統開發',
+      threadsPrompt: (draft.imageCopy && draft.imageCopy.threadsPrompt) || '',
+    },
   };
 }
 
@@ -120,6 +127,14 @@ const IMAGE_SPEC_LABELS = {
   threads: '1080×1080 (square)',
   linkedin: '1200×627 (landscape)',
 };
+
+const DEFAULT_IMAGE_SERVICE_LINE = '香港網站・App・系統開發';
+
+function visibleHeadlineChars(value) {
+  return Array.from(String(value || '')).filter(
+    (ch) => !/[\s，。、！？：；,.!?:;·\-—…「」『』（）()"“”'‘’]/.test(ch)
+  ).length;
+}
 
 function mediaPreviewUrl(image) {
   if (!image) return '';
@@ -391,6 +406,12 @@ export default function ContentWorkflow({
         threads: editor.platforms.threads !== false,
         linkedin: editor.platforms.linkedin !== false,
       },
+      imageCopy: {
+        kicker: (editor.imageCopy && editor.imageCopy.kicker) || '',
+        headline: (editor.imageCopy && editor.imageCopy.headline) || '',
+        serviceLine: (editor.imageCopy && editor.imageCopy.serviceLine) || '',
+        threadsPrompt: (editor.imageCopy && editor.imageCopy.threadsPrompt) || '',
+      },
       imageUrl: editor.imageUrl || '',
       articleImageUrl: editor.articleImageUrl || '',
     });
@@ -438,9 +459,17 @@ export default function ContentWorkflow({
       captions: { ...editor.captions },
       languages: { ...editor.languages, threads: 'zh-Hant' },
       platforms: { ...editor.platforms },
+      imageCopy: { ...(editor.imageCopy || {}) },
       imageUrl: editor.imageUrl || '',
       articleImageUrl: editor.articleImageUrl || '',
     };
+  };
+
+  const updateImageCopy = (key, value) => {
+    updateEditor((current) => ({
+      ...current,
+      imageCopy: { ...(current.imageCopy || {}), [key]: value },
+    }));
   };
 
   const selectDraft = (draft) => {
@@ -1077,9 +1106,9 @@ export default function ContentWorkflow({
               <FaImage /> Platform images ({generatedCount}/3 generated)
             </Text>
             <Text as="p" sx={styles.hintTight}>
-              Each platform gets its own image from the article image + we2Tech backdrop: Instagram 1080×1350
-              (4:5), Threads 1080×1080 (square), LinkedIn 1200×627 (landscape). Paste a different article
-              image URL or use a public image override if needed.
+              Unified we2Tech brand system (#073B40 + #FFC440 + trimmed white logo chip). Each platform gets
+              its own layout from the same article image: Instagram 1080×1350, Threads 1080×1080, LinkedIn
+              1200×627.
             </Text>
           </Box>
           <button
@@ -1188,6 +1217,64 @@ export default function ContentWorkflow({
             </Box>
           </Box>
         </Grid>
+
+        <Box sx={styles.imageCopyBox}>
+          <Text sx={styles.imageCopyTitle}>Image copy (printed on the 3 branded images)</Text>
+          <Grid sx={styles.imageCopyGrid}>
+            <Box>
+              <Text sx={styles.sublabel}>Kicker</Text>
+              <Box
+                as="input"
+                value={(editor.imageCopy && editor.imageCopy.kicker) || ''}
+                onChange={(e) => updateImageCopy('kicker', e.target.value)}
+                disabled={locked}
+                placeholder="e.g. 香港科技 / AI · 應用"
+                sx={styles.input}
+              />
+            </Box>
+            <Box>
+              <Text sx={styles.sublabel}>Service line (Instagram + LinkedIn footer)</Text>
+              <Box
+                as="input"
+                value={(editor.imageCopy && editor.imageCopy.serviceLine) || ''}
+                onChange={(e) => updateImageCopy('serviceLine', e.target.value)}
+                disabled={locked}
+                placeholder={DEFAULT_IMAGE_SERVICE_LINE}
+                sx={styles.input}
+              />
+            </Box>
+          </Grid>
+
+          <Text sx={styles.sublabel}>Headline (Traditional Chinese, 18–28 characters)</Text>
+          <Box
+            as="textarea"
+            rows={2}
+            value={(editor.imageCopy && editor.imageCopy.headline) || ''}
+            onChange={(e) => updateImageCopy('headline', e.target.value)}
+            disabled={locked}
+            placeholder="e.g. 香港企業採用 AI 應用程式開發前要諗清楚嘅三件事"
+            sx={styles.textarea}
+          />
+          <Text
+            sx={
+              visibleHeadlineChars(editor.imageCopy && editor.imageCopy.headline) > 28
+                ? styles.counterOver
+                : styles.counter
+            }>
+            {visibleHeadlineChars(editor.imageCopy && editor.imageCopy.headline)} / 28 中文字
+            （建議 18–28 字）
+          </Text>
+
+          <Text sx={styles.sublabel}>Threads prompt (interactive line on Threads image)</Text>
+          <Box
+            as="input"
+            value={(editor.imageCopy && editor.imageCopy.threadsPrompt) || ''}
+            onChange={(e) => updateImageCopy('threadsPrompt', e.target.value)}
+            disabled={locked}
+            placeholder="e.g. 你哋團隊最想 AI 幫手做邊部分？"
+            sx={styles.input}
+          />
+        </Box>
       </Box>
     );
   };
@@ -2623,6 +2710,33 @@ const styles = {
     alignItems: 'flex-start',
     gap: 1,
     mt: 3,
+  },
+  imageCopyBox: {
+    mt: 4,
+    p: 3,
+    borderRadius: 10,
+    backgroundColor: '#f8fbfb',
+    border: '1px solid #d9ebe7',
+  },
+  imageCopyTitle: {
+    display: 'block',
+    fontSize: 0,
+    fontWeight: 700,
+    color: '#0f2a2e',
+    mb: 1,
+  },
+  imageCopyGrid: {
+    display: 'grid',
+    gridTemplateColumns: ['1fr', null, '1fr 1fr'],
+    gap: 3,
+  },
+  sublabel: {
+    display: 'block',
+    fontSize: 0,
+    fontWeight: 700,
+    color: '#35565c',
+    mt: 2,
+    mb: 1,
   },
   previewBox: {
     border: '1px solid #dbe7ea',
