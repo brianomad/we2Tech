@@ -419,6 +419,40 @@ async function inspectLocalImages(manifest) {
   }
 }
 
+function imageCandidateKey(url) {
+  try {
+    const parsed = new URL(url);
+    const transformParams = new Set([
+      'w',
+      'width',
+      'h',
+      'height',
+      'q',
+      'quality',
+      'strip',
+      'crop',
+      'fit',
+      'auto',
+      'format',
+      'fm',
+      'resize',
+      'resize_w',
+      'resize_h',
+      'dpr',
+      's',
+    ]);
+    const params = [];
+    parsed.searchParams.forEach((value, key) => {
+      if (!transformParams.has(key.toLowerCase())) params.push([key, value]);
+    });
+    params.sort((a, b) => a[0].localeCompare(b[0]));
+    const query = params.map(([key, value]) => `${key}=${value}`).join('&');
+    return `${parsed.origin}${parsed.pathname}${query ? `?${query}` : ''}`;
+  } catch (err) {
+    return String(url || '');
+  }
+}
+
 function pickOwnFallbackImage(source) {
   const text = `${(source && source.title) || ''} ${(source && source.summary) || ''} ${
     (source && source.category) || ''
@@ -455,19 +489,21 @@ async function selectImageCandidates(rawCandidates, source) {
   };
   const prepared = [];
   const seen = new Set();
-  (rawCandidates || []).forEach((raw) => {
-    if (!raw || !raw.url) return;
+  for (const raw of rawCandidates || []) {
+    if (!raw || !raw.url) continue;
+    if (prepared.length >= IMAGE_CANDIDATE_RULES.maxProbe) break;
     const url = validHttpUrl(raw.url) ? String(raw.url).trim() : '';
-    if (!url || seen.has(url) || isLikelyBadImageUrl(url)) return;
-    seen.add(url);
+    if (!url || isLikelyBadImageUrl(url)) continue;
+    const key = imageCandidateKey(url);
+    if (seen.has(key)) continue;
+    seen.add(key);
     prepared.push({
       url,
       source: raw.source || 'img',
       position: typeof raw.position === 'number' ? raw.position : prepared.length,
       alt: cleanString(raw.alt || '', 240),
     });
-    if (prepared.length >= IMAGE_CANDIDATE_RULES.maxProbe) return;
-  });
+  }
 
   const limited = prepared.slice(0, IMAGE_CANDIDATE_RULES.maxProbe);
   if (limited.length) {

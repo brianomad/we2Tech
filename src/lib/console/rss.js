@@ -181,21 +181,23 @@ function pickFromSrcset(srcset) {
   return bestUrl;
 }
 
-function collectJsonLdImages(value, out) {
+function collectJsonLdImages(value, out, inImage) {
   if (!value) return;
   if (typeof value === 'string') {
-    if (/^https?:\/\//i.test(value) || value.startsWith('//')) out.push(value);
+    if (inImage && (/^https?:\/\//i.test(value) || value.startsWith('//'))) out.push(value);
     return;
   }
   if (Array.isArray(value)) {
-    value.forEach((entry) => collectJsonLdImages(entry, out));
+    value.forEach((entry) => collectJsonLdImages(entry, out, inImage));
     return;
   }
   if (typeof value === 'object') {
-    ['image', 'thumbnailUrl', 'contentUrl', 'url', 'primaryImageOfPage'].forEach((key) => {
-      if (value[key] !== undefined) collectJsonLdImages(value[key], out);
+    ['image', 'thumbnailUrl', 'primaryImageOfPage', 'contentUrl'].forEach((key) => {
+      if (value[key] !== undefined) collectJsonLdImages(value[key], out, true);
     });
-    if (value['@graph']) collectJsonLdImages(value['@graph'], out);
+    if (value.logo !== undefined) collectJsonLdImages(value.logo, out, true);
+    if (inImage && value.url !== undefined) collectJsonLdImages(value.url, out, true);
+    if (value['@graph']) collectJsonLdImages(value['@graph'], out, false);
   }
 }
 
@@ -264,7 +266,7 @@ function extractArticlePreview(html, pageUrl) {
     try {
       const parsed = JSON.parse(jsonMatch[1].trim());
       const urls = [];
-      collectJsonLdImages(parsed, urls);
+      collectJsonLdImages(parsed, urls, false);
       urls.slice(0, 5).forEach((value) => addCandidate(value, { source: 'jsonld', alt: '' }));
     } catch (err) {
       // ignore malformed JSON-LD
