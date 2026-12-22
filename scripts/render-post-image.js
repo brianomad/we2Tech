@@ -67,6 +67,20 @@ function findChrome() {
   );
 }
 
+function isOwnSiteImage(url) {
+  if (!url) return false;
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    if (host === 'we2tech.pro' || host.endsWith('.we2tech.pro')) return true;
+    const siteHost = process.env.PUBLIC_SITE_URL
+      ? new URL(process.env.PUBLIC_SITE_URL).hostname.toLowerCase()
+      : '';
+    return Boolean(siteHost) && host === siteHost;
+  } catch (err) {
+    return false;
+  }
+}
+
 function freePort() {
   return new Promise((resolve, reject) => {
     const server = net.createServer();
@@ -186,9 +200,16 @@ async function render(options) {
   const logoBuffer = fs.readFileSync(logoPath);
   const { server, port: staticPort } = await startStaticServer(html, logoBuffer);
 
+  const layout =
+    options.layout === 'overlay' || options.layout === 'card'
+      ? options.layout
+      : isOwnSiteImage(options.image)
+        ? 'overlay'
+        : 'card';
   const params = new URLSearchParams({
     platform,
     theme,
+    layout,
     title: options.title || '',
     kicker: options.kicker || '',
   });
@@ -278,6 +299,7 @@ async function render(options) {
         ok: true,
         platform,
         theme,
+        layout,
         width: size.width,
         height: size.height,
         image: lastState ? lastState.image : null,
@@ -321,6 +343,7 @@ async function main() {
     kicker: args.kicker || '',
     image: args.image || '',
     position: args.position || '',
+    layout: args.layout || '',
     output: args.output,
     logo: args.logo || '',
     timeout: args.timeout || '',

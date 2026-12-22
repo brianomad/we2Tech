@@ -129,7 +129,7 @@ function clampHeadline(value, maxVisible = 28) {
   return out.trim();
 }
 
-const BRAND_IMAGE_VERSION = 'unified-v4';
+const BRAND_IMAGE_VERSION = 'unified-v5';
 
 function getPlatformSourceImageUrl(draft, platform) {
   const value = draft && draft.platformSourceImages && draft.platformSourceImages[platform];
