@@ -11,6 +11,7 @@ import {
 } from '../../../lib/console/content';
 
 export default async function handler(req, res) {
+  res.setHeader('Cache-Control', 'no-store, max-age=0');
   if (!isConsoleAllowed(req)) {
     return res.status(404).json({ ok: false, message: 'Not found' });
   }

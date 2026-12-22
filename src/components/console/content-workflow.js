@@ -466,6 +466,7 @@ export default function ContentWorkflow({
   status,
   onStatusRefresh,
   onCounts,
+  refreshKey,
 }) {
   const [content, setContent] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -505,7 +506,7 @@ export default function ContentWorkflow({
     if (!silent) setLoading(true);
     setLoadError('');
     try {
-      const res = await fetch('/api/console/content');
+      const res = await fetch('/api/console/content', { cache: 'no-store' });
       const data = await res.json();
       if (!res.ok || !data.ok) throw new Error(data.message || 'Could not load content workflow');
       setContent(data.state);
@@ -521,6 +522,11 @@ export default function ContentWorkflow({
   useEffect(() => {
     loadContent(false);
   }, []);
+
+  useEffect(() => {
+    if (refreshKey === undefined) return;
+    loadContent(true);
+  }, [refreshKey]);
 
   useEffect(() => {
     if (!content || sourceReady) return;

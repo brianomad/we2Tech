@@ -128,6 +128,7 @@ export default function SocialConsole() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [tab, setTab] = useState('sources');
+  const [refreshTick, setRefreshTick] = useState(0);
   const [counts, setCounts] = useState({ sources: 0, drafts: 0, queue: 0 });
   const [openHistory, setOpenHistory] = useState({});
 
@@ -690,7 +691,10 @@ export default function SocialConsole() {
             <button
               type="button"
               sx={styles.primarySmall}
-              onClick={() => loadStatus(true)}
+              onClick={() => {
+                loadStatus(true);
+                setRefreshTick((tick) => tick + 1);
+              }}
               disabled={loading}>
               <FaSyncAlt /> Refresh
             </button>
@@ -721,6 +725,7 @@ export default function SocialConsole() {
             status={status}
             onStatusRefresh={() => loadStatus(true)}
             onCounts={handleCounts}
+            refreshKey={refreshTick}
           />
         ) : null}
         {tab === 'connections' ? renderConnections() : null}
