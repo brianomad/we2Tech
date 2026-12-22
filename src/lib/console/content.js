@@ -129,7 +129,7 @@ function clampHeadline(value, maxVisible = 28) {
   return out.trim();
 }
 
-const BRAND_IMAGE_VERSION = 'unified-v3';
+const BRAND_IMAGE_VERSION = 'unified-v4';
 
 function getPlatformSourceImageUrl(draft, platform) {
   const value = draft && draft.platformSourceImages && draft.platformSourceImages[platform];
@@ -1487,7 +1487,7 @@ async function runComposeScript(sourceUrl, outputPath, platform, copy) {
     'src',
     'assets',
     'we2Tech',
-    'we2Tech_logo_trim.png'
+    'we2Tech_logo.png'
   );
   const imageCopy = copy || DEFAULT_IMAGE_COPY;
   const position =

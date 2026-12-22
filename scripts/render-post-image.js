@@ -181,7 +181,7 @@ async function render(options) {
   const logoPath =
     options.logo && fs.existsSync(options.logo)
       ? options.logo
-      : path.join(__dirname, '..', 'src', 'assets', 'we2Tech', 'we2Tech_logo_trim.png');
+      : path.join(__dirname, '..', 'src', 'assets', 'we2Tech', 'we2Tech_logo.png');
   const html = fs.readFileSync(htmlPath, 'utf8');
   const logoBuffer = fs.readFileSync(logoPath);
   const { server, port: staticPort } = await startStaticServer(html, logoBuffer);
