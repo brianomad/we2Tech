@@ -63,6 +63,7 @@ const DEFAULT_IMAGE_COPY = {
   headline: 'we2Tech 科技觀察',
   serviceLine: '香港網站・App・系統開發',
   threadsPrompt: '你點睇呢個發展？',
+  topicIcon: 'general',
 };
 
 function cleanOneLine(value, max = 200) {
@@ -95,15 +96,25 @@ function effectiveImageCopy(draft) {
   const source = (draft && draft.source) || {};
   const fallbackHeadline =
     clampHeadline(source.title || '', 28) || DEFAULT_IMAGE_COPY.headline;
+  const kicker =
+    cleanOneLine(stored.kicker, 20) ||
+    cleanOneLine(source.category, 20) ||
+    DEFAULT_IMAGE_COPY.kicker;
+  const headline = clampHeadline(stored.headline, 28) || fallbackHeadline;
+  const serviceLine = cleanOneLine(stored.serviceLine, 36) || DEFAULT_IMAGE_COPY.serviceLine;
+  const threadsPrompt =
+    cleanOneLine(stored.threadsPrompt, 60) || DEFAULT_IMAGE_COPY.threadsPrompt;
+  const topicIcon = TOPIC_ICONS.includes(stored.topicIcon)
+    ? stored.topicIcon
+    : detectTopicIcon(
+        `${source.title || ''} ${source.summary || ''} ${source.category || ''} ${kicker} ${headline}`
+      );
   return {
-    kicker:
-      cleanOneLine(stored.kicker, 20) ||
-      cleanOneLine(source.category, 20) ||
-      DEFAULT_IMAGE_COPY.kicker,
-    headline: clampHeadline(stored.headline, 28) || fallbackHeadline,
-    serviceLine: cleanOneLine(stored.serviceLine, 36) || DEFAULT_IMAGE_COPY.serviceLine,
-    threadsPrompt:
-      cleanOneLine(stored.threadsPrompt, 60) || DEFAULT_IMAGE_COPY.threadsPrompt,
+    kicker,
+    headline,
+    serviceLine,
+    threadsPrompt,
+    topicIcon,
   };
 }
 
@@ -112,19 +123,25 @@ function normalizeImageCopyFromAi(data, source) {
   const sourceInfo = source || {};
   const fallbackHeadline =
     clampHeadline(sourceInfo.title || '', 28) || DEFAULT_IMAGE_COPY.headline;
+  const kicker =
+    cleanOneLine(raw.imageKicker || raw.kicker || '', 20) ||
+    cleanOneLine(sourceInfo.category || '', 20) ||
+    DEFAULT_IMAGE_COPY.kicker;
+  const headline =
+    clampHeadline(raw.imageHeadline || raw.headline || '', 28) || fallbackHeadline;
+  const requestedIcon = cleanOneLine(raw.imageTopicIcon || raw.topicIcon || '', 20).toLowerCase();
   return {
-    kicker:
-      cleanOneLine(raw.imageKicker || raw.kicker || '', 20) ||
-      cleanOneLine(sourceInfo.category || '', 20) ||
-      DEFAULT_IMAGE_COPY.kicker,
-    headline:
-      clampHeadline(raw.imageHeadline || raw.headline || '', 28) || fallbackHeadline,
+    kicker,
+    headline,
     serviceLine:
       cleanOneLine(raw.imageServiceLine || raw.serviceLine || '', 36) ||
       DEFAULT_IMAGE_COPY.serviceLine,
     threadsPrompt:
       cleanOneLine(raw.threadsPrompt || raw.threads_prompt || '', 60) ||
       DEFAULT_IMAGE_COPY.threadsPrompt,
+    topicIcon: TOPIC_ICONS.includes(requestedIcon)
+      ? requestedIcon
+      : detectTopicIcon(`${sourceInfo.title || ''} ${sourceInfo.summary || ''} ${kicker} ${headline}`),
   };
 }
 
@@ -187,6 +204,372 @@ async function fetchArticlePreview(url) {
   } catch (err) {
     return null;
   }
+}
+
+const IMAGE_CANDIDATE_RULES = {
+  minWidth: 800,
+  minHeight: 450,
+  minBytes: 5000,
+  maxBytes: 20 * 1024 * 1024,
+  minRatio: 0.8,
+  maxRatio: 2.4,
+  maxProbe: 8,
+  maxStored: 4,
+};
+
+const BAD_IMAGE_URL_RE = /(?:^|[\/_.-])(logo|icon|avatar|sprite|tracking|pixel|badge|favicon|spinner|emoji|blank|placeholder|author|profile|headshot|headshot|1x1)(?:[\/_.-]|$)/i;
+
+const TOPIC_ICONS = [
+  'ai',
+  'mobile',
+  'web',
+  'cloud',
+  'ecommerce',
+  'security',
+  'data',
+  'iot',
+  'community',
+  'general',
+];
+
+const OWN_FALLBACK_IMAGES = [
+  {
+    path: '/images/real-projects/qimen-dun-jia-app.webp',
+    alt: 'Qi Men Dun Jia mobile app',
+    keywords: ['ai', '人工智能', 'machine learning', 'algorithm', 'data', 'analytics', 'analysis', '算法', '數據'],
+  },
+  {
+    path: '/images/real-projects/student-community-app.webp',
+    alt: 'Hong Kong university student community app',
+    keywords: ['community', 'campus', 'student', 'social', 'forum', '社群', '校園', '學生', '討論'],
+  },
+  {
+    path: '/images/real-projects/candle-brand-storefront.webp',
+    alt: 'Bilingual e-commerce storefront',
+    keywords: ['ecommerce', 'e-commerce', 'shop', 'store', 'retail', 'payment', '電商', '網店', '零售', '支付', 'brand'],
+  },
+  {
+    path: '/images/real-projects/pet-care-marketplace.webp',
+    alt: 'Hong Kong pet care marketplace',
+    keywords: ['marketplace', 'booking', 'pet', 'care', 'grooming', 'service', '預約', '平台', '配對'],
+  },
+  {
+    path: '/images/real-projects/driving-school-marketplace.webp',
+    alt: 'Hong Kong driving-school marketplace',
+    keywords: ['school', 'driving', 'education', 'transport', 'car', '預約', '學校', '駕駛'],
+  },
+  {
+    path: '/images/real-projects/couples-private-space-app.webp',
+    alt: 'Private couples app with subscriptions',
+    keywords: ['subscription', 'couple', 'private', 'photo', 'album', 'mobile', 'app', 'chat', 'mobile app', '流動應用'],
+  },
+];
+
+function isLikelyBadImageUrl(url) {
+  const value = String(url || '');
+  if (!validHttpUrl(value)) return true;
+  if (/^data:/i.test(value)) return true;
+  if (/\.(svg|gif)(\?|#|$)/i.test(value)) return true;
+  try {
+    const parsed = new URL(value);
+    const pathAndQuery = `${parsed.pathname}${parsed.search}`;
+    const compact = pathAndQuery.toLowerCase();
+    if (/[?&](w|width|h|height)=([1-9]|[1-9][0-9])(&|$)/.test(compact)) return true;
+    if (BAD_IMAGE_URL_RE.test(pathAndQuery)) return true;
+    if (/\/(spacer|blank|transparent|1x1|pixel)\.(png|jpe?g|webp)/i.test(compact)) return true;
+  } catch (err) {
+    return true;
+  }
+  return false;
+}
+
+async function downloadCandidateBuffer(url) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 8000);
+  try {
+    const res = await fetch(url, {
+      redirect: 'follow',
+      signal: controller.signal,
+      headers: {
+        'user-agent': UA,
+        accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8',
+      },
+    });
+    if (!res.ok) return null;
+    const contentType = (res.headers.get('content-type') || '').toLowerCase();
+    if (contentType && !contentType.includes('image/') && !contentType.includes('octet-stream')) {
+      return null;
+    }
+    const length = Number(res.headers.get('content-length') || 0);
+    if (length && length > IMAGE_CANDIDATE_RULES.maxBytes) return null;
+    const buffer = Buffer.from(await res.arrayBuffer());
+    if (!buffer.length || buffer.length > IMAGE_CANDIDATE_RULES.maxBytes) return null;
+    return buffer;
+  } catch (err) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function extractRelevanceTokens(text) {
+  const tokens = new Set();
+  String(text || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9\u4e00-\u9fff]+/g, ' ')
+    .split(/\s+/)
+    .forEach((word) => {
+      if (!word) return;
+      if (word.length >= 3 && !/^[0-9]+$/.test(word)) tokens.add(word);
+    });
+  const cjk = String(text || '').match(/[\u4e00-\u9fff]{2,}/g) || [];
+  cjk.forEach((chunk) => {
+    if (chunk.length <= 8) tokens.add(chunk);
+    for (let i = 0; i < chunk.length - 1; i += 1) {
+      const pair = chunk.slice(i, i + 2);
+      if (pair.length === 2) tokens.add(pair);
+    }
+  });
+  return Array.from(tokens).slice(0, 24);
+}
+
+function scoreImageCandidate(candidate, context) {
+  const ratio = candidate.width / candidate.height;
+  let score = 0;
+  const reasons = [];
+  if (candidate.source === 'rss' || candidate.source === 'manual') {
+    score += 22;
+    reasons.push('rss');
+  } else if (candidate.source === 'og') {
+    score += 20;
+    reasons.push('og:image');
+  } else if (candidate.source === 'twitter') {
+    score += 16;
+    reasons.push('twitter');
+  } else if (candidate.source === 'jsonld') {
+    score += 14;
+    reasons.push('jsonld');
+  } else if (candidate.source === 'image_src' || candidate.source === 'preload') {
+    score += 12;
+    reasons.push('image_src');
+  } else {
+    score += 6;
+    reasons.push('in-article');
+  }
+
+  const resolutionScore =
+    (Math.min(candidate.width, 2400) / 1600) * 18 +
+    (Math.min(candidate.height, 1600) / 1000) * 10;
+  score += Math.min(28, resolutionScore);
+  reasons.push('resolution');
+
+  if (ratio >= 1.3 && ratio <= 1.9) {
+    score += 18;
+    reasons.push('landscape');
+  } else if (ratio >= 1.1 && ratio <= 2.2) {
+    score += 10;
+  } else {
+    score += 2;
+  }
+
+  const pos = typeof candidate.position === 'number' ? candidate.position : 99;
+  score += Math.max(0, 12 - Math.min(12, pos));
+
+  const haystack = `${candidate.alt || ''} ${candidate.url || ''}`.toLowerCase();
+  let matches = 0;
+  (context.tokens || []).forEach((token) => {
+    if (token && haystack.includes(token)) matches += 1;
+  });
+  if (matches) {
+    score += Math.min(16, matches * 4);
+    reasons.push('relevance');
+  }
+
+  if (candidate.size >= 100000) score += 4;
+  else if (candidate.size >= 30000) score += 2;
+
+  return { score: Math.round(score * 10) / 10, reasons };
+}
+
+async function inspectLocalImages(manifest) {
+  if (!manifest.length) return [];
+  ensureMediaDir();
+  const manifestPath = path.join(
+    MEDIA_DIR,
+    `.candidate-manifest-${Date.now()}-${crypto.randomBytes(3).toString('hex')}.json`
+  );
+  fs.writeFileSync(manifestPath, JSON.stringify(manifest), { mode: 0o600 });
+  try {
+    const python = process.env.PYTHON_BIN || 'python3';
+    const scriptPath = path.join(process.cwd(), 'scripts', 'inspect-images.py');
+    const { stdout } = await execFileAsync(python, [scriptPath, '--manifest', manifestPath], {
+      timeout: 20000,
+      maxBuffer: 1024 * 1024,
+    });
+    const parsed = JSON.parse(stdout || '{}');
+    return Array.isArray(parsed.results) ? parsed.results : [];
+  } catch (err) {
+    return [];
+  } finally {
+    try {
+      fs.unlinkSync(manifestPath);
+    } catch (err) {
+      // ignore cleanup errors
+    }
+  }
+}
+
+function pickOwnFallbackImage(source) {
+  const text = `${(source && source.title) || ''} ${(source && source.summary) || ''} ${
+    (source && source.category) || ''
+  }`.toLowerCase();
+  let chosen = OWN_FALLBACK_IMAGES.find((entry) =>
+    entry.keywords.some((keyword) => text.includes(keyword))
+  );
+  if (!chosen) {
+    const seed = hashId(`${(source && source.title) || ''} ${(source && source.url) || ''}`);
+    const index = parseInt(seed.slice(0, 4), 16) % OWN_FALLBACK_IMAGES.length;
+    chosen = OWN_FALLBACK_IMAGES[index];
+  }
+  return {
+    url: `${siteUrl()}${chosen.path}`,
+    width: 1200,
+    height: 630,
+    size: null,
+    alt: chosen.alt,
+    source: 'we2tech-fallback',
+    position: 0,
+    score: 0,
+    reasons: ['we2tech-fallback'],
+    fallback: true,
+  };
+}
+
+async function selectImageCandidates(rawCandidates, source) {
+  const context = {
+    tokens: extractRelevanceTokens(
+      `${(source && source.title) || ''} ${(source && source.summary) || ''} ${
+        (source && source.category) || ''
+      }`
+    ),
+  };
+  const prepared = [];
+  const seen = new Set();
+  (rawCandidates || []).forEach((raw) => {
+    if (!raw || !raw.url) return;
+    const url = validHttpUrl(raw.url) ? String(raw.url).trim() : '';
+    if (!url || seen.has(url) || isLikelyBadImageUrl(url)) return;
+    seen.add(url);
+    prepared.push({
+      url,
+      source: raw.source || 'img',
+      position: typeof raw.position === 'number' ? raw.position : prepared.length,
+      alt: cleanString(raw.alt || '', 240),
+    });
+    if (prepared.length >= IMAGE_CANDIDATE_RULES.maxProbe) return;
+  });
+
+  const limited = prepared.slice(0, IMAGE_CANDIDATE_RULES.maxProbe);
+  if (limited.length) {
+    const tempDir = path.join(MEDIA_DIR, 'candidate-tmp');
+    fs.mkdirSync(tempDir, { recursive: true });
+    const downloads = await Promise.all(
+      limited.map(async (candidate, index) => {
+        const buffer = await downloadCandidateBuffer(candidate.url);
+        if (!buffer) return { candidate, index, buffer: null, path: null };
+        const filePath = path.join(
+          tempDir,
+          `${Date.now()}-${index}-${crypto.randomBytes(3).toString('hex')}.img`
+        );
+        fs.writeFileSync(filePath, buffer, { mode: 0o600 });
+        return { candidate, index, buffer, path: filePath };
+      })
+    );
+    try {
+      const manifest = downloads
+        .filter((entry) => entry.path)
+        .map((entry) => ({ id: String(entry.index), path: entry.path }));
+      const inspected = await inspectLocalImages(manifest);
+      const infoById = {};
+      inspected.forEach((entry) => {
+        infoById[String(entry.id)] = entry;
+      });
+      const passing = [];
+      downloads.forEach((entry) => {
+        if (!entry.buffer || !entry.path) return;
+        const info = infoById[String(entry.index)];
+        if (!info || info.error) return;
+        const format = String(info.format || '').toLowerCase();
+        if (!format || format === 'gif' || format === 'svg') return;
+        const width = Number(info.width) || 0;
+        const height = Number(info.height) || 0;
+        const ratio = height ? width / height : 0;
+        if (width < IMAGE_CANDIDATE_RULES.minWidth) return;
+        if (height < IMAGE_CANDIDATE_RULES.minHeight) return;
+        if (ratio < IMAGE_CANDIDATE_RULES.minRatio || ratio > IMAGE_CANDIDATE_RULES.maxRatio) return;
+        if (entry.buffer.length < IMAGE_CANDIDATE_RULES.minBytes) return;
+        const candidate = {
+          ...entry.candidate,
+          width,
+          height,
+          size: entry.buffer.length,
+          format,
+          fallback: false,
+        };
+        const scored = scoreImageCandidate(candidate, context);
+        candidate.score = scored.score;
+        candidate.reasons = scored.reasons;
+        passing.push(candidate);
+      });
+      passing.sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return b.width * b.height - a.width * a.height;
+      });
+      if (passing.length) {
+        return {
+          candidates: passing.slice(0, IMAGE_CANDIDATE_RULES.maxStored),
+          bestUrl: passing[0].url,
+          isFallback: false,
+        };
+      }
+    } finally {
+      downloads.forEach((entry) => {
+        if (entry.path) {
+          try {
+            fs.unlinkSync(entry.path);
+          } catch (err) {
+            // ignore cleanup error
+          }
+        }
+      });
+    }
+  }
+
+  const fallback = pickOwnFallbackImage(source);
+  return {
+    candidates: fallback ? [fallback] : [],
+    bestUrl: fallback ? fallback.url : null,
+    isFallback: Boolean(fallback),
+  };
+}
+
+function detectTopicIcon(text) {
+  const value = String(text || '').toLowerCase();
+  const checks = [
+    ['ai', ['ai', '人工智能', 'machine learning', 'llm', 'deepseek', 'model', '算法', '模型', '自動化']],
+    ['security', ['security', 'cyber', 'privacy', '安全', '私隱', '防火牆', '漏洞']],
+    ['ecommerce', ['ecommerce', 'e-commerce', 'shop', 'store', 'retail', 'payment', '電商', '網店', '支付', '購物', '品牌']],
+    ['iot', ['iot', '物聯網', 'sensor', 'hardware', 'device', 'edge', '裝置', '硬件']],
+    ['cloud', ['cloud', 'aws', 'azure', 'server', 'devops', '雲端', '伺服器', '部署']],
+    ['data', ['data', 'analytics', 'database', 'dashboard', '數據', '分析', '儀表板']],
+    ['community', ['community', 'campus', 'student', 'social', 'forum', '社群', '校園', '學生', '討論']],
+    ['mobile', ['mobile', 'ios', 'android', 'react native', 'expo', 'app', '流動', '手機', '應用程式']],
+    ['web', ['web', 'website', 'next.js', 'react', 'frontend', '網站', '網頁', '前端']],
+  ];
+  for (const [icon, keywords] of checks) {
+    if (keywords.some((keyword) => value.includes(keyword))) return icon;
+  }
+  return 'general';
 }
 
 function cloudinaryConfig() {
@@ -384,19 +767,56 @@ export async function createDraft({ itemId, manual } = {}) {
     }
   }
 
-  // Fill missing image / summary from the article page (Open Graph metadata only).
-  if (sourceData.url && (!sourceData.imageUrl || !sourceData.summary)) {
-    const preview = await fetchArticlePreview(sourceData.url);
-    if (preview) {
-      if (!sourceData.imageUrl && preview.imageUrl) sourceData.imageUrl = preview.imageUrl;
-      if (!sourceData.summary && preview.description) {
-        sourceData.summary = cleanString(preview.description, 800);
-      }
-      if ((!sourceData.publisher || sourceData.publisher === 'Manual source') && preview.siteName) {
-        sourceData.publisher = cleanString(preview.siteName, 120);
-      }
+  // Always fetch the article page so we can gather candidate images, plus
+  // fall back to Open Graph metadata for missing summaries / publishers.
+  const originalImageUrl = sourceData.imageUrl || null;
+  let preview = null;
+  if (sourceData.url) preview = await fetchArticlePreview(sourceData.url);
+  if (preview) {
+    if (!sourceData.imageUrl && preview.imageUrl) {
+      sourceData.imageUrl = preview.imageUrl;
+    }
+    if (!sourceData.summary && preview.description) {
+      sourceData.summary = cleanString(preview.description, 800);
+    }
+    if ((!sourceData.publisher || sourceData.publisher === 'Manual source') && preview.siteName) {
+      sourceData.publisher = cleanString(preview.siteName, 120);
     }
   }
+
+  const rawCandidates = [];
+  const seenCandidateUrls = new Set();
+  const pushRawCandidate = (raw) => {
+    if (!raw || !raw.url) return;
+    const url = validHttpUrl(raw.url) ? String(raw.url).trim() : '';
+    if (!url || seenCandidateUrls.has(url)) return;
+    seenCandidateUrls.add(url);
+    rawCandidates.push(raw);
+  };
+  if (originalImageUrl) {
+    pushRawCandidate({
+      url: originalImageUrl,
+      source: sourceData.itemId ? 'rss' : 'manual',
+      position: -1,
+      alt: sourceData.title,
+    });
+  }
+  if (preview) {
+    if (Array.isArray(preview.imageCandidates)) {
+      preview.imageCandidates.forEach((candidate) => pushRawCandidate(candidate));
+    }
+    if (preview.imageUrl) {
+      pushRawCandidate({
+        url: preview.imageUrl,
+        source: 'og',
+        position: rawCandidates.length,
+        alt: sourceData.title,
+      });
+    }
+  }
+  const selection = await selectImageCandidates(rawCandidates, sourceData);
+  const articleImageUrl = selection.bestUrl || null;
+  if (articleImageUrl) sourceData.imageUrl = articleImageUrl;
 
   const createdAt = nowIso();
   const draft = {
@@ -405,7 +825,9 @@ export async function createDraft({ itemId, manual } = {}) {
     updatedAt: createdAt,
     status: 'draft',
     source: sourceData,
-    articleImageUrl: sourceData.imageUrl || null,
+    articleImageUrl,
+    imageCandidates: selection.candidates,
+    imageFallback: Boolean(selection.isFallback),
     imageUrl: '',
     localImageFile: null,
     composedImageUrl: null,
@@ -417,6 +839,9 @@ export async function createDraft({ itemId, manual } = {}) {
       headline: '',
       serviceLine: DEFAULT_IMAGE_COPY.serviceLine,
       threadsPrompt: '',
+      topicIcon: detectTopicIcon(
+        `${sourceData.title || ''} ${sourceData.summary || ''} ${sourceData.category || ''}`
+      ),
     },
     captions: { instagram: '', threads: '', linkedin: '' },
     languages: { instagram: 'en', threads: 'zh-Hant', linkedin: 'en' },
@@ -508,6 +933,10 @@ export function updateDraft(id, patch = {}) {
     }
     if (patch.imageCopy.threadsPrompt !== undefined) {
       next.imageCopy.threadsPrompt = cleanOneLine(patch.imageCopy.threadsPrompt, 60);
+    }
+    if (patch.imageCopy.topicIcon !== undefined) {
+      const icon = cleanOneLine(patch.imageCopy.topicIcon, 20).toLowerCase();
+      if (TOPIC_ICONS.includes(icon)) next.imageCopy.topicIcon = icon;
     }
   }
 
@@ -733,8 +1162,9 @@ IMAGE COPY (printed on our branded post images; always Traditional Chinese)
 - imageHeadline: ONE concise Traditional Chinese headline, 18-28 Chinese characters excluding punctuation and spaces. One clear message, original wording, no clickbait, no quotes, no emoji, not copied from the source title.
 - imageServiceLine: 8-16 Chinese characters, one short we2Tech service line (e.g. 香港網站・App・系統開發). No hard sell.
 - threadsPrompt: 12-24 Chinese characters, one natural conversational question for Threads. Not salesy.
+- imageTopicIcon: choose exactly one from: ai, mobile, web, cloud, ecommerce, security, data, iot, community, general.
 
-Return JSON with exactly these string keys: instagram, threads, linkedin, imageKicker, imageHeadline, imageServiceLine, threadsPrompt.`;
+Return JSON with exactly these string keys: instagram, threads, linkedin, imageKicker, imageHeadline, imageServiceLine, threadsPrompt, imageTopicIcon.`;
 
   const { data, usage, model } = await callDeepSeek({
     system,
@@ -864,7 +1294,7 @@ const IMAGE_SPECS = {
   linkedin: { width: 1200, height: 627, label: 'LinkedIn landscape' },
 };
 
-async function runComposeScript(inputPath, outputPath, platform, copy) {
+async function runComposeScript(inputPath, outputPath, platform, copy, noImage) {
   const scriptPath = path.join(process.cwd(), 'scripts', 'compose-social-image.py');
   const logoPath = path.join(
     process.cwd(),
@@ -875,30 +1305,29 @@ async function runComposeScript(inputPath, outputPath, platform, copy) {
   );
   const python = process.env.PYTHON_BIN || 'python3';
   const imageCopy = copy || DEFAULT_IMAGE_COPY;
+  const args = [
+    scriptPath,
+    '--output',
+    outputPath,
+    '--logo',
+    logoPath,
+    '--platform',
+    platform,
+    '--kicker',
+    imageCopy.kicker || '',
+    '--headline',
+    imageCopy.headline || '',
+    '--service-line',
+    imageCopy.serviceLine || '',
+    '--threads-prompt',
+    imageCopy.threadsPrompt || '',
+    '--topic-icon',
+    imageCopy.topicIcon || 'general',
+  ];
+  if (noImage) args.push('--no-image');
+  else args.push('--input', inputPath);
   try {
-    await execFileAsync(
-      python,
-      [
-        scriptPath,
-        '--input',
-        inputPath,
-        '--output',
-        outputPath,
-        '--logo',
-        logoPath,
-        '--platform',
-        platform,
-        '--kicker',
-        imageCopy.kicker || '',
-        '--headline',
-        imageCopy.headline || '',
-        '--service-line',
-        imageCopy.serviceLine || '',
-        '--threads-prompt',
-        imageCopy.threadsPrompt || '',
-      ],
-      { timeout: 45000, maxBuffer: 1024 * 1024 }
-    );
+    await execFileAsync(python, args, { timeout: 45000, maxBuffer: 1024 * 1024 });
   } catch (err) {
     const stderr = err && err.stderr ? String(err.stderr).slice(-400) : '';
     throw new Error(
@@ -931,27 +1360,36 @@ export async function composeDraftImage(id, { upload = true, platforms } = {}) {
       writeContent(store);
     }
   }
-  if (!sourceImage) {
-    throw new Error(
-      'No article image was found. Paste an article image URL or a public image override first.'
-    );
-  }
 
   ensureMediaDir();
   const copy = effectiveImageCopy(draft);
-  const buffer = await downloadImage(sourceImage);
   const safeId = draft.id.replace(/[^a-zA-Z0-9_-]/g, '_');
-  const inputPath = path.join(MEDIA_DIR, `${safeId}.source`);
-  fs.writeFileSync(inputPath, buffer, { mode: 0o600 });
+  let noImage = !sourceImage;
+  let imageBuffer = null;
+  let sourceWarning = null;
+  if (!noImage) {
+    try {
+      imageBuffer = await downloadImage(sourceImage);
+    } catch (err) {
+      noImage = true;
+      sourceWarning =
+        (err && err.message) || 'Article image could not be downloaded';
+    }
+  }
+  const inputPath = noImage ? null : path.join(MEDIA_DIR, `${safeId}.source`);
+  if (!noImage) fs.writeFileSync(inputPath, imageBuffer, { mode: 0o600 });
 
   const outputs = {};
   const warnings = [];
+  if (noImage && sourceWarning) {
+    warnings.push(`Brand text card used: ${sourceWarning}`);
+  }
   try {
     for (const platform of requestedPlatforms) {
       const spec = IMAGE_SPECS[platform];
       const outputFile = `${safeId}-${platform}.jpg`;
       const outputPath = path.join(MEDIA_DIR, outputFile);
-      await runComposeScript(inputPath, outputPath, platform, copy);
+      await runComposeScript(inputPath, outputPath, platform, copy, noImage);
 
       let publicUrl = null;
       let uploadError = null;
@@ -969,15 +1407,18 @@ export async function composeDraftImage(id, { upload = true, platforms } = {}) {
         composedAt: nowIso(),
         width: spec.width,
         height: spec.height,
-        sourceUrl: sourceImage,
+        sourceUrl: noImage ? null : sourceImage,
+        noImage,
         uploadError,
       };
     }
   } finally {
-    try {
-      fs.unlinkSync(inputPath);
-    } catch (err) {
-      // ignore temp cleanup failure
+    if (inputPath) {
+      try {
+        fs.unlinkSync(inputPath);
+      } catch (err) {
+        // ignore temp cleanup failure
+      }
     }
   }
 
@@ -991,6 +1432,9 @@ export async function composeDraftImage(id, { upload = true, platforms } = {}) {
     headline: cleanOneLine(currentCopy.headline, 80) || copy.headline,
     serviceLine: cleanOneLine(currentCopy.serviceLine, 36) || copy.serviceLine,
     threadsPrompt: cleanOneLine(currentCopy.threadsPrompt, 60) || copy.threadsPrompt,
+    topicIcon: TOPIC_ICONS.includes(currentCopy.topicIcon)
+      ? currentCopy.topicIcon
+      : copy.topicIcon || 'general',
   };
   draft.platformImages = { ...(draft.platformImages || {}), ...outputs };
   const igImage = draft.platformImages.instagram;
@@ -1001,7 +1445,7 @@ export async function composeDraftImage(id, { upload = true, platforms } = {}) {
   if (firstImage && firstImage.file) {
     draft.localImageFile = firstImage.file;
     draft.composedAt = firstImage.composedAt;
-    draft.imageSourceUrl = sourceImage;
+    draft.imageSourceUrl = noImage ? null : sourceImage;
     if (firstImage.url) draft.composedImageUrl = firstImage.url;
     else if (!draft.composedImageUrl) draft.composedImageUrl = null;
   }

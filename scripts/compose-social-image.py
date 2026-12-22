@@ -271,16 +271,172 @@ def draw_headline(draw, x, y, text, max_width, max_lines, max_size, min_size):
     return current_y, font.size
 
 
-def compose_instagram(canvas, article, logo_path, copy):
+def draw_topic_badge(canvas, icon, x, y, size=64):
+    draw = ImageDraw.Draw(canvas)
+    draw.ellipse([x, y, x + size, y + size], fill=YELLOW)
+    cx = x + size / 2.0
+    cy = y + size / 2.0
+    r = size * 0.27
+    col = BG
+    w = max(3, int(size * 0.065))
+
+    def li(values):
+        return [int(round(value)) for value in values]
+
+    if icon == 'ai':
+        pts = [
+            (cx, cy - r * 0.85),
+            (cx - r * 0.85, cy + r * 0.65),
+            (cx + r * 0.85, cy + r * 0.65),
+        ]
+        draw.line([pts[0], pts[1], pts[2], pts[0]], fill=col, width=w)
+        for px, py in pts:
+            draw.ellipse([int(px - r * 0.25), int(py - r * 0.25), int(px + r * 0.25), int(py + r * 0.25)], fill=col)
+    elif icon == 'mobile':
+        draw.rounded_rectangle(
+            li([cx - r * 0.58, cy - r, cx + r * 0.58, cy + r]),
+            radius=max(3, int(r * 0.28)),
+            outline=col,
+            width=w,
+        )
+        draw.line(li([cx - r * 0.2, cy + r * 0.68, cx + r * 0.2, cy + r * 0.68]), fill=col, width=w)
+    elif icon == 'web':
+        draw.rounded_rectangle(
+            li([cx - r * 0.95, cy - r * 0.72, cx + r * 0.95, cy + r * 0.72]),
+            radius=max(3, int(r * 0.18)),
+            outline=col,
+            width=w,
+        )
+        draw.line(li([cx - r * 0.95, cy - r * 0.28, cx + r * 0.95, cy - r * 0.28]), fill=col, width=w)
+        for offset in (-0.65, -0.42, -0.19):
+            draw.ellipse(
+                li([cx + r * offset - r * 0.08, cy - r * 0.5 - r * 0.08, cx + r * offset + r * 0.08, cy - r * 0.5 + r * 0.08]),
+                fill=col,
+            )
+    elif icon == 'cloud':
+        draw.ellipse(li([cx - r * 0.9, cy - r * 0.15, cx + r * 0.05, cy + r * 0.58]), fill=col)
+        draw.ellipse(li([cx - r * 0.32, cy - r * 0.62, cx + r * 0.52, cy + r * 0.32]), fill=col)
+        draw.rounded_rectangle(
+            li([cx - r * 0.7, cy + r * 0.02, cx + r * 0.88, cy + r * 0.62]),
+            radius=max(2, int(r * 0.3)),
+            fill=col,
+        )
+    elif icon == 'ecommerce':
+        draw.rounded_rectangle(
+            li([cx - r * 0.66, cy - r * 0.22, cx + r * 0.66, cy + r * 0.9]),
+            radius=max(3, int(r * 0.18)),
+            fill=col,
+        )
+        draw.arc(
+            li([cx - r * 0.4, cy - r * 0.95, cx + r * 0.4, cy + r * 0.2]),
+            start=180,
+            end=360,
+            fill=col,
+            width=w,
+        )
+    elif icon == 'security':
+        shield = [
+            (cx, cy - r * 0.98),
+            (cx + r * 0.82, cy - r * 0.6),
+            (cx + r * 0.72, cy + r * 0.26),
+            (cx, cy + r * 0.98),
+            (cx - r * 0.72, cy + r * 0.26),
+            (cx - r * 0.82, cy - r * 0.6),
+        ]
+        draw.polygon(shield, outline=col, width=w)
+        draw.line(
+            [(cx - r * 0.34, cy - r * 0.02), (cx - r * 0.06, cy + r * 0.28), (cx + r * 0.42, cy - r * 0.32)],
+            fill=col,
+            width=w,
+        )
+    elif icon == 'data':
+        baseline = cy + r * 0.8
+        draw.line(li([cx - r * 0.9, baseline, cx + r * 0.9, baseline]), fill=col, width=w)
+        bars = [
+            (-0.6, 0.35, 0.65),
+            (0.0, 0.85, 0.65),
+            (0.6, 0.55, 0.65),
+        ]
+        for bx, height, width_ratio in bars:
+            draw.rounded_rectangle(
+                li([cx + r * (bx - width_ratio / 2), baseline - r * height, cx + r * (bx + width_ratio / 2), baseline]),
+                radius=max(2, int(r * 0.12)),
+                fill=col,
+            )
+    elif icon == 'iot':
+        draw.ellipse(li([cx - r * 0.38, cy - r * 0.38, cx + r * 0.38, cy + r * 0.38]), outline=col, width=w)
+        for px, py in [(cx, cy - r * 0.95), (cx + r * 0.95, cy), (cx, cy + r * 0.95), (cx - r * 0.95, cy)]:
+            draw.line([cx, cy, px, py], fill=col, width=max(2, int(w * 0.7)))
+            draw.ellipse(li([px - r * 0.16, py - r * 0.16, px + r * 0.16, py + r * 0.16]), fill=col)
+        draw.ellipse(li([cx - r * 0.12, cy - r * 0.12, cx + r * 0.12, cy + r * 0.12]), fill=col)
+    elif icon == 'community':
+        draw.rounded_rectangle(
+            li([cx - r * 0.9, cy - r * 0.75, cx + r * 0.4, cy + r * 0.22]),
+            radius=max(3, int(r * 0.28)),
+            fill=col,
+        )
+        draw.polygon(
+            [(cx - r * 0.35, cy + r * 0.18), (cx - r * 0.5, cy + r * 0.55), (cx - r * 0.05, cy + r * 0.2)],
+            fill=col,
+        )
+        draw.rounded_rectangle(
+            li([cx - r * 0.18, cy - r * 0.08, cx + r * 0.92, cy + r * 0.78]),
+            radius=max(3, int(r * 0.25)),
+            fill=YELLOW,
+            outline=col,
+            width=w,
+        )
+        draw.polygon(
+            [(cx + r * 0.45, cy + r * 0.76), (cx + r * 0.62, cy + r * 1.05), (cx + r * 0.2, cy + r * 0.78)],
+            fill=col,
+        )
+    else:
+        # General sparkle / insight mark
+        pts = [
+            (cx, cy - r),
+            (cx + r * 0.24, cy - r * 0.24),
+            (cx + r, cy),
+            (cx + r * 0.24, cy + r * 0.24),
+            (cx, cy + r),
+            (cx - r * 0.24, cy + r * 0.24),
+            (cx - r, cy),
+            (cx - r * 0.24, cy - r * 0.24),
+        ]
+        draw.polygon(pts, fill=col)
+    return canvas
+
+
+def draw_brand_panel(canvas, box, topic_icon):
+    x, y, w, h = box
+    draw = ImageDraw.Draw(canvas)
+    draw.rounded_rectangle([x, y, x + w, y + h], radius=30, fill=BG_SOFT, outline=(255, 255, 255, 34), width=2)
+    cx = x + w // 2
+    cy = y + h // 2
+    ring = int(min(w, h) * 0.36)
+    draw.ellipse([cx - ring, cy - ring, cx + ring, cy + ring], outline=(255, 255, 255, 28), width=4)
+    ring2 = int(min(w, h) * 0.46)
+    draw.ellipse([cx - ring2, cy - ring2, cx + ring2, cy + ring2], outline=(255, 196, 64, 38), width=3)
+    badge = min(190, int(h * 0.36))
+    draw_topic_badge(canvas, topic_icon, cx - badge // 2, cy - badge // 2, badge)
+    return canvas
+
+
+def compose_instagram(canvas, article, logo_path, copy, no_image=False):
     width, height = WIDTHS['instagram']
     draw = ImageDraw.Draw(canvas)
     margin = 72
     content_w = width - margin * 2
+    topic_icon = copy.get('topic_icon') or 'general'
 
-    draw_kicker(draw, margin, 58, copy['kicker'], size=30, max_width=content_w)
-    draw_headline(draw, margin, 112, copy['headline'], content_w, 2, 80, 54)
+    draw_kicker(draw, margin, 58, copy['kicker'], size=30, max_width=content_w - 90)
+    draw_topic_badge(canvas, topic_icon, width - margin - 64, 52, 64)
+    draw = ImageDraw.Draw(canvas)
+    draw_headline(draw, margin, 118, copy['headline'], content_w, 2, 80, 54)
 
-    paste_photo(canvas, article, (margin, 430, content_w, 640), radius=30)
+    if no_image or article is None:
+        draw_brand_panel(canvas, (margin, 430, content_w, 640), topic_icon)
+    else:
+        paste_photo(canvas, article, (margin, 430, content_w, 640), radius=30)
 
     # Brand footer: white logo chip left, service line + handle right.
     draw_logo_chip(canvas, logo_path, (margin, 1134, 256, 92, 22))
@@ -307,27 +463,45 @@ def compose_instagram(canvas, article, logo_path, copy):
     return canvas
 
 
-def compose_threads(canvas, article, logo_path, copy):
+def compose_threads(canvas, article, logo_path, copy, no_image=False):
     width, height = WIDTHS['threads']
-    # Top half: full-width article image (no text overlay).
-    image_height = 540
-    fitted = ImageOps.fit(article, (width, image_height), method=resample(), centering=(0.5, 0.5)).convert('RGBA')
-    canvas.alpha_composite(fitted, (0, 0))
-
-    draw = ImageDraw.Draw(canvas)
     margin = 64
     content_w = width - margin * 2
+    topic_icon = copy.get('topic_icon') or 'general'
 
-    draw_kicker(draw, margin, 582, copy['kicker'], size=27, max_width=content_w)
-    end_y, _ = draw_headline(draw, margin, 626, copy['headline'], content_w, 2, 68, 46)
+    if no_image or article is None:
+        draw = ImageDraw.Draw(canvas)
+        draw_kicker(draw, margin, 96, copy['kicker'], size=29, max_width=content_w)
+        draw_headline(draw, margin, 146, copy['headline'], content_w, 3, 74, 46)
+        badge_size = 172
+        draw_topic_badge(canvas, topic_icon, (width - badge_size) // 2, 488, badge_size)
+        draw = ImageDraw.Draw(canvas)
+        prompt_y = 756
+        prompt_font, prompt_lines, prompt_lh = fit_lines(
+            copy['threads_prompt'] or DEFAULT_PROMPT, True, content_w, 2, 34, 24
+        )
+        for line in prompt_lines:
+            draw.text((margin, prompt_y), line, font=prompt_font, fill=SOFT)
+            prompt_y += prompt_lh
+    else:
+        # Top half: full-width article image (no text overlay).
+        image_height = 540
+        fitted = ImageOps.fit(article, (width, image_height), method=resample(), centering=(0.5, 0.5)).convert('RGBA')
+        canvas.alpha_composite(fitted, (0, 0))
 
-    prompt_y = max(806, min(838, end_y + 24))
-    prompt_font, prompt_lines, prompt_lh = fit_lines(
-        copy['threads_prompt'] or DEFAULT_PROMPT, True, content_w, 2, 34, 24
-    )
-    for line in prompt_lines:
-        draw.text((margin, prompt_y), line, font=prompt_font, fill=SOFT)
-        prompt_y += prompt_lh
+        draw = ImageDraw.Draw(canvas)
+        draw_kicker(draw, margin, 582, copy['kicker'], size=27, max_width=content_w - 80)
+        draw_topic_badge(canvas, topic_icon, width - margin - 58, 566, 58)
+        draw = ImageDraw.Draw(canvas)
+        end_y, _ = draw_headline(draw, margin, 628, copy['headline'], content_w, 2, 68, 46)
+
+        prompt_y = max(806, min(838, end_y + 24))
+        prompt_font, prompt_lines, prompt_lh = fit_lines(
+            copy['threads_prompt'] or DEFAULT_PROMPT, True, content_w, 2, 34, 24
+        )
+        for line in prompt_lines:
+            draw.text((margin, prompt_y), line, font=prompt_font, fill=SOFT)
+            prompt_y += prompt_lh
 
     draw_logo_chip(canvas, logo_path, (margin, 956, 232, 80, 20))
     draw = ImageDraw.Draw(canvas)
@@ -342,47 +516,66 @@ def compose_threads(canvas, article, logo_path, copy):
     return canvas
 
 
-def compose_linkedin(canvas, article, logo_path, copy):
+def compose_linkedin(canvas, article, logo_path, copy, no_image=False):
     width, height = WIDTHS['linkedin']
     draw = ImageDraw.Draw(canvas)
     margin = 56
     left_w = 510
-
-    paste_photo(canvas, article, (616, 52, 532, 523), radius=28)
-    draw = ImageDraw.Draw(canvas)
+    topic_icon = copy.get('topic_icon') or 'general'
 
     draw_logo_chip(canvas, logo_path, (margin, 54, 224, 78, 20))
     draw = ImageDraw.Draw(canvas)
 
-    draw_kicker(draw, margin, 172, copy['kicker'], size=25, max_width=left_w)
-    draw_headline(draw, margin, 216, copy['headline'], left_w, 3, 54, 34)
+    if no_image or article is None:
+        draw_topic_badge(canvas, topic_icon, width - margin - 64, 56, 64)
+        draw = ImageDraw.Draw(canvas)
+        draw_kicker(draw, margin, 172, copy['kicker'], size=25, max_width=width - margin * 2 - 90)
+        draw_headline(draw, margin, 216, copy['headline'], width - margin * 2, 3, 62, 40)
+        footer_w = width - margin * 2
+    else:
+        paste_photo(canvas, article, (616, 52, 532, 523), radius=28)
+        draw = ImageDraw.Draw(canvas)
+        draw_topic_badge(canvas, topic_icon, margin + left_w - 58, 62, 58)
+        draw = ImageDraw.Draw(canvas)
+        draw_kicker(draw, margin, 172, copy['kicker'], size=25, max_width=left_w - 76)
+        draw_headline(draw, margin, 216, copy['headline'], left_w, 3, 54, 34)
+        footer_w = left_w
 
     # Brand footer
     draw.rounded_rectangle([margin, 506, margin + 64, 511], radius=2, fill=YELLOW)
     footer_font = load_cjk_font(True, 26)
     draw.text((margin, 528), 'we2tech.pro', font=footer_font, fill=WHITE)
     service_font, service_lines, _ = fit_lines(
-        copy['service_line'] or DEFAULT_SERVICE, False, left_w, 1, 21, 15
+        copy['service_line'] or DEFAULT_SERVICE, False, footer_w, 1, 21, 15
     )
     if service_lines:
         draw.text((margin, 568), service_lines[0], font=service_font, fill=SOFT)
     return canvas
 
 
-def compose(input_path, output_path, logo_path=None, platform='instagram', copy=None):
+def compose(
+    input_path,
+    output_path,
+    logo_path=None,
+    platform='instagram',
+    copy=None,
+    no_image=False,
+):
     if platform not in WIDTHS:
         platform = 'instagram'
     width, height = WIDTHS[platform]
     copy = copy or {}
-    article = ImageOps.exif_transpose(Image.open(input_path)).convert('RGB')
+    article = None
+    if not no_image and input_path:
+        article = ImageOps.exif_transpose(Image.open(input_path)).convert('RGB')
     canvas = draw_backdrop(width, height)
 
     if platform == 'instagram':
-        canvas = compose_instagram(canvas, article, logo_path, copy)
+        canvas = compose_instagram(canvas, article, logo_path, copy, no_image)
     elif platform == 'threads':
-        canvas = compose_threads(canvas, article, logo_path, copy)
+        canvas = compose_threads(canvas, article, logo_path, copy, no_image)
     else:
-        canvas = compose_linkedin(canvas, article, logo_path, copy)
+        canvas = compose_linkedin(canvas, article, logo_path, copy, no_image)
 
     out = canvas.convert('RGB')
     output_path = Path(output_path)
@@ -393,7 +586,8 @@ def compose(input_path, output_path, logo_path=None, platform='instagram', copy=
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--input', required=True)
+    parser.add_argument('--input', default='')
+    parser.add_argument('--no-image', action='store_true')
     parser.add_argument('--output', required=True)
     parser.add_argument('--logo', default='')
     parser.add_argument('--platform', default='instagram', choices=['instagram', 'threads', 'linkedin'])
@@ -401,14 +595,25 @@ def main():
     parser.add_argument('--headline', default=DEFAULT_HEADLINE)
     parser.add_argument('--service-line', default=DEFAULT_SERVICE)
     parser.add_argument('--threads-prompt', default=DEFAULT_PROMPT)
+    parser.add_argument('--topic-icon', default='general')
     args = parser.parse_args()
+    if not args.no_image and not args.input:
+        parser.error('--input is required unless --no-image is used')
     copy = {
         'kicker': args.kicker or DEFAULT_KICKER,
         'headline': args.headline or DEFAULT_HEADLINE,
         'service_line': args.service_line or DEFAULT_SERVICE,
         'threads_prompt': args.threads_prompt or DEFAULT_PROMPT,
+        'topic_icon': args.topic_icon or 'general',
     }
-    path = compose(args.input, args.output, args.logo or None, args.platform, copy)
+    path = compose(
+        args.input or None,
+        args.output,
+        args.logo or None,
+        args.platform,
+        copy,
+        args.no_image,
+    )
     print(f'wrote {path} ({path.stat().st_size // 1024} KB)')
 
 

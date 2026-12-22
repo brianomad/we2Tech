@@ -151,8 +151,57 @@ function absoluteUrl(value, baseUrl) {
   }
 }
 
+function parseIntAttr(value) {
+  const match = String(value || '').match(/\d+/);
+  return match ? Number(match[0]) : null;
+}
+
+function pickFromSrcset(srcset) {
+  const raw = String(srcset || '').trim();
+  if (!raw) return '';
+  let bestUrl = '';
+  let bestWeight = -1;
+  raw.split(',').forEach((part, index) => {
+    const pieces = part.trim().split(/\s+/);
+    const url = pieces[0];
+    if (!url) return;
+    const descriptor = pieces[1] || '';
+    const widthMatch = descriptor.match(/(\d+)w/i);
+    const densityMatch = descriptor.match(/(\d+(?:\.\d+)?)x/i);
+    let weight = index;
+    if (widthMatch) weight = Number(widthMatch[1]) * 1000;
+    else if (densityMatch) weight = Number(densityMatch[1]) * 100;
+    if (widthMatch || densityMatch || bestWeight < 0) {
+      if (weight >= bestWeight) {
+        bestWeight = weight;
+        bestUrl = url;
+      }
+    }
+  });
+  return bestUrl;
+}
+
+function collectJsonLdImages(value, out) {
+  if (!value) return;
+  if (typeof value === 'string') {
+    if (/^https?:\/\//i.test(value) || value.startsWith('//')) out.push(value);
+    return;
+  }
+  if (Array.isArray(value)) {
+    value.forEach((entry) => collectJsonLdImages(entry, out));
+    return;
+  }
+  if (typeof value === 'object') {
+    ['image', 'thumbnailUrl', 'contentUrl', 'url', 'primaryImageOfPage'].forEach((key) => {
+      if (value[key] !== undefined) collectJsonLdImages(value[key], out);
+    });
+    if (value['@graph']) collectJsonLdImages(value['@graph'], out);
+  }
+}
+
 function extractArticlePreview(html, pageUrl) {
   const source = String(html || '');
+  const base = pageUrl || undefined;
   const metas = [];
   const metaRe = /<meta\b[^>]*>/gi;
   let match = metaRe.exec(source);
@@ -160,6 +209,15 @@ function extractArticlePreview(html, pageUrl) {
     metas.push(parseAttrs(match[0]));
     match = metaRe.exec(source);
   }
+
+  const metaValues = (names) => {
+    const values = [];
+    metas.forEach((attrs) => {
+      const key = (attrs.property || attrs.name || attrs.itemprop || '').toLowerCase();
+      if (names.includes(key) && attrs.content) values.push(attrs.content);
+    });
+    return values;
+  };
 
   const pickMeta = (names) => {
     for (const name of names) {
@@ -172,32 +230,92 @@ function extractArticlePreview(html, pageUrl) {
     return null;
   };
 
-  let imageUrl =
-    pickMeta(['og:image', 'og:image:secure_url', 'og:image:url', 'twitter:image', 'twitter:image:src']) ||
-    null;
-  if (!imageUrl) {
-    const linkTags = source.match(/<link\b[^>]*>/gi) || [];
-    for (const linkTag of linkTags) {
-      const attrs = parseAttrs(linkTag);
-      if ((attrs.rel || '').toLowerCase() === 'image_src' && attrs.href) {
-        imageUrl = attrs.href;
-        break;
-      }
+  const candidates = [];
+  const seen = new Set();
+  const addCandidate = (rawUrl, meta) => {
+    const url = absoluteUrl(rawUrl, base);
+    if (!url || seen.has(url)) return;
+    if (!/^https?:\/\//i.test(url)) return;
+    seen.add(url);
+    candidates.push({
+      url,
+      source: meta.source || 'img',
+      position: candidates.length,
+      alt: stripTags(meta.alt || '').slice(0, 220),
+      widthAttr: meta.widthAttr || null,
+      heightAttr: meta.heightAttr || null,
+    });
+  };
+
+  [
+    ['og:image', 'og'],
+    ['og:image:secure_url', 'og'],
+    ['og:image:url', 'og'],
+    ['twitter:image', 'twitter'],
+    ['twitter:image:src', 'twitter'],
+  ].forEach(([name, kind]) => {
+    metaValues([name]).forEach((value) => addCandidate(value, { source: kind, alt: '' }));
+  });
+
+  // JSON-LD image fields
+  const jsonLdRe = /<script[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
+  let jsonMatch = jsonLdRe.exec(source);
+  while (jsonMatch) {
+    try {
+      const parsed = JSON.parse(jsonMatch[1].trim());
+      const urls = [];
+      collectJsonLdImages(parsed, urls);
+      urls.slice(0, 5).forEach((value) => addCandidate(value, { source: 'jsonld', alt: '' }));
+    } catch (err) {
+      // ignore malformed JSON-LD
     }
-  }
-  if (!imageUrl) {
-    const imgTags = source.match(/<img\b[^>]*>/gi) || [];
-    for (const imgTag of imgTags) {
-      const attrs = parseAttrs(imgTag);
-      const src = attrs.src || attrs['data-src'] || attrs['data-lazy-src'];
-      if (!src || /^data:/i.test(src) || /\.svg(\?|$)/i.test(src)) continue;
-      imageUrl = src;
-      break;
-    }
+    jsonMatch = jsonLdRe.exec(source);
   }
 
+  const linkTags = source.match(/<link\b[^>]*>/gi) || [];
+  linkTags.forEach((linkTag) => {
+    const attrs = parseAttrs(linkTag);
+    const rel = (attrs.rel || '').toLowerCase();
+    if ((rel === 'image_src' || rel === 'preload') && attrs.href) {
+      if (rel === 'preload' && (attrs.as || '').toLowerCase() !== 'image') return;
+      addCandidate(attrs.href, { source: rel === 'image_src' ? 'image_src' : 'preload', alt: '' });
+    }
+  });
+
+  const imgTags = source.match(/<img\b[^>]*>/gi) || [];
+  imgTags.forEach((imgTag) => {
+    const attrs = parseAttrs(imgTag);
+    const srcset = attrs.srcset || attrs['data-srcset'] || '';
+    const raw =
+      attrs.src ||
+      attrs['data-src'] ||
+      attrs['data-lazy-src'] ||
+      attrs['data-original'] ||
+      pickFromSrcset(srcset) ||
+      '';
+    if (!raw || /^data:/i.test(raw) || /\.svg(\?|$)/i.test(raw) || /\.gif(\?|$)/i.test(raw)) {
+      return;
+    }
+    const widthAttr = parseIntAttr(attrs.width);
+    const heightAttr = parseIntAttr(attrs.height);
+    if (widthAttr && widthAttr < 200) return;
+    if (heightAttr && heightAttr < 150) return;
+    addCandidate(raw, {
+      source: 'img',
+      alt: attrs.alt || attrs.title || '',
+      widthAttr,
+      heightAttr,
+    });
+  });
+
+  const preferred = candidates.find(
+    (entry) => entry.source === 'og' || entry.source === 'twitter'
+  );
+  const imageUrl = (preferred && preferred.url) || (candidates[0] && candidates[0].url) || null;
+
   return {
-    imageUrl: absoluteUrl(imageUrl, pageUrl || undefined),
+    imageUrl,
+    imageCandidates: candidates,
     title: stripTags(pickMeta(['og:title', 'twitter:title']) || tag(source, 'title')),
     description: stripTags(pickMeta(['og:description', 'twitter:description', 'description'])),
     siteName: stripTags(pickMeta(['og:site_name'])),

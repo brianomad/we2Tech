@@ -73,6 +73,7 @@ function editorFromDraft(draft) {
       serviceLine:
         (draft.imageCopy && draft.imageCopy.serviceLine) || '香港網站・App・系統開發',
       threadsPrompt: (draft.imageCopy && draft.imageCopy.threadsPrompt) || '',
+      topicIcon: (draft.imageCopy && draft.imageCopy.topicIcon) || 'general',
     },
     imageUrl: draft.imageUrl || '',
     articleImageUrl: draft.articleImageUrl || '',
@@ -127,6 +128,19 @@ const IMAGE_SPEC_LABELS = {
   threads: '1080×1080 (square)',
   linkedin: '1200×627 (landscape)',
 };
+
+const TOPIC_ICON_OPTIONS = [
+  { value: 'ai', label: 'AI / 人工智能' },
+  { value: 'mobile', label: 'Mobile / App' },
+  { value: 'web', label: 'Web / 網站' },
+  { value: 'cloud', label: 'Cloud / 雲端' },
+  { value: 'ecommerce', label: 'E-commerce / 電商' },
+  { value: 'security', label: 'Security / 安全' },
+  { value: 'data', label: 'Data / 數據' },
+  { value: 'iot', label: 'IoT / 物聯網' },
+  { value: 'community', label: 'Community / 社群' },
+  { value: 'general', label: 'General / 一般' },
+];
 
 const DEFAULT_IMAGE_SERVICE_LINE = '香港網站・App・系統開發';
 
@@ -411,6 +425,7 @@ export default function ContentWorkflow({
         headline: (editor.imageCopy && editor.imageCopy.headline) || '',
         serviceLine: (editor.imageCopy && editor.imageCopy.serviceLine) || '',
         threadsPrompt: (editor.imageCopy && editor.imageCopy.threadsPrompt) || '',
+        topicIcon: (editor.imageCopy && editor.imageCopy.topicIcon) || 'general',
       },
       imageUrl: editor.imageUrl || '',
       articleImageUrl: editor.articleImageUrl || '',
@@ -1087,6 +1102,7 @@ export default function ContentWorkflow({
   const renderImageSection = () => {
     if (!selectedDraft || !editor) return null;
     const platformImages = selectedDraft.platformImages || {};
+    const candidates = selectedDraft.imageCandidates || [];
     const articleChanged = (editor.articleImageUrl || '') !== (selectedDraft.articleImageUrl || '');
     const previewFor = (platform) => {
       if (editor.imageUrl) return editor.imageUrl;
@@ -1107,8 +1123,9 @@ export default function ContentWorkflow({
             </Text>
             <Text as="p" sx={styles.hintTight}>
               Unified we2Tech brand system (#073B40 + #FFC440 + trimmed white logo chip). Each platform gets
-              its own layout from the same article image: Instagram 1080×1350, Threads 1080×1080, LinkedIn
-              1200×627.
+              its own layout from the best related article image: Instagram 1080×1350, Threads 1080×1080,
+              LinkedIn 1200×627. If no suitable image exists, a we2Tech fallback image or pure brand text card
+              is used.
             </Text>
           </Box>
           <button
@@ -1139,6 +1156,48 @@ export default function ContentWorkflow({
             );
           })}
         </Flex>
+
+        <Box sx={styles.candidateBox}>
+          <Text sx={styles.candidateTitle}>
+            Related images{candidates.length ? ` (${candidates.length})` : ''} — auto-ranked, click to override
+          </Text>
+          {candidates.length ? (
+            <Flex sx={styles.candidateList}>
+              {candidates.slice(0, 4).map((candidate) => {
+                const active = (editor.articleImageUrl || '').trim() === candidate.url;
+                return (
+                  <Box
+                    key={candidate.url}
+                    as="button"
+                    type="button"
+                    disabled={locked}
+                    onClick={() => updateEditor({ articleImageUrl: candidate.url })}
+                    sx={active ? styles.candidateCardOn : styles.candidateCardOff}>
+                    <Box sx={styles.candidateThumbWrap}>
+                      <img
+                        src={candidate.url}
+                        alt={candidate.alt || 'Related image candidate'}
+                        sx={styles.candidateThumb}
+                      />
+                    </Box>
+                    <Text sx={styles.candidateMeta}>
+                      {candidate.width}×{candidate.height} · {candidate.source}
+                      {active ? ' · selected' : ''}
+                    </Text>
+                    {candidate.alt ? (
+                      <Text sx={styles.candidateAlt}>{candidate.alt}</Text>
+                    ) : null}
+                  </Box>
+                );
+              })}
+            </Flex>
+          ) : (
+            <Text sx={styles.hintTight}>
+              No suitable article image candidate found — Compose will use a pure brand text card, or paste
+              an image URL below.
+            </Text>
+          )}
+        </Box>
 
         <Grid sx={styles.imageGrid}>
           <Box>
@@ -1274,6 +1333,19 @@ export default function ContentWorkflow({
             placeholder="e.g. 你哋團隊最想 AI 幫手做邊部分？"
             sx={styles.input}
           />
+
+          <Text sx={styles.sublabel}>Topic icon badge</Text>
+          <select
+            value={(editor.imageCopy && editor.imageCopy.topicIcon) || 'general'}
+            disabled={locked}
+            onChange={(e) => updateImageCopy('topicIcon', e.target.value)}
+            sx={styles.select}>
+            {TOPIC_ICON_OPTIONS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
         </Box>
       </Box>
     );
@@ -2710,6 +2782,83 @@ const styles = {
     alignItems: 'flex-start',
     gap: 1,
     mt: 3,
+  },
+  candidateBox: {
+    mt: 3,
+    p: 3,
+    borderRadius: 10,
+    backgroundColor: '#f8fbfb',
+    border: '1px solid #e3edef',
+  },
+  candidateTitle: {
+    display: 'block',
+    fontSize: 0,
+    fontWeight: 700,
+    color: '#0f2a2e',
+    mb: 2,
+  },
+  candidateList: {
+    flexWrap: 'wrap',
+    alignItems: 'stretch',
+    gap: 2,
+  },
+  candidateCardOn: {
+    display: 'flex',
+    flexDirection: 'column',
+    width: 150,
+    textAlign: 'left',
+    p: 1,
+    borderRadius: 10,
+    border: '2px solid #FFC440',
+    backgroundColor: '#fffdf5',
+    cursor: 'pointer',
+    fontFamily: 'Ubuntu, sans-serif',
+    opacity: 1,
+  },
+  candidateCardOff: {
+    display: 'flex',
+    flexDirection: 'column',
+    width: 150,
+    textAlign: 'left',
+    p: 1,
+    borderRadius: 10,
+    border: '1px solid #dbe7ea',
+    backgroundColor: '#fff',
+    cursor: 'pointer',
+    fontFamily: 'Ubuntu, sans-serif',
+    '&:hover': { borderColor: '#006D6D' },
+    '&:disabled': { opacity: 0.7, cursor: 'not-allowed' },
+  },
+  candidateThumbWrap: {
+    width: '100%',
+    height: 86,
+    borderRadius: 7,
+    overflow: 'hidden',
+    backgroundColor: '#e4eef0',
+    mb: 1,
+  },
+  candidateThumb: {
+    display: 'block',
+    width: '100%',
+    height: '100%',
+    objectFit: 'cover',
+  },
+  candidateMeta: {
+    display: 'block',
+    fontSize: 0,
+    fontWeight: 700,
+    color: '#0f2a2e',
+    lineHeight: 1.4,
+  },
+  candidateAlt: {
+    fontSize: 0,
+    color: '#5d7a80',
+    lineHeight: 1.35,
+    mt: 1,
+    display: '-webkit-box',
+    overflow: 'hidden',
+    WebkitLineClamp: 2,
+    WebkitBoxOrient: 'vertical',
   },
   imageCopyBox: {
     mt: 4,

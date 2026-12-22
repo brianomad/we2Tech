@@ -113,9 +113,16 @@ Fetching stores only **title, link, short summary, image URL and date** — neve
   ```
 
 ### 3. Images (one article image → unified brand system → three platform images)
-- Unified brand: deep teal `#073B40`, yellow accent `#FFC440`, white logo chip with trimmed transparent/white margins (uses `we2Tech_logo3.png`). One message per image: kicker + Chinese headline (18–28 characters) + article image card + brand footer. No caption paragraphs on images, no text over full-bleed news photos.
-- Creating a draft extracts the article image from RSS media fields or the article page's `og:image`.
-- DeepSeek rewrite also returns `imageKicker`, `imageHeadline`, `imageServiceLine`, `threadsPrompt` stored in `draft.imageCopy` and editable in the Drafts UI.
+- Unified brand: deep teal `#073B40`, yellow accent `#FFC440`, white logo chip with trimmed transparent/white margins (uses `we2Tech_logo3.png`). One message per image: topic icon badge + kicker + Chinese headline (18–28 characters) + article image card + brand footer. No caption paragraphs on images, no text over full-bleed news photos.
+- **Candidate image pipeline** (`rss.js` + `content.js`):
+  1. Fetch article HTML and extract candidate images: `og:image`, `twitter:image`, JSON-LD image, `link rel=image_src`/preload, and large in-article `<img>` (including `srcset`).
+  2. Drop bad candidates by URL/name (logo/icon/avatar/sprite/tracking/pixel/favicon/etc.), SVG/GIF and tiny attrs.
+  3. Probe actual bytes with `scripts/inspect-images.py` (Pillow); keep images `>= 800×450`, aspect ratio `0.8–2.4`, `>= 5KB` (max 8 probed).
+  4. Rank by source (rss/og/twitter), resolution, landscape ratio, article position and keyword relevance.
+  5. Store top 4 in `draft.imageCandidates`; auto-pick best as `draft.articleImageUrl`. Drafts UI shows related-image thumbnails (click to override) + manual URL/override inputs.
+  6. No suitable image → topic-matched we2Tech own project cover (`we2tech-fallback`); if compose has no usable image (or download fails) → **pure brand text card** (no photo; large topic icon + headline + brand footer).
+- Creating a draft also uses Open Graph metadata to fill missing summaries/publishers.
+- DeepSeek rewrite returns `imageKicker`, `imageHeadline`, `imageServiceLine`, `threadsPrompt`, `imageTopicIcon` (one of `ai/mobile/web/cloud/ecommerce/security/data/iot/community/general`) stored in `draft.imageCopy` and editable in the Drafts UI (including the topic icon select).
 - **Generate 3 branded images** downloads the article image and runs `scripts/compose-social-image.py --platform <platform>` (Pillow; Noto Sans CJK TC/HK on Ubuntu, Hiragino/Heiti on macOS):
   - **Instagram** — `1080×1350` (4:5): top kicker + headline; middle article image card; bottom service line + `@we2tech` + logo chip.
   - **Threads** — `1080×1080` (square): top full-width article image; bottom kicker + headline + conversational prompt + `@we2tech` + logo chip.
@@ -250,7 +257,8 @@ Restart `npm run dev` after changing `CONSOLE_PRIMARY_URL` in `.env.local` so `l
 - `src/pages/api/console/media.js` — local media preview
 - `src/pages/api/console/worker.js` — due-draft worker endpoint
 - `src/pages/api/console/auto.js` — auto pilot endpoint
-- `scripts/compose-social-image.py` — Pillow branded image composer
+- `scripts/compose-social-image.py` — Pillow unified brand composer (topic icons + pure brand text card)
+- `scripts/inspect-images.py` — probe candidate image dimensions with Pillow
 - `scripts/console-worker.js` — worker client (`npm run console:worker`, `console:worker:loop`)
 - `scripts/console-auto-worker.js` — auto pilot client (`npm run console:auto`, `console:auto:loop`)
 - `scripts/ubuntu/*` — systemd user units for the Ubuntu worker
