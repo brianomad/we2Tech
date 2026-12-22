@@ -200,8 +200,10 @@ async function render(options) {
   const logoBuffer = fs.readFileSync(logoPath);
   const { server, port: staticPort } = await startStaticServer(html, logoBuffer);
 
-  const layout =
-    options.layout === 'overlay' || options.layout === 'card'
+  const mockup = options.mockup === 'phone' ? 'phone' : '';
+  const layout = mockup
+    ? 'card'
+    : options.layout === 'overlay' || options.layout === 'card'
       ? options.layout
       : isOwnSiteImage(options.image)
         ? 'overlay'
@@ -213,7 +215,10 @@ async function render(options) {
     title: options.title || '',
     kicker: options.kicker || '',
   });
-  if (options.image) params.set('image', options.image);
+  if (mockup) params.set('mockup', 'phone');
+  if (options.badges) params.set('badges', options.badges);
+  if (options.question) params.set('question', options.question);
+  if (options.image && !mockup) params.set('image', options.image);
   if (options.position) params.set('position', options.position);
   const pageUrl = `http://127.0.0.1:${staticPort}/post-image.html?${params.toString()}`;
 
@@ -300,6 +305,7 @@ async function render(options) {
         platform,
         theme,
         layout,
+        mockup: mockup || null,
         width: size.width,
         height: size.height,
         image: lastState ? lastState.image : null,
@@ -344,6 +350,9 @@ async function main() {
     image: args.image || '',
     position: args.position || '',
     layout: args.layout || '',
+    mockup: args.mockup || '',
+    badges: args.badges || '',
+    question: args.question || '',
     output: args.output,
     logo: args.logo || '',
     timeout: args.timeout || '',

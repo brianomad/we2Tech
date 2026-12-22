@@ -145,6 +145,7 @@ function DraftPreview({
   imageControls = false,
   onSwapImage,
   onRegenerateImage,
+  onToggleMockup,
   busy = '',
 }) {
   const [customImageOpen, setCustomImageOpen] = useState({});
@@ -179,6 +180,11 @@ function DraftPreview({
       draft.status !== 'published' &&
       (onSwapImage || onRegenerateImage)
   );
+  const canToggleMockup = Boolean(
+    imageControls && draft && draft.status !== 'published' && onToggleMockup
+  );
+  const mockupOn = Boolean(draft && draft.imageCopy && draft.imageCopy.mockup === 'phone');
+  const mockupWorking = busy === `image-${draft && draft.id}:mockup`;
   const renderImageControls = (platform) => {
     if (!canEditImages) return null;
     const key = `image-${draft.id}:${platform}`;
@@ -278,6 +284,27 @@ function DraftPreview({
         </Box>
         <Text sx={styles.postPreviewBadge}>{previewBadge}</Text>
       </Flex>
+      {canToggleMockup ? (
+        <Flex sx={styles.mockupBar}>
+          <Box as="label" sx={styles.mockupToggle}>
+            <Box
+              as="input"
+              type="checkbox"
+              checked={mockupOn}
+              disabled={mockupWorking}
+              onChange={(event) => onToggleMockup(draft, event.target.checked)}
+              sx={styles.mockupCheck}
+            />
+            <Text as="span" sx={styles.mockupLabel}>
+              Phone mockup + 3 badges
+            </Text>
+          </Box>
+          <Text sx={styles.mockupHint}>
+            CSS Feed / Events / Offers screens replace the article photo; no text is placed over a
+            screenshot or photo.
+          </Text>
+        </Flex>
+      ) : null}
       {!shown.length ? <Text sx={styles.empty}>No platform is enabled yet.</Text> : null}
       <Box sx={styles.socialPreviewGrid}>
       {shown.map((platform) => {
@@ -734,6 +761,34 @@ export default function ContentWorkflow({
     });
   };
 
+  const setDraftMockup = async (draft, enabled) => {
+    if (!draft || draft.status === 'published') return;
+    const imageCopy = (draft && draft.imageCopy) || {};
+    const existingBadges = Array.isArray(imageCopy.badges) ? imageCopy.badges : [];
+    const patch = { imageCopy: { mockup: enabled ? 'phone' : '' } };
+    if (enabled && !existingBadges.length) {
+      patch.imageCopy.badges = ['活動 Events', '優惠 Offers', '通知 Notifications'];
+    }
+    const updated = await callContent(
+      'update-draft',
+      { id: draft.id, patch },
+      `image-${draft.id}:mockup`
+    );
+    if (!updated) return;
+    const composed = await callContent(
+      'compose-image',
+      { id: draft.id, platforms: PLATFORM_ORDER },
+      `image-${draft.id}:mockup`
+    );
+    if (!composed) return;
+    setNotice({
+      type: 'ok',
+      text: enabled
+        ? 'Phone mockup + 3 badges re-rendered locally. Nothing was uploaded.'
+        : 'Article image preview restored locally. Nothing was uploaded.',
+    });
+  };
+
   const filteredItems = items.filter((item) => {
     if (itemSourceFilter !== 'all' && item.sourceId !== itemSourceFilter) return false;
     const query = itemSearch.trim().toLowerCase();
@@ -1122,8 +1177,7 @@ export default function ContentWorkflow({
               </Text>
               <Text as="p" sx={styles.hintTight}>
                 Each platform is shown separately as its own complete post: header, image, full
-                caption and action bar. Instagram &amp; LinkedIn use English image copy; Threads
-                uses Traditional Chinese.
+                caption and action bar.
               </Text>
             </Box>
           </Flex>
@@ -1137,6 +1191,7 @@ export default function ContentWorkflow({
             imageControls
             onSwapImage={swapDraftImage}
             onRegenerateImage={regenerateDraftImage}
+            onToggleMockup={setDraftMockup}
             busy={busy}
           />
         </Box>
@@ -2628,6 +2683,41 @@ const styles = {
   },
   socialPreviewBlock: {
     minWidth: 0,
+  },
+  mockupBar: {
+    mt: 2,
+    mb: 1,
+    px: 2,
+    py: 2,
+    borderRadius: 8,
+    border: '1px solid #e3edef',
+    backgroundColor: '#f7fbfb',
+    alignItems: 'center',
+    gap: 2,
+    flexWrap: 'wrap',
+  },
+  mockupToggle: {
+    display: 'inline-flex',
+    alignItems: 'center',
+    gap: '7px',
+    cursor: 'pointer',
+    userSelect: 'none',
+  },
+  mockupCheck: {
+    width: 15,
+    height: 15,
+    accentColor: '#006D6D',
+    cursor: 'pointer',
+  },
+  mockupLabel: {
+    fontSize: 0,
+    fontWeight: 700,
+    color: '#0f2a2e',
+  },
+  mockupHint: {
+    fontSize: 0,
+    color: '#5d7a80',
+    lineHeight: 1.4,
   },
   imageControlBox: {
     mt: 2,

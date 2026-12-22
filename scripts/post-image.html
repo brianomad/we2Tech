@@ -13,6 +13,7 @@
   }
   html,body{width:100%;height:100%;overflow:hidden;background:#073B40}
   body{font-family:"Noto Sans TC","Noto Sans CJK TC","Noto Sans CJK HK","Hiragino Sans GB","PingFang TC","Microsoft JhengHei",Inter,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+  [hidden]{display:none!important}
   .canvas{position:relative;width:var(--w);height:var(--h);overflow:hidden;background:var(--teal);color:var(--white)}
   .backdrop{position:absolute;inset:0;overflow:hidden}
   .backdrop::before{content:"";position:absolute;width:70%;height:45%;left:-25%;top:-20%;border-radius:50%;background:var(--teal2);opacity:.85}
@@ -33,44 +34,138 @@
     repeating-linear-gradient(0deg,transparent 0 92px,rgba(255,196,64,.5) 92px 94px)}
   .accent-bar{position:absolute;left:0;top:0;width:14px;height:100%;background:var(--yellow);z-index:3}
   .content{position:relative;z-index:2;height:100%;padding:var(--pad);display:flex;flex-direction:column}
-  .left{min-width:0}
+  .copy{display:contents}
+  .left{min-width:0;order:0}
   .logo-chip{display:inline-flex;align-items:center;justify-content:flex-start;align-self:flex-start;width:fit-content;max-width:100%;background:transparent;padding:0;border-radius:0;box-shadow:none}
   .logo-chip img{display:block;height:108px;width:auto}
   .kicker{margin-top:40px;color:var(--yellow);font-weight:800;font-size:var(--kicker);letter-spacing:2px;line-height:1.3}
   .title{margin-top:18px;font-weight:800;font-size:var(--title);line-height:1.28;color:var(--white);word-break:break-word;letter-spacing:.5px}
-  .image-card{margin-top:auto;border-radius:36px;overflow:hidden;position:relative;background:linear-gradient(135deg,#205A6E,#3E7E96);box-shadow:0 24px 60px rgba(0,0,0,.35);flex-shrink:0}
+  .question{margin-top:16px;font-weight:700;font-size:30px;line-height:1.4;color:var(--mut);letter-spacing:.2px}
+  .image-card{margin-top:auto;border-radius:36px;overflow:hidden;position:relative;background:linear-gradient(135deg,#205A6E,#3E7E96);box-shadow:0 24px 60px rgba(0,0,0,.35);flex-shrink:0;order:1}
   .image-card img{width:100%;height:100%;object-fit:cover;object-position:var(--img-pos,50% 50%);display:block}
   .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;color:rgba(255,255,255,.85)}
-  .footer{margin-top:36px;color:var(--mut);font-size:var(--footer);line-height:1.3}
+  .footer{margin-top:36px;color:var(--mut);font-size:var(--footer);line-height:1.3;order:3}
   .footer b{color:var(--white)}
+
+  /* 3 yellow topic pills */
+  .badges{display:flex;align-items:center;flex-wrap:wrap;gap:14px;margin-top:24px;order:2}
+  .badge{display:inline-flex;align-items:center;justify-content:center;background:var(--yellow);color:#102A30;font-weight:800;font-size:28px;line-height:1;border-radius:999px;padding:14px 24px;white-space:nowrap;letter-spacing:.2px}
+
+  /* CSS phone UI mockup */
+  .mockup-stage{display:none;position:absolute;inset:0;overflow:hidden;align-items:center;justify-content:center;padding:22px 26px;background:
+    radial-gradient(circle at 16% 8%,rgba(255,196,64,.16),transparent 38%),
+    radial-gradient(circle at 88% 92%,rgba(112,214,205,.18),transparent 46%),
+    linear-gradient(145deg,#0C4D54 0%,#083A40 52%,#05272C 100%)}
+  .mockup-stage::before{content:"";position:absolute;inset:0;opacity:.22;background:
+    repeating-linear-gradient(0deg,transparent 0 39px,rgba(255,255,255,.2) 39px 40px),
+    repeating-linear-gradient(90deg,transparent 0 39px,rgba(255,255,255,.2) 39px 40px)}
+  [data-mockup="phone"] .image-card{background:#073B40}
+  [data-mockup="phone"] .fallback{display:none}
+  [data-mockup="phone"] .mockup-stage{display:flex}
+  .phones{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:28px}
+  .phone{position:relative;--pw:200px;width:var(--pw);height:calc(var(--pw)*2);font-size:14px;flex-shrink:0;padding:.42em;border-radius:2.5em;background:#03191D;border:1px solid rgba(255,255,255,.28);box-shadow:0 1.4em 2.8em rgba(0,0,0,.42),inset 0 0 0 .08em rgba(255,255,255,.07)}
+  .phone-feed{transform:translateY(8px)}
+  .phone-events{transform:translateY(-8px)}
+  .phone-offers{transform:translateY(8px)}
+  .phone-screen{width:100%;height:100%;border-radius:2.08em;background:#F2F8F7;overflow:hidden;display:flex;flex-direction:column;color:#0C3238}
+  .phone-top{flex:none;height:2.35em;display:flex;align-items:center;justify-content:space-between;padding:0 1.15em 0 1.35em;font-size:.64em;font-weight:800;letter-spacing:.02em;color:#153F45}
+  .phone-notch{width:4.3em;height:1.35em;border-radius:999px;background:#041B20}
+  .phone-signal{display:flex;align-items:flex-end;gap:.24em;height:.9em}
+  .phone-signal i{display:block;width:.22em;border-radius:.12em;background:#153F45}
+  .phone-signal i:nth-child(1){height:.34em;opacity:.45}
+  .phone-signal i:nth-child(2){height:.55em;opacity:.68}
+  .phone-signal i:nth-child(3){height:.78em}
+  .appbar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 1.15em .62em}
+  .app-title{font-size:1.3em;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+  .app-icon{position:relative;width:2.2em;height:2.2em;border-radius:50%;background:#E1EFED;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .app-icon svg{width:1.05em;height:1.05em;fill:none;stroke:#0B4B52;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+  .app-icon i{position:absolute;top:.22em;right:.24em;width:.55em;height:.55em;border-radius:50%;background:#FFC440;border:.12em solid #F2F8F7}
+  .screen-body{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:.55em;padding:0 .72em .45em}
+  .feed-card{background:#fff;border:1px solid #DCEBE9;border-radius:1em;padding:.68em;display:flex;flex-direction:column;gap:.48em;flex:none;box-shadow:0 .12em .4em rgba(7,59,64,.05)}
+  .feed-head{display:flex;align-items:center;gap:.52em}
+  .avatar{display:block;width:1.6em;height:1.6em;border-radius:50%;background:linear-gradient(135deg,#0D6D70,#7CD1C4);flex:none}
+  .avatar.alt{background:linear-gradient(135deg,#E9962E,#FFD166)}
+  .lines{flex:1;min-width:0;display:flex;flex-direction:column;gap:.3em}
+  .line{display:block;height:.42em;border-radius:99px;background:#D5E5E3;flex:none}
+  .line.l40{width:40%}.line.l45{width:45%}.line.l55{width:55%}.line.l60{width:60%}.line.l70{width:70%}.line.l80{width:80%}.line.l90{width:90%}
+  .line.on-dark{background:rgba(255,255,255,.58)}
+  .feed-media{height:4.7em;border-radius:.65em;background:
+    radial-gradient(circle at 76% 28%,rgba(255,196,64,.92) 0 .48em,transparent .5em),
+    linear-gradient(135deg,#0A555C 0%,#14747B 48%,#73C9C0 100%);position:relative;overflow:hidden}
+  .feed-media::before{content:"";position:absolute;left:8%;right:46%;bottom:-20%;height:78%;border-radius:.6em .6em 0 0;background:rgba(255,255,255,.2)}
+  .feed-media::after{content:"";position:absolute;left:42%;right:8%;bottom:-28%;height:96%;border-radius:.6em .6em 0 0;background:rgba(255,255,255,.12)}
+  .feed-foot{display:flex;align-items:center;gap:.38em}
+  .feed-foot .mini-dot{display:block;width:.72em;height:.72em;border-radius:50%;background:#FFC440;flex:none}
+  .feed-foot .line{width:28%}
+  .notif-card{display:flex;align-items:center;gap:.55em;padding:.58em .65em;border-radius:.8em;background:#0D5C63;flex:none}
+  .notif-card .mini-dot{display:block;width:.62em;height:.62em;border-radius:50%;background:#FFC440;flex:none}
+  .notif-card .line{flex:1;background:rgba(255,255,255,.56)}
+  .event-card,.offer-card{display:flex;align-items:center;gap:.68em;background:#fff;border:1px solid #DCEBE9;border-radius:1em;padding:.72em;flex:none;box-shadow:0 .12em .4em rgba(7,59,64,.05)}
+  .event-icon,.offer-icon{width:3.1em;height:3.1em;border-radius:.78em;display:flex;align-items:center;justify-content:center;flex:none;color:#073B40;background:#FFC440}
+  .event-card:nth-child(2) .event-icon{background:#BFE9E4}
+  .offer-card:nth-child(2) .offer-icon{background:#CFEAE5;color:#0D5C63}
+  .event-icon svg{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .offer-icon{font-weight:900;font-size:1.12em;letter-spacing:-.04em}
+  .event-info,.offer-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:.38em}
+  .tag{display:inline-flex;align-self:flex-start;padding:.22em .6em;border-radius:99px;background:#E8F4F2;color:#0B555C;font-size:.58em;font-weight:800;letter-spacing:.03em;line-height:1}
+  .offer-card:nth-child(2) .tag{background:#FFF1D0;color:#755000}
+  .offer-tile{border:0;background:#0D5C63;border-radius:1em;padding:1em .8em;display:flex;align-items:center;justify-content:space-between;gap:.6em;flex:none}
+  .offer-tile .offer-pct{font-size:2.05em;font-weight:900;line-height:1;color:#FFC440;letter-spacing:-.04em}
+  .offer-tile .lines{flex:1}
+  .offer-tile .line{background:rgba(255,255,255,.45)}
+  .offer-tile .tag{background:rgba(255,196,64,.18);color:#FFD06A}
+  .tabbar{flex:none;display:flex;align-items:center;justify-content:space-around;padding:.72em .55em .82em;border-top:1px solid #DDEBE9;background:#fff;font-size:.68em;font-weight:800;color:#7A999D;letter-spacing:.02em}
+  .tab{position:relative;display:flex;align-items:center;justify-content:center;min-width:3.2em}
+  .tab.active{color:#073B40}
+  .tab.active::after{content:"";position:absolute;left:22%;right:22%;bottom:-.62em;height:.22em;border-radius:99px;background:#FFC440}
 
   [data-platform="instagram"]{--w:1080px;--h:1350px;--pad:64px;--title:76px;--kicker:34px;--footer:34px}
   [data-platform="instagram"] .image-card{height:500px}
+  [data-platform="instagram"][data-mockup="phone"] .image-card{height:520px}
+  [data-platform="instagram"][data-mockup="phone"] .title{word-break:keep-all}
+  [data-platform="instagram"][data-mockup="phone"] .badges{margin-top:22px}
+  [data-platform="instagram"][data-mockup="phone"] .footer{margin-top:26px}
 
   [data-platform="threads"]{--w:1080px;--h:1080px;--pad:56px;--title:64px;--kicker:32px;--footer:32px}
-  [data-platform="threads"] .image-card{order:-1;height:520px;border-radius:0;box-shadow:none;margin:calc(var(--pad)*-1) calc(var(--pad)*-1) 0}
+  [data-platform="threads"] .image-card{order:-1;height:520px;border-radius:0;box-shadow:none;margin:calc(var(--pad)*-1) calc(var(--pad)*-1) 0;margin-top:calc(var(--pad)*-1)}
   [data-platform="threads"] .logo-chip{position:absolute;top:40px;left:56px;z-index:3;padding:0}
   [data-platform="threads"] .logo-chip img{height:82px}
   [data-platform="threads"] .kicker{margin-top:38px}
+  [data-platform="threads"] .badges{order:1;margin-top:20px}
+  [data-platform="threads"] .footer{order:2;margin-top:22px}
+  [data-platform="threads"] .question{font-size:28px;margin-top:12px}
+  [data-platform="threads"][data-mockup="phone"] .image-card{height:500px}
+  [data-platform="threads"][data-mockup="phone"] .title{word-break:keep-all}
+  [data-platform="threads"][data-mockup="phone"] .phones{gap:24px}
+  [data-platform="threads"][data-mockup="phone"] .phone{--pw:190px;font-size:13.5px}
+  [data-platform="threads"][data-mockup="phone"] .logo-chip{top:32px;left:52px}
+  [data-platform="threads"][data-mockup="phone"] .logo-chip img{height:76px}
 
   [data-platform="linkedin"]{--w:1200px;--h:627px;--pad:56px;--title:50px;--kicker:26px;--footer:28px}
   [data-platform="linkedin"] .content{flex-direction:row;gap:48px}
-  [data-platform="linkedin"] .left{flex:0 0 52%;display:flex;flex-direction:column;height:100%}
+  [data-platform="linkedin"] .copy{display:flex;flex-direction:column;flex:0 0 52%;height:100%;min-width:0}
+  [data-platform="linkedin"] .left{flex:none;display:block;height:auto}
   [data-platform="linkedin"] .logo-chip{padding:0}
   [data-platform="linkedin"] .logo-chip img{height:64px}
   [data-platform="linkedin"] .kicker{margin-top:32px;letter-spacing:1.5px}
   [data-platform="linkedin"] .title{margin-top:14px}
-  [data-platform="linkedin"] .image-card{flex:1;width:auto;height:100%;margin-top:0;min-width:0;border-radius:32px}
-  [data-platform="linkedin"] .footer{margin-top:auto;font-size:var(--footer)}
+  [data-platform="linkedin"] .image-card{flex:1;width:auto;height:100%;margin-top:0;min-width:0;border-radius:32px;order:2}
+  [data-platform="linkedin"] .footer{margin-top:auto;font-size:var(--footer);order:3}
+  [data-platform="linkedin"] .badges{order:2;gap:8px;margin-top:20px}
+  [data-platform="linkedin"] .badge{font-size:18px;padding:9px 14px}
+  [data-platform="linkedin"][data-mockup="phone"] .copy{flex-basis:46%}
+  [data-platform="linkedin"][data-mockup="phone"] .phones{gap:14px}
+  [data-platform="linkedin"][data-mockup="phone"] .phone{--pw:154px;font-size:11px}
+  [data-platform="linkedin"][data-mockup="phone"] .mockup-stage{padding:20px 16px}
 
   /* Own-site (we2tech.pro) images: full-bleed image with the title overlaid. */
   [data-layout="overlay"] .backdrop{display:none}
   [data-layout="overlay"] .content > *{position:relative;z-index:2}
+  [data-layout="overlay"] .copy{display:contents}
   [data-layout="overlay"] .image-card{position:absolute;inset:0;z-index:1;order:0;width:auto;height:auto;min-width:0;margin:0;border-radius:0;box-shadow:none;background:#073B40}
   [data-layout="overlay"] .image-card::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(5,44,48,.82) 0%,rgba(5,44,48,.5) 24%,rgba(5,44,48,.16) 48%,rgba(5,44,48,.42) 72%,rgba(5,44,48,.9) 100%)}
   [data-layout="overlay"][data-platform="linkedin"] .image-card::after{background:linear-gradient(90deg,rgba(5,44,48,.92) 0%,rgba(5,44,48,.78) 44%,rgba(5,44,48,.18) 74%,rgba(5,44,48,.45) 100%)}
-  [data-layout="overlay"][data-platform="linkedin"] .left{flex:0 0 58%}
-  [data-layout="overlay"][data-platform="threads"] .logo-chip{position:static;align-self:flex-start}
+  [data-layout="overlay"][data-platform="linkedin"] .copy{flex:0 0 58%;display:flex;flex-direction:column;position:relative;height:100%}
   [data-layout="overlay"] .footer{margin-top:auto}
 </style>
 </head>
@@ -79,13 +174,98 @@
   <div class="backdrop"><div class="pattern"></div></div>
   <div class="accent-bar"></div>
   <div class="content">
-    <div class="left">
-      <div class="logo-chip" id="logo"><img id="logoImg" src="/logo.png" alt="we2Tech"></div>
-      <div class="kicker" id="kicker"></div>
-      <div class="title" id="title"></div>
+    <div class="copy">
+      <div class="left">
+        <div class="logo-chip" id="logo"><img id="logoImg" src="/logo.png" alt="we2Tech"></div>
+        <div class="kicker" id="kicker"></div>
+        <div class="title" id="title"></div>
+        <div class="question" id="question" hidden></div>
+      </div>
+      <div class="badges" id="badges" hidden></div>
       <div class="footer" id="footer"><b>@we2tech</b> • we2tech.pro</div>
     </div>
-    <div class="image-card" id="imageCard"><div class="fallback">we2Tech</div></div>
+    <div class="image-card" id="imageCard">
+      <div class="fallback">we2Tech</div>
+      <div class="mockup-stage" id="mockupStage" aria-hidden="true">
+        <div class="phones">
+          <div class="phone phone-feed">
+            <div class="phone-screen">
+              <div class="phone-top"><span>9:41</span><span class="phone-notch"></span><span class="phone-signal"><i></i><i></i><i></i></span></div>
+              <div class="appbar">
+                <span class="app-title">校園動態</span>
+                <span class="app-icon"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i></i></span>
+              </div>
+              <div class="screen-body">
+                <div class="feed-card">
+                  <div class="feed-head"><span class="avatar"></span><span class="lines"><i class="line l70"></i><i class="line l45"></i></span></div>
+                  <div class="feed-media"></div>
+                  <div class="feed-foot"><span class="mini-dot"></span><i class="line"></i></div>
+                </div>
+                <div class="notif-card"><span class="mini-dot"></span><i class="line"></i></div>
+                <div class="feed-card">
+                  <div class="feed-head"><span class="avatar alt"></span><span class="lines"><i class="line l60"></i><i class="line l40"></i></span></div>
+                  <i class="line l90"></i><i class="line l70"></i>
+                </div>
+              </div>
+              <div class="tabbar"><span class="tab active">動態</span><span class="tab">活動</span><span class="tab">優惠</span></div>
+            </div>
+          </div>
+          <div class="phone phone-events">
+            <div class="phone-screen">
+              <div class="phone-top"><span>9:41</span><span class="phone-notch"></span><span class="phone-signal"><i></i><i></i><i></i></span></div>
+              <div class="appbar">
+                <span class="app-title">校園活動</span>
+                <span class="app-icon"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i></i></span>
+              </div>
+              <div class="screen-body">
+                <div class="event-card">
+                  <span class="event-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>
+                  <span class="event-info"><i class="line l80"></i><i class="line l55"></i><span class="tag">活動</span></span>
+                </div>
+                <div class="event-card">
+                  <span class="event-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>
+                  <span class="event-info"><i class="line l70"></i><i class="line l45"></i><span class="tag">活動</span></span>
+                </div>
+                <div class="event-card">
+                  <span class="event-icon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></span>
+                  <span class="event-info"><i class="line l80"></i><i class="line l50"></i><span class="tag">活動</span></span>
+                </div>
+                <div class="notif-card"><span class="mini-dot"></span><i class="line"></i></div>
+              </div>
+              <div class="tabbar"><span class="tab">動態</span><span class="tab active">活動</span><span class="tab">優惠</span></div>
+            </div>
+          </div>
+          <div class="phone phone-offers">
+            <div class="phone-screen">
+              <div class="phone-top"><span>9:41</span><span class="phone-notch"></span><span class="phone-signal"><i></i><i></i><i></i></span></div>
+              <div class="appbar">
+                <span class="app-title">學生優惠</span>
+                <span class="app-icon"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10 21h4"/></svg><i></i></span>
+              </div>
+              <div class="screen-body">
+                <div class="offer-tile">
+                  <span class="offer-pct">%</span>
+                  <span class="lines"><i class="line l80 on-dark"></i><i class="line l55 on-dark"></i><span class="tag">優惠</span></span>
+                </div>
+                <div class="offer-card">
+                  <span class="offer-icon">%</span>
+                  <span class="offer-info"><i class="line l75"></i><i class="line l50"></i><span class="tag">優惠</span></span>
+                </div>
+                <div class="offer-card">
+                  <span class="offer-icon">%</span>
+                  <span class="offer-info"><i class="line l65"></i><i class="line l45"></i><span class="tag">優惠</span></span>
+                </div>
+                <div class="offer-card">
+                  <span class="offer-icon">%</span>
+                  <span class="offer-info"><i class="line l75"></i><i class="line l50"></i><span class="tag">優惠</span></span>
+                </div>
+              </div>
+              <div class="tabbar"><span class="tab">動態</span><span class="tab">活動</span><span class="tab active">優惠</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 <script>
@@ -95,11 +275,15 @@
     var platform = q.get('platform') || 'instagram';
     var theme = q.get('theme') || 'insight';
     var requestedLayout = q.get('layout') === 'overlay' ? 'overlay' : 'card';
+    var requestedMockup = q.get('mockup') === 'phone' ? 'phone' : '';
     var titleEl = document.getElementById('title');
     var kickerEl = document.getElementById('kicker');
     var footerEl = document.getElementById('footer');
     var imageCard = document.getElementById('imageCard');
     var logoImg = document.getElementById('logoImg');
+    var badgesEl = document.getElementById('badges');
+    var questionEl = document.getElementById('question');
+    var mockupStage = document.getElementById('mockupStage');
     var themeKickers = {
       project: 'PROJECT INSIGHT • 項目洞察',
       insight: 'TECH INSIGHT • 科技洞察',
@@ -108,13 +292,31 @@
 
     canvas.dataset.platform = platform;
     canvas.dataset.theme = theme;
+    if (requestedMockup) canvas.dataset.mockup = requestedMockup;
     kickerEl.textContent = q.get('kicker') || themeKickers[theme] || themeKickers.insight;
     titleEl.textContent = q.get('title') || '';
     var position = q.get('position');
     if (position) canvas.style.setProperty('--img-pos', position);
 
-    if (platform !== 'linkedin') {
-      document.querySelector('.content').appendChild(footerEl);
+    var question = (q.get('question') || '').trim();
+    if (question) {
+      questionEl.textContent = question;
+      questionEl.hidden = false;
+    }
+
+    var badges = (q.get('badges') || '')
+      .split('|')
+      .map(function (label) { return label.trim(); })
+      .filter(Boolean)
+      .slice(0, 3);
+    if (badges.length) {
+      badges.forEach(function (label) {
+        var pill = document.createElement('span');
+        pill.className = 'badge';
+        pill.textContent = label;
+        badgesEl.appendChild(pill);
+      });
+      badgesEl.hidden = false;
     }
 
     function fitTitle() {
@@ -148,30 +350,35 @@
 
     var pending = [waitImage(logoImg)];
 
-    var image = q.get('image');
-    if (image) {
-      var el = document.createElement('img');
-      el.alt = '';
-      var loadPromise = new Promise(function (resolve) {
-        var done = false;
-        function finish(ok) {
-          if (done) return;
-          done = true;
-          if (ok) {
-            imageCard.replaceChildren(el);
-            imageCard.dataset.image = 'loaded';
-            if (requestedLayout === 'overlay') canvas.dataset.layout = 'overlay';
-          } else {
-            imageCard.dataset.image = 'fallback';
+    if (requestedMockup === 'phone') {
+      // CSS mockup replaces the article/photo visual; no overlay text sits on it.
+      imageCard.dataset.image = 'mockup';
+    } else {
+      var image = q.get('image');
+      if (image) {
+        var el = document.createElement('img');
+        el.alt = '';
+        var loadPromise = new Promise(function (resolve) {
+          var done = false;
+          function finish(ok) {
+            if (done) return;
+            done = true;
+            if (ok) {
+              imageCard.replaceChildren(el);
+              imageCard.dataset.image = 'loaded';
+              if (requestedLayout === 'overlay') canvas.dataset.layout = 'overlay';
+            } else {
+              imageCard.dataset.image = 'fallback';
+            }
+            resolve();
           }
-          resolve();
-        }
-        el.addEventListener('load', function () { finish(true); }, { once: true });
-        el.addEventListener('error', function () { finish(false); }, { once: true });
-        setTimeout(function () { finish(false); }, 10000);
-      });
-      el.src = image;
-      pending.push(loadPromise);
+          el.addEventListener('load', function () { finish(true); }, { once: true });
+          el.addEventListener('error', function () { finish(false); }, { once: true });
+          setTimeout(function () { finish(false); }, 10000);
+        });
+        el.src = image;
+        pending.push(loadPromise);
+      }
     }
 
     function finishRender() {

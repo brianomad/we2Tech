@@ -66,6 +66,9 @@ const DEFAULT_IMAGE_COPY = {
   topicIcon: 'general',
   theme: 'insight',
   focalPoint: '',
+  mockup: '',
+  badges: [],
+  question: '',
 };
 
 const IMAGE_THEMES = ['project', 'insight', 'tip'];
@@ -136,7 +139,23 @@ function clampHeadline(value, maxVisible = 28) {
   return out.trim();
 }
 
-const BRAND_IMAGE_VERSION = 'unified-v5';
+const BRAND_IMAGE_VERSION = 'unified-v6';
+
+function sanitizeBadges(value) {
+  const raw = Array.isArray(value)
+    ? value
+    : typeof value === 'string'
+      ? value.split(/[|;\n]/)
+      : [];
+  return raw
+    .map((item) => cleanOneLine(item, 32))
+    .filter(Boolean)
+    .slice(0, 3);
+}
+
+function effectiveMockup(value) {
+  return String(value || '').trim().toLowerCase() === 'phone' ? 'phone' : '';
+}
 
 function getPlatformSourceImageUrl(draft, platform) {
   const value = draft && draft.platformSourceImages && draft.platformSourceImages[platform];
@@ -154,6 +173,9 @@ function imageInputKey(platform, sourceUrl, copy) {
     copy.topicIcon || 'general',
     copy.theme || 'insight',
     copy.focalPoint || '',
+    effectiveMockup(copy.mockup),
+    sanitizeBadges(copy.badges).join('|'),
+    copy.question || '',
   ].join('|');
   return crypto.createHash('sha1').update(payload).digest('hex');
 }
@@ -172,6 +194,7 @@ function effectiveImageCopy(draft) {
   const serviceLine = cleanOneLine(stored.serviceLine, 36) || DEFAULT_IMAGE_COPY.serviceLine;
   const threadsPrompt =
     cleanOneLine(stored.threadsPrompt, 60) || DEFAULT_IMAGE_COPY.threadsPrompt;
+  const question = cleanOneLine(stored.question, 60) || threadsPrompt;
   const topicIcon = TOPIC_ICONS.includes(stored.topicIcon)
     ? stored.topicIcon
     : detectTopicIcon(
@@ -182,9 +205,12 @@ function effectiveImageCopy(draft) {
     headline,
     serviceLine,
     threadsPrompt,
+    question,
     topicIcon,
     theme,
     focalPoint: sanitizeFocalPoint(stored.focalPoint || ''),
+    mockup: effectiveMockup(stored.mockup),
+    badges: sanitizeBadges(stored.badges),
   };
 }
 
@@ -194,6 +220,7 @@ function effectiveEnglishImageCopy(draft) {
   const source = (draft && draft.source) || {};
   const fallbackHeadline =
     clampHeadline(source.title || '', MAX_HEADLINE_CHARS_EN) || 'we2Tech insights';
+  const storedBadges = sanitizeBadges(stored.badges);
   return {
     ...base,
     kicker:
@@ -201,6 +228,7 @@ function effectiveEnglishImageCopy(draft) {
       THEME_KICKERS_EN[base.theme] ||
       THEME_KICKERS_EN.insight,
     headline: clampHeadline(stored.headline, MAX_HEADLINE_CHARS_EN) || fallbackHeadline,
+    badges: storedBadges.length ? storedBadges : base.badges,
   };
 }
 
@@ -246,15 +274,22 @@ function normalizeImageCopyFromAi(data, source, preferredTheme) {
       threadsPrompt:
         cleanOneLine(raw.threadsPrompt || raw.threads_prompt || '', 60) ||
         DEFAULT_IMAGE_COPY.threadsPrompt,
+      question:
+        cleanOneLine(raw.threadsQuestion || raw.question || '', 60) ||
+        cleanOneLine(raw.threadsPrompt || raw.threads_prompt || '', 60) ||
+        DEFAULT_IMAGE_COPY.threadsPrompt,
       topicIcon: TOPIC_ICONS.includes(requestedIcon)
         ? requestedIcon
         : detectTopicIcon(`${sourceInfo.title || ''} ${sourceInfo.summary || ''} ${kicker} ${headline}`),
       theme,
       focalPoint: '',
+      mockup: '',
+      badges: [],
     },
     imageCopyEn: {
       kicker: englishKicker,
       headline: englishHeadline,
+      badges: [],
     },
   };
 }
@@ -1034,10 +1069,14 @@ export async function createDraft({ itemId, manual, theme } = {}) {
       ),
       theme: resolvedTheme,
       focalPoint: '',
+      mockup: '',
+      badges: [],
+      question: '',
     },
     imageCopyEn: {
       kicker: THEME_KICKERS_EN[resolvedTheme] || THEME_KICKERS_EN.insight,
       headline: '',
+      badges: [],
     },
     captions: { instagram: '', threads: '', linkedin: '' },
     languages: { instagram: 'en', threads: 'zh-Hant', linkedin: 'en' },
@@ -1165,6 +1204,15 @@ export function updateDraft(id, patch = {}) {
     if (patch.imageCopy.focalPoint !== undefined) {
       next.imageCopy.focalPoint = sanitizeFocalPoint(patch.imageCopy.focalPoint);
     }
+    if (patch.imageCopy.mockup !== undefined) {
+      next.imageCopy.mockup = effectiveMockup(patch.imageCopy.mockup);
+    }
+    if (patch.imageCopy.badges !== undefined) {
+      next.imageCopy.badges = sanitizeBadges(patch.imageCopy.badges);
+    }
+    if (patch.imageCopy.question !== undefined) {
+      next.imageCopy.question = cleanOneLine(patch.imageCopy.question, 60);
+    }
   }
 
   if (patch.imageCopyEn && typeof patch.imageCopyEn === 'object') {
@@ -1173,6 +1221,9 @@ export function updateDraft(id, patch = {}) {
     }
     if (patch.imageCopyEn.headline !== undefined) {
       next.imageCopyEn.headline = cleanOneLine(patch.imageCopyEn.headline, 140);
+    }
+    if (patch.imageCopyEn.badges !== undefined) {
+      next.imageCopyEn.badges = sanitizeBadges(patch.imageCopyEn.badges);
     }
   }
 
@@ -1599,6 +1650,8 @@ async function runComposeScript(sourceUrl, outputPath, platform, copy) {
     'we2Tech_logo.png'
   );
   const imageCopy = copy || DEFAULT_IMAGE_COPY;
+  const mockup = effectiveMockup(imageCopy.mockup);
+  const badges = sanitizeBadges(imageCopy.badges);
   const position =
     imageCopy.focalPoint ||
     DEFAULT_FOCAL_POINTS[platform] ||
@@ -1620,7 +1673,12 @@ async function runComposeScript(sourceUrl, outputPath, platform, copy) {
     '--logo',
     logoPath,
   ];
-  if (sourceUrl) args.push('--image', sourceUrl);
+  if (mockup === 'phone') args.push('--mockup', 'phone');
+  if (badges.length) args.push('--badges', badges.join('|'));
+  if (platform === 'threads' && imageCopy.question) {
+    args.push('--question', imageCopy.question);
+  }
+  if (sourceUrl && mockup !== 'phone') args.push('--image', sourceUrl);
   try {
     const { stdout } = await execFileAsync(process.execPath, args, {
       timeout: 60000,
@@ -1636,7 +1694,10 @@ async function runComposeScript(sourceUrl, outputPath, platform, copy) {
     } catch (parseErr) {
       // fall through
     }
-    return { ok: true, image: sourceUrl ? 'loaded' : 'fallback' };
+    return {
+      ok: true,
+      image: mockup === 'phone' ? 'mockup' : sourceUrl ? 'loaded' : 'fallback',
+    };
   } catch (err) {
     const stderr = err && err.stderr ? String(err.stderr).slice(-400) : '';
     throw new Error(
@@ -1679,14 +1740,15 @@ export async function composeDraftImage(id, { upload = false, platforms } = {}) 
   for (const platform of requestedPlatforms) {
     const spec = IMAGE_SPECS[platform];
     const copy = platform === 'threads' ? zhCopy : enCopy;
-    const sourceUrl = getPlatformSourceImageUrl(draft, platform) || '';
+    const isMockup = effectiveMockup(copy.mockup) === 'phone';
+    const sourceUrl = isMockup ? '' : getPlatformSourceImageUrl(draft, platform) || '';
     const inputKey = imageInputKey(platform, sourceUrl, copy);
     const outputFile = `${safeId}-${platform}.jpg`;
     const outputPath = path.join(MEDIA_DIR, outputFile);
     const rendered = await runComposeScript(sourceUrl, outputPath, platform, copy);
     const imageLoaded = rendered.image === 'loaded';
-    const noImage = !sourceUrl || !imageLoaded;
-    if (sourceUrl && !imageLoaded) {
+    const noImage = !isMockup && (!sourceUrl || !imageLoaded);
+    if (!isMockup && sourceUrl && !imageLoaded) {
       warnings.push(`${platform}: source image failed to load, branded fallback used`);
     }
 
@@ -1707,6 +1769,7 @@ export async function composeDraftImage(id, { upload = false, platforms } = {}) 
       width: spec.width,
       height: spec.height,
       sourceUrl: sourceUrl || null,
+      mockup: isMockup ? 'phone' : null,
       imageLoaded,
       noImage,
       inputKey,
@@ -1725,6 +1788,10 @@ export async function composeDraftImage(id, { upload = false, platforms } = {}) 
     headline: cleanOneLine(currentCopy.headline, 80) || zhCopy.headline,
     serviceLine: cleanOneLine(currentCopy.serviceLine, 36) || zhCopy.serviceLine,
     threadsPrompt: cleanOneLine(currentCopy.threadsPrompt, 60) || zhCopy.threadsPrompt,
+    question:
+      currentCopy.question !== undefined
+        ? cleanOneLine(currentCopy.question, 60)
+        : zhCopy.question,
     topicIcon: TOPIC_ICONS.includes(currentCopy.topicIcon)
       ? currentCopy.topicIcon
       : zhCopy.topicIcon || 'general',
@@ -1732,10 +1799,22 @@ export async function composeDraftImage(id, { upload = false, platforms } = {}) 
       ? currentCopy.theme
       : zhCopy.theme || 'insight',
     focalPoint: sanitizeFocalPoint(currentCopy.focalPoint || zhCopy.focalPoint || ''),
+    mockup:
+      currentCopy.mockup !== undefined
+        ? effectiveMockup(currentCopy.mockup)
+        : effectiveMockup(zhCopy.mockup),
+    badges:
+      currentCopy.badges !== undefined
+        ? sanitizeBadges(currentCopy.badges)
+        : sanitizeBadges(zhCopy.badges),
   };
   draft.imageCopyEn = {
     kicker: cleanOneLine(currentEnCopy.kicker, 60) || enCopy.kicker,
     headline: cleanOneLine(currentEnCopy.headline, 140) || enCopy.headline,
+    badges:
+      currentEnCopy.badges !== undefined
+        ? sanitizeBadges(currentEnCopy.badges)
+        : sanitizeBadges(enCopy.badges),
   };
   draft.platformImages = { ...(draft.platformImages || {}), ...outputs };
   const igImage = draft.platformImages.instagram;
