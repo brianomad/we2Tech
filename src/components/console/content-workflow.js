@@ -77,6 +77,10 @@ function editorFromDraft(draft) {
       theme: (draft.imageCopy && draft.imageCopy.theme) || 'insight',
       focalPoint: (draft.imageCopy && draft.imageCopy.focalPoint) || '',
     },
+    imageCopyEn: {
+      kicker: (draft.imageCopyEn && draft.imageCopyEn.kicker) || '',
+      headline: (draft.imageCopyEn && draft.imageCopyEn.headline) || '',
+    },
     platformSourceImages: {
       instagram:
         (draft.platformSourceImages && draft.platformSourceImages.instagram) || '',
@@ -161,6 +165,12 @@ const THEME_KICKERS = {
   project: 'PROJECT INSIGHT • 項目洞察',
   insight: 'TECH INSIGHT • 科技洞察',
   tip: 'PRACTICAL TIP • 實用貼士',
+};
+
+const THEME_KICKERS_EN = {
+  project: 'PROJECT INSIGHT',
+  insight: 'TECH INSIGHT',
+  tip: 'PRACTICAL TIP',
 };
 
 const DEFAULT_IMAGE_SERVICE_LINE = '香港網站・App・系統開發';
@@ -450,6 +460,10 @@ export default function ContentWorkflow({
         theme: (editor.imageCopy && editor.imageCopy.theme) || 'insight',
         focalPoint: (editor.imageCopy && editor.imageCopy.focalPoint) || '',
       },
+      imageCopyEn: {
+        kicker: (editor.imageCopyEn && editor.imageCopyEn.kicker) || '',
+        headline: (editor.imageCopyEn && editor.imageCopyEn.headline) || '',
+      },
       platformSourceImages: {
         instagram:
           (editor.platformSourceImages && editor.platformSourceImages.instagram) || '',
@@ -505,6 +519,7 @@ export default function ContentWorkflow({
       languages: { ...editor.languages, threads: 'zh-Hant' },
       platforms: { ...editor.platforms },
       imageCopy: { ...(editor.imageCopy || {}) },
+      imageCopyEn: { ...(editor.imageCopyEn || {}) },
       platformSourceImages: { ...(editor.platformSourceImages || {}) },
       imageUrl: editor.imageUrl || '',
       articleImageUrl: editor.articleImageUrl || '',
@@ -515,6 +530,13 @@ export default function ContentWorkflow({
     updateEditor((current) => ({
       ...current,
       imageCopy: { ...(current.imageCopy || {}), [key]: value },
+    }));
+  };
+
+  const updateImageCopyEn = (key, value) => {
+    updateEditor((current) => ({
+      ...current,
+      imageCopyEn: { ...(current.imageCopyEn || {}), [key]: value },
     }));
   };
 
@@ -1382,9 +1404,14 @@ export default function ContentWorkflow({
                   const nextTheme = e.target.value;
                   updateEditor((current) => {
                     const copy = current.imageCopy || {};
+                    const enCopy = current.imageCopyEn || {};
                     const currentKicker = copy.kicker || '';
+                    const currentEnKicker = enCopy.kicker || '';
                     const isThemeKicker = Object.keys(THEME_KICKERS).some(
                       (key) => THEME_KICKERS[key] === currentKicker
+                    );
+                    const isThemeKickerEn = Object.keys(THEME_KICKERS_EN).some(
+                      (key) => THEME_KICKERS_EN[key] === currentEnKicker
                     );
                     return {
                       ...current,
@@ -1392,6 +1419,13 @@ export default function ContentWorkflow({
                         ...copy,
                         theme: nextTheme,
                         kicker: !currentKicker || isThemeKicker ? THEME_KICKERS[nextTheme] : currentKicker,
+                      },
+                      imageCopyEn: {
+                        ...enCopy,
+                        kicker:
+                          !currentEnKicker || isThemeKickerEn
+                            ? THEME_KICKERS_EN[nextTheme]
+                            : currentEnKicker,
                       },
                     };
                   });
@@ -1405,7 +1439,7 @@ export default function ContentWorkflow({
               </select>
             </Box>
             <Box>
-              <Text sx={styles.sublabel}>Kicker</Text>
+              <Text sx={styles.sublabel}>Kicker — Threads image (Traditional Chinese)</Text>
               <Box
                 as="input"
                 value={(editor.imageCopy && editor.imageCopy.kicker) || ''}
@@ -1417,7 +1451,9 @@ export default function ContentWorkflow({
             </Box>
           </Grid>
 
-          <Text sx={styles.sublabel}>Headline (Traditional Chinese, 18–28 characters, auto-shrink to 3 lines)</Text>
+          <Text sx={styles.sublabel}>
+            Headline — Threads image (Traditional Chinese, 18–28 characters, auto-shrink to 3 lines)
+          </Text>
           <Box
             as="textarea"
             rows={2}
@@ -1436,6 +1472,35 @@ export default function ContentWorkflow({
             {visibleHeadlineChars(editor.imageCopy && editor.imageCopy.headline)} / 28 中文字
             （建議 18–28 字）
           </Text>
+
+          <Grid sx={styles.imageCopyGrid}>
+            <Box>
+              <Text sx={styles.sublabel}>Kicker — Instagram &amp; LinkedIn image (English)</Text>
+              <Box
+                as="input"
+                value={(editor.imageCopyEn && editor.imageCopyEn.kicker) || ''}
+                onChange={(e) => updateImageCopyEn('kicker', e.target.value)}
+                disabled={locked}
+                placeholder="PROJECT INSIGHT"
+                sx={styles.input}
+              />
+            </Box>
+            <Box>
+              <Text sx={styles.sublabel}>Headline — Instagram &amp; LinkedIn image (English)</Text>
+              <Box
+                as="input"
+                value={(editor.imageCopyEn && editor.imageCopyEn.headline) || ''}
+                onChange={(e) => updateImageCopyEn('headline', e.target.value)}
+                disabled={locked}
+                placeholder="e.g. What Hong Kong teams should plan before adopting AI"
+                sx={styles.input}
+              />
+              <Text sx={styles.hintTight}>
+                {visibleHeadlineChars(editor.imageCopyEn && editor.imageCopyEn.headline)} / 64
+                characters — concise, auto-shrinks to 3 lines.
+              </Text>
+            </Box>
+          </Grid>
 
           <Grid sx={styles.imageCopyGrid}>
             <Box>
