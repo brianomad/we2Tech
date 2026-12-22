@@ -191,7 +191,106 @@ function getLastSuccessAt(store) {
   return latest || null;
 }
 
-function scoreCandidate(item, checkAt) {
+const AUTO_THEMES = ['project', 'insight', 'tip'];
+
+function hktParts(date) {
+  const shifted = new Date(date.getTime() + 8 * 3600000);
+  return {
+    year: shifted.getUTCFullYear(),
+    month: shifted.getUTCMonth(),
+    date: shifted.getUTCDate(),
+    day: shifted.getUTCDay(),
+    hour: shifted.getUTCHours(),
+    minute: shifted.getUTCMinutes(),
+  };
+}
+
+function themeForDay(day) {
+  if (day === 1) return 'project';
+  if (day === 5) return 'tip';
+  return 'insight';
+}
+
+function parseAutoSlots(raw) {
+  const slots = [];
+  String(raw || '')
+    .split(';')
+    .forEach((part) => {
+      const trimmed = part.trim();
+      if (!trimmed) return;
+      const at = trimmed.lastIndexOf('@');
+      if (at <= 0) return;
+      const daysPart = trimmed.slice(0, at).trim();
+      const timePart = trimmed.slice(at + 1).trim();
+      const timePieces = timePart.split(':').map((value) => Number(value));
+      const hour = timePieces[0];
+      const minute = timePieces.length > 1 ? timePieces[1] : 0;
+      if (
+        !Number.isInteger(hour) ||
+        hour < 0 ||
+        hour > 23 ||
+        !Number.isInteger(minute) ||
+        minute < 0 ||
+        minute > 59
+      ) {
+        return;
+      }
+      daysPart.split(',').forEach((dayToken) => {
+        let day = Number(dayToken.trim());
+        if (!Number.isFinite(day)) return;
+        if (day === 7) day = 0;
+        if (day < 0 || day > 6) return;
+        slots.push({ day, hour, minute });
+      });
+    });
+  return slots;
+}
+
+function slotOccurrenceUtc(slot, year, month, date) {
+  return new Date(Date.UTC(year, month, date, slot.hour - 8, slot.minute, 0, 0));
+}
+
+function evaluateAutoSlots(checkAt, slots, graceMinutes) {
+  const hkt = hktParts(checkAt);
+  const due = [];
+  let next = null;
+  for (let offset = 0; offset < 15; offset += 1) {
+    const dayDate = new Date(Date.UTC(hkt.year, hkt.month, hkt.date + offset));
+    const year = dayDate.getUTCFullYear();
+    const month = dayDate.getUTCMonth();
+    const date = dayDate.getUTCDate();
+    const day = dayDate.getUTCDay();
+    slots
+      .filter((slot) => slot.day === day)
+      .forEach((slot) => {
+        const at = slotOccurrenceUtc(slot, year, month, date);
+        const ms = at.getTime();
+        if (ms > checkAt.getTime()) {
+          if (!next || ms < next.at.getTime()) next = { at, slot };
+        } else if (checkAt.getTime() - ms <= graceMinutes * 60000) {
+          due.push({ at, slot });
+        }
+      });
+  }
+  due.sort((a, b) => a.at.getTime() - b.at.getTime());
+  return { due, next };
+}
+
+function countAutoPublishesSince(store, sinceMs) {
+  const ids = new Set();
+  (store.drafts || []).forEach((draft) => {
+    if (!draft.auto) return;
+    let ok = false;
+    Object.keys(draft.results || {}).forEach((platform) => {
+      const result = draft.results[platform];
+      if (result && result.ok && result.at && Date.parse(result.at) >= sinceMs) ok = true;
+    });
+    if (ok) ids.add(draft.id);
+  });
+  return ids.size;
+}
+
+function scoreCandidate(item, checkAt, theme) {
   const text = `${item.title || ''} ${item.summary || ''}`.toLowerCase();
   if (!text.trim()) return -1;
   if (NEGATIVE_KEYWORDS.some((word) => text.includes(word)) && item.sourceId !== 'we2tech') {
@@ -225,10 +324,27 @@ function scoreCandidate(item, checkAt) {
   } else if (isOwnSite) {
     score += 1;
   }
+
+  if (theme === 'project') {
+    if (isOwnSite && /\/cases\/projects\//.test(String(item.url || ''))) score += 35;
+    else if (isOwnSite) score += 8;
+    else score -= 18;
+  } else if (theme === 'tip') {
+    const url = String(item.url || '');
+    if (isOwnSite && /\/services\/|\/it-consulting|\/it-outsourcing/.test(url)) score += 35;
+    else if (isOwnSite && /\/blog\//.test(url)) score += 22;
+    else if (isOwnSite) score += 8;
+    else if (/how to|guide|tips|checklist|faq|教學|指南|貼士|步驟|攻略/.test(text)) score += 10;
+    else score -= 12;
+  } else {
+    if (!isOwnSite) score += 12;
+    else if (/\/blog\//.test(String(item.url || ''))) score += 6;
+    else score -= 8;
+  }
   return score;
 }
 
-function rankCandidates(store, checkAt) {
+function rankCandidates(store, checkAt, theme) {
   const usedUrls = new Set();
   (store.drafts || []).forEach((draft) => {
     const url = draft && draft.source ? normalizeUrl(draft.source.url) : '';
@@ -246,9 +362,9 @@ function rankCandidates(store, checkAt) {
     .filter((item) => {
       const url = normalizeUrl(item.url);
       if (!url || usedUrls.has(url)) return false;
-      return scoreCandidate(item, checkAt) > 0;
+      return scoreCandidate(item, checkAt, theme) > 0;
     })
-    .map((item) => ({ item, score: scoreCandidate(item, checkAt) }))
+    .map((item) => ({ item, score: scoreCandidate(item, checkAt, theme) }))
     .sort((a, b) => {
       if (b.score !== a.score) return b.score - a.score;
       const aTime = a.item.publishedAt ? Date.parse(a.item.publishedAt) : 0;
@@ -272,7 +388,12 @@ function isMissingImageError(message) {
   return /no article image/i.test(String(message || ''));
 }
 
-export async function runAutoPipeline({ now, dryRun = false, force = false } = {}) {
+export async function runAutoPipeline({
+  now,
+  dryRun = false,
+  force = false,
+  theme: requestedTheme,
+} = {}) {
   const checkAt = now ? new Date(now) : new Date();
   if (Number.isNaN(checkAt.getTime())) throw new Error('Invalid auto pipeline time');
   const checkIso = checkAt.toISOString();
@@ -289,8 +410,66 @@ export async function runAutoPipeline({ now, dryRun = false, force = false } = {
     0,
     Number(process.env.CONSOLE_AUTO_MIN_INTERVAL_HOURS || 12)
   );
+  const forcedTheme = AUTO_THEMES.includes(String(requestedTheme || '').toLowerCase())
+    ? String(requestedTheme).toLowerCase()
+    : '';
+  const hkt = hktParts(checkAt);
+  let theme = forcedTheme || themeForDay(hkt.day);
   let store = readContent();
   const lastSuccessAt = getLastSuccessAt(store);
+
+  const slots = parseAutoSlots(process.env.CONSOLE_AUTO_SLOTS || '');
+  const graceMinutes = Math.max(
+    5,
+    Number(process.env.CONSOLE_AUTO_SLOT_GRACE_MINUTES || 120)
+  );
+  if (slots.length && !dryRun && !force) {
+    const slotState = evaluateAutoSlots(checkAt, slots, graceMinutes);
+    const dueSlot = slotState.due.find(
+      (entry) => !lastSuccessAt || entry.at.getTime() > lastSuccessAt
+    );
+    if (!dueSlot) {
+      const nextEligibleAt = slotState.next ? slotState.next.at.toISOString() : null;
+      const reason = slotState.due.length ? 'slot-done' : 'off-slot';
+      setAutoMeta({
+        lastCheckAt: checkIso,
+        lastSkipReason: reason,
+        nextEligibleAt,
+        minIntervalHours,
+        lastResult: null,
+        lastError: null,
+        slotsConfigured: true,
+      });
+      return {
+        ok: true,
+        skipped: reason,
+        nextEligibleAt,
+        message: `Waiting for configured weekly slot${nextEligibleAt ? ` (${nextEligibleAt})` : ''}`,
+      };
+    }
+    theme = forcedTheme || themeForDay(dueSlot.slot.day);
+  }
+
+  const maxPerWeek = Math.max(0, Number(process.env.CONSOLE_AUTO_MAX_PER_WEEK || 0));
+  if (maxPerWeek > 0 && !dryRun && !force) {
+    const recentCount = countAutoPublishesSince(store, checkAt.getTime() - 7 * 86400000);
+    if (recentCount >= maxPerWeek) {
+      setAutoMeta({
+        lastCheckAt: checkIso,
+        lastSkipReason: 'weekly-limit',
+        maxPerWeek,
+        recentAutoPublishes: recentCount,
+        lastResult: null,
+        lastError: null,
+      });
+      return {
+        ok: true,
+        skipped: 'weekly-limit',
+        message: `Weekly auto publish limit reached (${recentCount}/${maxPerWeek})`,
+      };
+    }
+  }
+
   if (!force && !dryRun && lastSuccessAt && minIntervalHours > 0) {
     const elapsedMs = checkAt.getTime() - lastSuccessAt;
     if (elapsedMs < minIntervalHours * 3600000) {
@@ -304,6 +483,7 @@ export async function runAutoPipeline({ now, dryRun = false, force = false } = {
         minIntervalHours,
         lastResult: null,
         lastError: null,
+        theme,
       });
       return {
         ok: true,
@@ -336,13 +516,14 @@ export async function runAutoPipeline({ now, dryRun = false, force = false } = {
     store = readContent();
   }
 
-  const ranked = rankCandidates(store, checkAt);
+  const ranked = rankCandidates(store, checkAt, theme);
   if (!ranked.length) {
     setAutoMeta({
       lastCheckAt: checkIso,
       lastSkipReason: 'no-candidate',
       nextEligibleAt: null,
       minIntervalHours,
+      theme,
       fetchResults: fetchResults
         ? fetchResults.map((result) => ({
             sourceId: result.sourceId,
@@ -377,7 +558,7 @@ export async function runAutoPipeline({ now, dryRun = false, force = false } = {
     let draft = null;
     let stage = 'create-draft';
     try {
-      const created = await createDraft({ itemId: item.id });
+      const created = await createDraft({ itemId: item.id, theme });
       draft = created.draft;
       updateContent((current) => {
         const target = (current.drafts || []).find((entry) => entry.id === draft.id);
@@ -434,6 +615,7 @@ export async function runAutoPipeline({ now, dryRun = false, force = false } = {
           lastCheckAt: checkIso,
           lastSkipReason: 'dry-run',
           lastError: null,
+          theme,
           fetchResults: fetchResults
             ? fetchResults.map((entry) => ({
                 sourceId: entry.sourceId,
@@ -481,6 +663,7 @@ export async function runAutoPipeline({ now, dryRun = false, force = false } = {
           draftId: published.draft.id,
           title: item.title,
           sourceUrl: item.url,
+          theme,
           platforms: resultSummary,
         },
         fetchResults: fetchResults

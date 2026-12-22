@@ -59,12 +59,50 @@ function cleanString(value, max = 4000) {
 }
 
 const DEFAULT_IMAGE_COPY = {
-  kicker: '科技觀察',
-  headline: 'we2Tech 科技觀察',
+  kicker: 'TECH INSIGHT • 科技洞察',
+  headline: 'we2Tech 科技洞察',
   serviceLine: '香港網站・App・系統開發',
   threadsPrompt: '你點睇呢個發展？',
   topicIcon: 'general',
+  theme: 'insight',
+  focalPoint: '',
 };
+
+const IMAGE_THEMES = ['project', 'insight', 'tip'];
+const THEME_KICKERS = {
+  project: 'PROJECT INSIGHT • 項目洞察',
+  insight: 'TECH INSIGHT • 科技洞察',
+  tip: 'PRACTICAL TIP • 實用貼士',
+};
+const DEFAULT_FOCAL_POINTS = {
+  instagram: '50% 50%',
+  threads: '50% 34%',
+  linkedin: '42% 50%',
+};
+
+function sanitizeFocalPoint(value) {
+  const text = cleanOneLine(value, 40);
+  if (!text) return '';
+  if (/^\d{1,3}%\s+\d{1,3}%$/.test(text)) return text;
+  if (/^(left|center|right|top|bottom)(\s+(left|center|right|top|bottom))?$/i.test(text)) {
+    return text.toLowerCase();
+  }
+  return '';
+}
+
+function detectThemeFromSource(source) {
+  const info = source || {};
+  const url = String(info.url || '').toLowerCase();
+  const text = `${info.title || ''} ${info.summary || ''} ${info.category || ''}`.toLowerCase();
+  if (url.includes('/cases/projects/')) return 'project';
+  if (url.includes('we2tech.pro') || info.itemId) {
+    if (/\/services\/|\/it-consulting|\/it-outsourcing/.test(url)) return 'tip';
+    if (/how to|guide|tips|checklist|教學|指南|貼士|步驟|攻略/.test(text)) return 'tip';
+  }
+  if (/how to|guide|tips|checklist|faq|教學|指南|貼士|步驟|攻略/.test(text)) return 'tip';
+  if (/project|case study|案例|項目分享/.test(text)) return 'project';
+  return 'insight';
+}
 
 function cleanOneLine(value, max = 200) {
   return cleanString(value, max).replace(/\s+/g, ' ').trim();
@@ -106,9 +144,9 @@ function imageInputKey(platform, sourceUrl, copy) {
     sourceUrl || '',
     copy.kicker || '',
     copy.headline || '',
-    copy.serviceLine || '',
-    copy.threadsPrompt || '',
     copy.topicIcon || 'general',
+    copy.theme || 'insight',
+    copy.focalPoint || '',
   ].join('|');
   return crypto.createHash('sha1').update(payload).digest('hex');
 }
@@ -116,12 +154,13 @@ function imageInputKey(platform, sourceUrl, copy) {
 function effectiveImageCopy(draft) {
   const stored = (draft && draft.imageCopy) || {};
   const source = (draft && draft.source) || {};
+  const theme = IMAGE_THEMES.includes(stored.theme)
+    ? stored.theme
+    : detectThemeFromSource(source);
   const fallbackHeadline =
     clampHeadline(source.title || '', 28) || DEFAULT_IMAGE_COPY.headline;
   const kicker =
-    cleanOneLine(stored.kicker, 20) ||
-    cleanOneLine(source.category, 20) ||
-    DEFAULT_IMAGE_COPY.kicker;
+    cleanOneLine(stored.kicker, 60) || THEME_KICKERS[theme] || DEFAULT_IMAGE_COPY.kicker;
   const headline = clampHeadline(stored.headline, 28) || fallbackHeadline;
   const serviceLine = cleanOneLine(stored.serviceLine, 36) || DEFAULT_IMAGE_COPY.serviceLine;
   const threadsPrompt =
@@ -137,18 +176,24 @@ function effectiveImageCopy(draft) {
     serviceLine,
     threadsPrompt,
     topicIcon,
+    theme,
+    focalPoint: sanitizeFocalPoint(stored.focalPoint || ''),
   };
 }
 
-function normalizeImageCopyFromAi(data, source) {
+function normalizeImageCopyFromAi(data, source, preferredTheme) {
   const raw = data || {};
   const sourceInfo = source || {};
+  const aiTheme = cleanOneLine(raw.imageTheme || '', 20).toLowerCase();
+  const theme = IMAGE_THEMES.includes(preferredTheme)
+    ? preferredTheme
+    : IMAGE_THEMES.includes(aiTheme)
+    ? aiTheme
+    : detectThemeFromSource(sourceInfo);
   const fallbackHeadline =
     clampHeadline(sourceInfo.title || '', 28) || DEFAULT_IMAGE_COPY.headline;
   const kicker =
-    cleanOneLine(raw.imageKicker || raw.kicker || '', 20) ||
-    cleanOneLine(sourceInfo.category || '', 20) ||
-    DEFAULT_IMAGE_COPY.kicker;
+    cleanOneLine(raw.imageKicker || raw.kicker || '', 60) || THEME_KICKERS[theme];
   const headline =
     clampHeadline(raw.imageHeadline || raw.headline || '', 28) || fallbackHeadline;
   const requestedIcon = cleanOneLine(raw.imageTopicIcon || raw.topicIcon || '', 20).toLowerCase();
@@ -164,6 +209,8 @@ function normalizeImageCopyFromAi(data, source) {
     topicIcon: TOPIC_ICONS.includes(requestedIcon)
       ? requestedIcon
       : detectTopicIcon(`${sourceInfo.title || ''} ${sourceInfo.summary || ''} ${kicker} ${headline}`),
+    theme,
+    focalPoint: '',
   };
 }
 
@@ -804,7 +851,7 @@ export async function fetchSourcesIntoStore({ sourceIds } = {}) {
   };
 }
 
-export async function createDraft({ itemId, manual } = {}) {
+export async function createDraft({ itemId, manual, theme } = {}) {
   const store = readContent();
   let sourceData = null;
 
@@ -911,6 +958,9 @@ export async function createDraft({ itemId, manual } = {}) {
     threads: candidateUrls[1] || candidateUrls[0] || articleImageUrl || '',
     linkedin: candidateUrls[2] || candidateUrls[1] || candidateUrls[0] || articleImageUrl || '',
   };
+  const resolvedTheme = IMAGE_THEMES.includes(theme)
+    ? theme
+    : detectThemeFromSource(sourceData);
 
   const createdAt = nowIso();
   const draft = {
@@ -930,13 +980,15 @@ export async function createDraft({ itemId, manual } = {}) {
     imageSourceUrl: null,
     platformImages: {},
     imageCopy: {
-      kicker: '',
+      kicker: THEME_KICKERS[resolvedTheme] || DEFAULT_IMAGE_COPY.kicker,
       headline: '',
       serviceLine: DEFAULT_IMAGE_COPY.serviceLine,
       threadsPrompt: '',
       topicIcon: detectTopicIcon(
         `${sourceData.title || ''} ${sourceData.summary || ''} ${sourceData.category || ''}`
       ),
+      theme: resolvedTheme,
+      focalPoint: '',
     },
     captions: { instagram: '', threads: '', linkedin: '' },
     languages: { instagram: 'en', threads: 'zh-Hant', linkedin: 'en' },
@@ -1039,7 +1091,7 @@ export function updateDraft(id, patch = {}) {
 
   if (patch.imageCopy && typeof patch.imageCopy === 'object') {
     if (patch.imageCopy.kicker !== undefined) {
-      next.imageCopy.kicker = cleanOneLine(patch.imageCopy.kicker, 20);
+      next.imageCopy.kicker = cleanOneLine(patch.imageCopy.kicker, 60);
     }
     if (patch.imageCopy.headline !== undefined) {
       next.imageCopy.headline = cleanOneLine(patch.imageCopy.headline, 80);
@@ -1053,6 +1105,13 @@ export function updateDraft(id, patch = {}) {
     if (patch.imageCopy.topicIcon !== undefined) {
       const icon = cleanOneLine(patch.imageCopy.topicIcon, 20).toLowerCase();
       if (TOPIC_ICONS.includes(icon)) next.imageCopy.topicIcon = icon;
+    }
+    if (patch.imageCopy.theme !== undefined) {
+      const theme = cleanOneLine(patch.imageCopy.theme, 20).toLowerCase();
+      if (IMAGE_THEMES.includes(theme)) next.imageCopy.theme = theme;
+    }
+    if (patch.imageCopy.focalPoint !== undefined) {
+      next.imageCopy.focalPoint = sanitizeFocalPoint(patch.imageCopy.focalPoint);
     }
   }
 
@@ -1236,6 +1295,9 @@ export async function rewriteDraft(id) {
   }
   const source = draft.source || {};
   const languages = draft.languages || {};
+  const preferredTheme = IMAGE_THEMES.includes(draft.imageCopy && draft.imageCopy.theme)
+    ? draft.imageCopy.theme
+    : '';
   const config = deepseekConfig();
   if (!config) {
     throw new Error(
@@ -1275,14 +1337,20 @@ PLATFORM REQUIREMENTS
    - Include the source URL and 3-5 relevant hashtags at the end.
    - Maximum 1200 characters.
 
-IMAGE COPY (printed on our branded post images; always Traditional Chinese)
-- imageKicker: 2-8 Chinese characters, a short category label (e.g. 香港科技, AI應用, 產品觀察). No hashtag, no emoji, no punctuation.
+IMAGE COPY (printed on our branded post images; headline Traditional Chinese)
+Preferred imageTheme: ${preferredTheme || '(choose the best one below)'}
+- imageTheme: choose exactly one from: project, insight, tip
+  - project = Monday project/case insight
+  - insight = Wednesday tech news / AI / cloud insight
+  - tip = Friday practical tip / service / FAQ
+- imageKicker: use the EXACT matching label:
+  - project -> PROJECT INSIGHT • 項目洞察
+  - insight -> TECH INSIGHT • 科技洞察
+  - tip -> PRACTICAL TIP • 實用貼士
 - imageHeadline: ONE concise Traditional Chinese headline, 18-28 Chinese characters excluding punctuation and spaces. One clear message, original wording, no clickbait, no quotes, no emoji, not copied from the source title.
-- imageServiceLine: 8-16 Chinese characters, one short we2Tech service line (e.g. 香港網站・App・系統開發). No hard sell.
-- threadsPrompt: 12-24 Chinese characters, one natural conversational question for Threads. Not salesy.
 - imageTopicIcon: choose exactly one from: ai, mobile, web, cloud, ecommerce, security, data, iot, community, general.
 
-Return JSON with exactly these string keys: instagram, threads, linkedin, imageKicker, imageHeadline, imageServiceLine, threadsPrompt, imageTopicIcon.`;
+Return JSON with exactly these string keys: instagram, threads, linkedin, imageTheme, imageKicker, imageHeadline, imageTopicIcon.`;
 
   const { data, usage, model } = await callDeepSeek({
     system,
@@ -1298,7 +1366,7 @@ Return JSON with exactly these string keys: instagram, threads, linkedin, imageK
   if (!captions.instagram || !captions.threads || !captions.linkedin) {
     throw new Error('DeepSeek returned incomplete captions — try again');
   }
-  const imageCopy = normalizeImageCopyFromAi(data, source);
+  const imageCopy = normalizeImageCopyFromAi(data, source, preferredTheme || null);
 
   const freshStore = readContent();
   const freshDraft = requireDraft(freshStore, id);
@@ -1412,44 +1480,58 @@ const IMAGE_SPECS = {
   linkedin: { width: 1200, height: 627, label: 'LinkedIn landscape' },
 };
 
-async function runComposeScript(inputPath, outputPath, platform, copy, noImage) {
-  const scriptPath = path.join(process.cwd(), 'scripts', 'compose-social-image.py');
+async function runComposeScript(sourceUrl, outputPath, platform, copy) {
+  const scriptPath = path.join(process.cwd(), 'scripts', 'render-post-image.js');
   const logoPath = path.join(
     process.cwd(),
     'src',
     'assets',
     'we2Tech',
-    'we2Tech_logo3.png'
+    'we2Tech_logo_trim.png'
   );
-  const python = process.env.PYTHON_BIN || 'python3';
   const imageCopy = copy || DEFAULT_IMAGE_COPY;
+  const position =
+    imageCopy.focalPoint ||
+    DEFAULT_FOCAL_POINTS[platform] ||
+    DEFAULT_FOCAL_POINTS.instagram;
   const args = [
     scriptPath,
+    '--platform',
+    platform,
+    '--theme',
+    imageCopy.theme || 'insight',
+    '--title',
+    imageCopy.headline || '',
+    '--kicker',
+    imageCopy.kicker || '',
+    '--position',
+    position,
     '--output',
     outputPath,
     '--logo',
     logoPath,
-    '--platform',
-    platform,
-    '--kicker',
-    imageCopy.kicker || '',
-    '--headline',
-    imageCopy.headline || '',
-    '--service-line',
-    imageCopy.serviceLine || '',
-    '--threads-prompt',
-    imageCopy.threadsPrompt || '',
-    '--topic-icon',
-    imageCopy.topicIcon || 'general',
   ];
-  if (noImage) args.push('--no-image');
-  else args.push('--input', inputPath);
+  if (sourceUrl) args.push('--image', sourceUrl);
   try {
-    await execFileAsync(python, args, { timeout: 45000, maxBuffer: 1024 * 1024 });
+    const { stdout } = await execFileAsync(process.execPath, args, {
+      timeout: 60000,
+      maxBuffer: 1024 * 1024,
+    });
+    const lines = String(stdout || '')
+      .trim()
+      .split('\\n');
+    const last = lines[lines.length - 1] || '';
+    try {
+      const parsed = JSON.parse(last);
+      if (parsed && parsed.ok) return parsed;
+    } catch (parseErr) {
+      // fall through
+    }
+    return { ok: true, image: sourceUrl ? 'loaded' : 'fallback' };
   } catch (err) {
     const stderr = err && err.stderr ? String(err.stderr).slice(-400) : '';
     throw new Error(
-      `Branded ${platform} image composition failed${stderr ? `: ${stderr.trim()}` : ''}`
+      `Branded ${platform} image render failed${stderr ? `: ${stderr.trim()}` : ''}`
     );
   }
 }
@@ -1488,56 +1570,38 @@ export async function composeDraftImage(id, { upload = false, platforms } = {}) 
     const spec = IMAGE_SPECS[platform];
     const sourceUrl = getPlatformSourceImageUrl(draft, platform) || '';
     const inputKey = imageInputKey(platform, sourceUrl, copy);
-    let noImage = !sourceUrl;
-    let inputPath = null;
-    if (!noImage) {
+    const outputFile = `${safeId}-${platform}.jpg`;
+    const outputPath = path.join(MEDIA_DIR, outputFile);
+    const rendered = await runComposeScript(sourceUrl, outputPath, platform, copy);
+    const imageLoaded = rendered.image === 'loaded';
+    const noImage = !sourceUrl || !imageLoaded;
+    if (sourceUrl && !imageLoaded) {
+      warnings.push(`${platform}: source image failed to load, branded fallback used`);
+    }
+
+    let publicUrl = null;
+    let uploadError = null;
+    if (upload) {
       try {
-        const buffer = await downloadImage(sourceUrl);
-        inputPath = path.join(MEDIA_DIR, `${safeId}-${platform}.source`);
-        fs.writeFileSync(inputPath, buffer, { mode: 0o600 });
+        publicUrl = await uploadToCloudinary(outputPath, `${draft.id}-${platform}`);
       } catch (err) {
-        noImage = true;
-        const message = (err && err.message) || 'Article image could not be downloaded';
-        warnings.push(`${platform}: brand text card used (${message})`);
+        uploadError = (err && err.message) || 'Cloudinary upload failed';
+        warnings.push(`${platform}: ${uploadError}`);
       }
     }
-
-    try {
-      const outputFile = `${safeId}-${platform}.jpg`;
-      const outputPath = path.join(MEDIA_DIR, outputFile);
-      await runComposeScript(inputPath, outputPath, platform, copy, noImage);
-
-      let publicUrl = null;
-      let uploadError = null;
-      if (upload) {
-        try {
-          publicUrl = await uploadToCloudinary(outputPath, `${draft.id}-${platform}`);
-        } catch (err) {
-          uploadError = (err && err.message) || 'Cloudinary upload failed';
-          warnings.push(`${platform}: ${uploadError}`);
-        }
-      }
-      outputs[platform] = {
-        file: outputFile,
-        url: publicUrl,
-        composedAt: nowIso(),
-        width: spec.width,
-        height: spec.height,
-        sourceUrl: noImage ? null : sourceUrl,
-        noImage,
-        inputKey,
-        uploadedAt: publicUrl ? nowIso() : null,
-        uploadError,
-      };
-    } finally {
-      if (inputPath) {
-        try {
-          fs.unlinkSync(inputPath);
-        } catch (err) {
-          // ignore temp cleanup failure
-        }
-      }
-    }
+    outputs[platform] = {
+      file: outputFile,
+      url: publicUrl,
+      composedAt: nowIso(),
+      width: spec.width,
+      height: spec.height,
+      sourceUrl: sourceUrl || null,
+      imageLoaded,
+      noImage,
+      inputKey,
+      uploadedAt: publicUrl ? nowIso() : null,
+      uploadError,
+    };
   }
 
   // Re-read so edits made while the images were rendering are not lost.
@@ -1545,13 +1609,17 @@ export async function composeDraftImage(id, { upload = false, platforms } = {}) 
   draft = requireDraft(store, id);
   const currentCopy = draft.imageCopy || {};
   draft.imageCopy = {
-    kicker: cleanOneLine(currentCopy.kicker, 20) || copy.kicker,
+    kicker: cleanOneLine(currentCopy.kicker, 60) || copy.kicker,
     headline: cleanOneLine(currentCopy.headline, 80) || copy.headline,
     serviceLine: cleanOneLine(currentCopy.serviceLine, 36) || copy.serviceLine,
     threadsPrompt: cleanOneLine(currentCopy.threadsPrompt, 60) || copy.threadsPrompt,
     topicIcon: TOPIC_ICONS.includes(currentCopy.topicIcon)
       ? currentCopy.topicIcon
       : copy.topicIcon || 'general',
+    theme: IMAGE_THEMES.includes(currentCopy.theme)
+      ? currentCopy.theme
+      : copy.theme || 'insight',
+    focalPoint: sanitizeFocalPoint(currentCopy.focalPoint || copy.focalPoint || ''),
   };
   draft.platformImages = { ...(draft.platformImages || {}), ...outputs };
   const igImage = draft.platformImages.instagram;

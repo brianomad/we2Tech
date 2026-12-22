@@ -15,6 +15,7 @@ export default async function handler(req, res) {
       dryRun: Boolean(body.dryRun),
       force: Boolean(body.force),
       now: body.now || undefined,
+      theme: body.theme || undefined,
     });
     return res.status(200).json(result);
   } catch (err) {

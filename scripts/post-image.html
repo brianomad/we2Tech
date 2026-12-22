@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>we2Tech post image</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --teal:#073B40; --teal2:#0D5C63; --yellow:#FFC440;
+    --mut:#D2E8EB; --white:#fff; --ink:#102A30;
+    --w:1080px; --h:1350px; --pad:64px; --title:76px;
+    --kicker:34px; --footer:34px;
+  }
+  html,body{width:100%;height:100%;overflow:hidden;background:#073B40}
+  body{font-family:"Noto Sans TC","Noto Sans CJK TC","Noto Sans CJK HK","Hiragino Sans GB","PingFang TC","Microsoft JhengHei",Inter,sans-serif;-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+  .canvas{position:relative;width:var(--w);height:var(--h);overflow:hidden;background:var(--teal);color:var(--white)}
+  .backdrop{position:absolute;inset:0;overflow:hidden}
+  .backdrop::before{content:"";position:absolute;width:70%;height:45%;left:-25%;top:-20%;border-radius:50%;background:var(--teal2);opacity:.85}
+  .backdrop::after{content:"";position:absolute;width:60%;height:40%;right:-20%;bottom:-18%;border-radius:50%;background:#0A4C54}
+  .pattern{position:absolute;inset:0;opacity:.16;background-repeat:no-repeat;background-size:cover}
+  /* Mon: blueprint grid */
+  [data-theme="project"] .pattern{background:
+    repeating-linear-gradient(0deg,transparent 0 47px,rgba(255,255,255,.55) 47px 48px),
+    repeating-linear-gradient(90deg,transparent 0 47px,rgba(255,255,255,.55) 47px 48px)}
+  /* Wed: node network */
+  [data-theme="insight"] .pattern{background:
+    radial-gradient(circle at 12% 18%,#fff 0 4px,transparent 5px),
+    radial-gradient(circle at 86% 12%,#fff 0 5px,transparent 6px),
+    radial-gradient(circle at 72% 84%,#fff 0 4px,transparent 5px),
+    linear-gradient(115deg,transparent 49.8%,rgba(255,255,255,.5) 50%,transparent 50.2%)}
+  /* Fri: checklist lines */
+  [data-theme="tip"] .pattern{background:
+    repeating-linear-gradient(0deg,transparent 0 92px,rgba(255,196,64,.5) 92px 94px)}
+  .accent-bar{position:absolute;left:0;top:0;width:14px;height:100%;background:var(--yellow);z-index:3}
+  .content{position:relative;z-index:2;height:100%;padding:var(--pad);display:flex;flex-direction:column}
+  .left{min-width:0}
+  .logo-chip{align-self:flex-start;background:var(--white);color:var(--ink);border-radius:24px;padding:20px 28px;font-weight:800;font-size:40px;box-shadow:0 10px 26px rgba(0,0,0,.18)}
+  .logo-chip img{display:block;height:68px;width:auto}
+  .kicker{margin-top:40px;color:var(--yellow);font-weight:800;font-size:var(--kicker);letter-spacing:2px;line-height:1.3}
+  .title{margin-top:18px;font-weight:800;font-size:var(--title);line-height:1.28;color:var(--white);word-break:break-word;letter-spacing:.5px}
+  .image-card{margin-top:auto;border-radius:36px;overflow:hidden;position:relative;background:linear-gradient(135deg,#205A6E,#3E7E96);box-shadow:0 24px 60px rgba(0,0,0,.35);flex-shrink:0}
+  .image-card img{width:100%;height:100%;object-fit:cover;object-position:var(--img-pos,50% 50%);display:block}
+  .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:800;color:rgba(255,255,255,.85)}
+  .footer{margin-top:36px;color:var(--mut);font-size:var(--footer);line-height:1.3}
+  .footer b{color:var(--white)}
+
+  [data-platform="instagram"]{--w:1080px;--h:1350px;--pad:64px;--title:76px;--kicker:34px;--footer:34px}
+  [data-platform="instagram"] .image-card{height:500px}
+
+  [data-platform="threads"]{--w:1080px;--h:1080px;--pad:56px;--title:64px;--kicker:32px;--footer:32px}
+  [data-platform="threads"] .image-card{order:-1;height:520px;border-radius:0;box-shadow:none;margin:calc(var(--pad)*-1) calc(var(--pad)*-1) 0}
+  [data-platform="threads"] .logo-chip{position:absolute;top:44px;left:56px;z-index:3;padding:16px 22px}
+  [data-platform="threads"] .logo-chip img{height:54px}
+  [data-platform="threads"] .kicker{margin-top:38px}
+
+  [data-platform="linkedin"]{--w:1200px;--h:627px;--pad:56px;--title:50px;--kicker:26px;--footer:28px}
+  [data-platform="linkedin"] .content{flex-direction:row;gap:48px}
+  [data-platform="linkedin"] .left{flex:0 0 52%;display:flex;flex-direction:column;height:100%}
+  [data-platform="linkedin"] .logo-chip{padding:15px 22px;border-radius:20px}
+  [data-platform="linkedin"] .logo-chip img{height:50px}
+  [data-platform="linkedin"] .kicker{margin-top:32px;letter-spacing:1.5px}
+  [data-platform="linkedin"] .title{margin-top:14px}
+  [data-platform="linkedin"] .image-card{flex:1;width:auto;height:100%;margin-top:0;min-width:0;border-radius:32px}
+  [data-platform="linkedin"] .footer{margin-top:auto;font-size:var(--footer)}
+</style>
+</head>
+<body>
+<div class="canvas" id="canvas" data-platform="instagram" data-theme="insight">
+  <div class="backdrop"><div class="pattern"></div></div>
+  <div class="accent-bar"></div>
+  <div class="content">
+    <div class="left">
+      <div class="logo-chip" id="logo"><img id="logoImg" src="/logo.png" alt="we2Tech"></div>
+      <div class="kicker" id="kicker"></div>
+      <div class="title" id="title"></div>
+      <div class="footer" id="footer"><b>@we2tech</b> • we2tech.pro</div>
+    </div>
+    <div class="image-card" id="imageCard"><div class="fallback">we2Tech</div></div>
+  </div>
+</div>
+<script>
+  (function () {
+    var q = new URLSearchParams(location.search);
+    var canvas = document.getElementById('canvas');
+    var platform = q.get('platform') || 'instagram';
+    var theme = q.get('theme') || 'insight';
+    var titleEl = document.getElementById('title');
+    var kickerEl = document.getElementById('kicker');
+    var footerEl = document.getElementById('footer');
+    var imageCard = document.getElementById('imageCard');
+    var logoImg = document.getElementById('logoImg');
+    var themeKickers = {
+      project: 'PROJECT INSIGHT • 項目洞察',
+      insight: 'TECH INSIGHT • 科技洞察',
+      tip: 'PRACTICAL TIP • 實用貼士'
+    };
+
+    canvas.dataset.platform = platform;
+    canvas.dataset.theme = theme;
+    kickerEl.textContent = q.get('kicker') || themeKickers[theme] || themeKickers.insight;
+    titleEl.textContent = q.get('title') || '';
+    var position = q.get('position');
+    if (position) canvas.style.setProperty('--img-pos', position);
+
+    if (platform !== 'linkedin') {
+      document.querySelector('.content').appendChild(footerEl);
+    }
+
+    function fitTitle() {
+      var maxLines = 3;
+      var size = parseFloat(getComputedStyle(titleEl).fontSize) || 76;
+      var minSize = platform === 'linkedin' ? 32 : 44;
+      titleEl.style.fontSize = size + 'px';
+      var guard = 0;
+      while (guard < 90) {
+        var style = getComputedStyle(titleEl);
+        var lineHeight = parseFloat(style.lineHeight) || size * 1.28;
+        var rect = titleEl.getBoundingClientRect();
+        var lines = Math.round(rect.height / lineHeight);
+        if (lines <= maxLines || size <= minSize) break;
+        size -= 2;
+        titleEl.style.fontSize = size + 'px';
+        guard += 1;
+      }
+    }
+
+    function waitImage(img) {
+      return new Promise(function (resolve) {
+        if (img.complete) {
+          resolve();
+          return;
+        }
+        img.addEventListener('load', resolve, { once: true });
+        img.addEventListener('error', resolve, { once: true });
+      });
+    }
+
+    var pending = [waitImage(logoImg)];
+
+    var image = q.get('image');
+    if (image) {
+      var el = document.createElement('img');
+      el.alt = '';
+      var loadPromise = new Promise(function (resolve) {
+        var done = false;
+        function finish(ok) {
+          if (done) return;
+          done = true;
+          if (ok) {
+            imageCard.replaceChildren(el);
+            imageCard.dataset.image = 'loaded';
+          } else {
+            imageCard.dataset.image = 'fallback';
+          }
+          resolve();
+        }
+        el.addEventListener('load', function () { finish(true); }, { once: true });
+        el.addEventListener('error', function () { finish(false); }, { once: true });
+        setTimeout(function () { finish(false); }, 10000);
+      });
+      el.src = image;
+      pending.push(loadPromise);
+    }
+
+    function finishRender() {
+      fitTitle();
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          document.body.dataset.ready = '1';
+        });
+      });
+    }
+
+    Promise.all(pending)
+      .then(function () {
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(finishRender).catch(finishRender);
+        } else {
+          finishRender();
+        }
+      })
+      .catch(finishRender);
+
+    setTimeout(function () {
+      if (document.body.dataset.ready !== '1') finishRender();
+    }, 15000);
+  })();
+</script>
+</body>
+</html>

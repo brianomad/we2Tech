@@ -31,7 +31,7 @@ export default async function handler(req, res) {
     if (action === 'fetch-sources') {
       result = await fetchSourcesIntoStore({ sourceIds: body.sourceIds });
     } else if (action === 'create-draft') {
-      result = await createDraft({ itemId: body.itemId, manual: body.manual });
+      result = await createDraft({ itemId: body.itemId, manual: body.manual, theme: body.theme });
     } else if (action === 'update-draft') {
       result = updateDraft(body.id, body.patch || {});
     } else if (action === 'delete-draft') {

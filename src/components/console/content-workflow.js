@@ -74,6 +74,8 @@ function editorFromDraft(draft) {
         (draft.imageCopy && draft.imageCopy.serviceLine) || '香港網站・App・系統開發',
       threadsPrompt: (draft.imageCopy && draft.imageCopy.threadsPrompt) || '',
       topicIcon: (draft.imageCopy && draft.imageCopy.topicIcon) || 'general',
+      theme: (draft.imageCopy && draft.imageCopy.theme) || 'insight',
+      focalPoint: (draft.imageCopy && draft.imageCopy.focalPoint) || '',
     },
     platformSourceImages: {
       instagram:
@@ -148,6 +150,18 @@ const TOPIC_ICON_OPTIONS = [
   { value: 'community', label: 'Community / 社群' },
   { value: 'general', label: 'General / 一般' },
 ];
+
+const THEME_OPTIONS = [
+  { value: 'project', label: 'Project / Case (Mon) — PROJECT INSIGHT • 項目洞察' },
+  { value: 'insight', label: 'Tech Insight (Wed) — TECH INSIGHT • 科技洞察' },
+  { value: 'tip', label: 'Practical Tip (Fri) — PRACTICAL TIP • 實用貼士' },
+];
+
+const THEME_KICKERS = {
+  project: 'PROJECT INSIGHT • 項目洞察',
+  insight: 'TECH INSIGHT • 科技洞察',
+  tip: 'PRACTICAL TIP • 實用貼士',
+};
 
 const DEFAULT_IMAGE_SERVICE_LINE = '香港網站・App・系統開發';
 
@@ -433,6 +447,8 @@ export default function ContentWorkflow({
         serviceLine: (editor.imageCopy && editor.imageCopy.serviceLine) || '',
         threadsPrompt: (editor.imageCopy && editor.imageCopy.threadsPrompt) || '',
         topicIcon: (editor.imageCopy && editor.imageCopy.topicIcon) || 'general',
+        theme: (editor.imageCopy && editor.imageCopy.theme) || 'insight',
+        focalPoint: (editor.imageCopy && editor.imageCopy.focalPoint) || '',
       },
       platformSourceImages: {
         instagram:
@@ -1147,10 +1163,11 @@ export default function ContentWorkflow({
               <FaImage /> Platform images ({generatedCount}/3 generated)
             </Text>
             <Text as="p" sx={styles.hintTight}>
-              Unified we2Tech brand system (#073B40 + #FFC440 + trimmed white logo chip). Each platform uses
-              its own related-image source and layout: Instagram 1080×1350, Threads 1080×1080, LinkedIn
-              1200×627. Generating makes local previews only — images upload to CDN only at publish time.
-              If no suitable image exists, a we2Tech fallback image or pure brand text card is used.
+              HTML/CSS template rendered with headless Chromium at exact platform size (IG 1080×1350, Threads
+              1080×1080, LinkedIn 1200×627) — Noto Sans TC, weekday theme backdrop (Mon project / Wed insight
+              / Fri tip), yellow accent + white logo chip + white headline on teal, rounded image card with
+              branded fallback. Each platform uses its own related-image source/crop. Generating makes local
+              JPG previews only — images upload to CDN only at publish time.
             </Text>
           </Box>
           <button
@@ -1352,8 +1369,41 @@ export default function ContentWorkflow({
         </Grid>
 
         <Box sx={styles.imageCopyBox}>
-          <Text sx={styles.imageCopyTitle}>Image copy (printed on the 3 branded images)</Text>
+          <Text sx={styles.imageCopyTitle}>
+            Image copy & theme (HTML/CSS template → Chromium render)
+          </Text>
           <Grid sx={styles.imageCopyGrid}>
+            <Box>
+              <Text sx={styles.sublabel}>Weekday theme & kicker</Text>
+              <select
+                value={(editor.imageCopy && editor.imageCopy.theme) || 'insight'}
+                disabled={locked}
+                onChange={(e) => {
+                  const nextTheme = e.target.value;
+                  updateEditor((current) => {
+                    const copy = current.imageCopy || {};
+                    const currentKicker = copy.kicker || '';
+                    const isThemeKicker = Object.keys(THEME_KICKERS).some(
+                      (key) => THEME_KICKERS[key] === currentKicker
+                    );
+                    return {
+                      ...current,
+                      imageCopy: {
+                        ...copy,
+                        theme: nextTheme,
+                        kicker: !currentKicker || isThemeKicker ? THEME_KICKERS[nextTheme] : currentKicker,
+                      },
+                    };
+                  });
+                }}
+                sx={styles.select}>
+                {THEME_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </Box>
             <Box>
               <Text sx={styles.sublabel}>Kicker</Text>
               <Box
@@ -1361,24 +1411,13 @@ export default function ContentWorkflow({
                 value={(editor.imageCopy && editor.imageCopy.kicker) || ''}
                 onChange={(e) => updateImageCopy('kicker', e.target.value)}
                 disabled={locked}
-                placeholder="e.g. 香港科技 / AI · 應用"
-                sx={styles.input}
-              />
-            </Box>
-            <Box>
-              <Text sx={styles.sublabel}>Service line (Instagram + LinkedIn footer)</Text>
-              <Box
-                as="input"
-                value={(editor.imageCopy && editor.imageCopy.serviceLine) || ''}
-                onChange={(e) => updateImageCopy('serviceLine', e.target.value)}
-                disabled={locked}
-                placeholder={DEFAULT_IMAGE_SERVICE_LINE}
+                placeholder="PROJECT INSIGHT • 項目洞察"
                 sx={styles.input}
               />
             </Box>
           </Grid>
 
-          <Text sx={styles.sublabel}>Headline (Traditional Chinese, 18–28 characters)</Text>
+          <Text sx={styles.sublabel}>Headline (Traditional Chinese, 18–28 characters, auto-shrink to 3 lines)</Text>
           <Box
             as="textarea"
             rows={2}
@@ -1398,28 +1437,37 @@ export default function ContentWorkflow({
             （建議 18–28 字）
           </Text>
 
-          <Text sx={styles.sublabel}>Threads prompt (interactive line on Threads image)</Text>
-          <Box
-            as="input"
-            value={(editor.imageCopy && editor.imageCopy.threadsPrompt) || ''}
-            onChange={(e) => updateImageCopy('threadsPrompt', e.target.value)}
-            disabled={locked}
-            placeholder="e.g. 你哋團隊最想 AI 幫手做邊部分？"
-            sx={styles.input}
-          />
-
-          <Text sx={styles.sublabel}>Topic icon badge</Text>
-          <select
-            value={(editor.imageCopy && editor.imageCopy.topicIcon) || 'general'}
-            disabled={locked}
-            onChange={(e) => updateImageCopy('topicIcon', e.target.value)}
-            sx={styles.select}>
-            {TOPIC_ICON_OPTIONS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <Grid sx={styles.imageCopyGrid}>
+            <Box>
+              <Text sx={styles.sublabel}>Image focal point override (optional)</Text>
+              <Box
+                as="input"
+                value={(editor.imageCopy && editor.imageCopy.focalPoint) || ''}
+                onChange={(e) => updateImageCopy('focalPoint', e.target.value)}
+                disabled={locked}
+                placeholder="e.g. 50% 35% or top center"
+                sx={styles.input}
+              />
+              <Text sx={styles.hintTight}>
+                CSS object-position. Leave blank for platform defaults: IG 50% 50%, Threads 50% 34%,
+                LinkedIn 42% 50%.
+              </Text>
+            </Box>
+            <Box>
+              <Text sx={styles.sublabel}>Topic icon badge</Text>
+              <select
+                value={(editor.imageCopy && editor.imageCopy.topicIcon) || 'general'}
+                disabled={locked}
+                onChange={(e) => updateImageCopy('topicIcon', e.target.value)}
+                sx={styles.select}>
+                {TOPIC_ICON_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </Box>
+          </Grid>
         </Box>
       </Box>
     );

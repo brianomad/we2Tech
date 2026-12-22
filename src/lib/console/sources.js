@@ -119,7 +119,7 @@ export const SOURCES = [
     type: 'own',
     url: 'https://we2tech.pro',
     category: 'Own content',
-    limit: 14,
+    limit: 24,
     enabled: true,
   },
   {

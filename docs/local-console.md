@@ -123,10 +123,15 @@ Fetching stores only **title, link, short summary, image URL and date** — neve
   6. No suitable image → topic-matched we2Tech own project cover (`we2tech-fallback`); if compose has no usable image (or download fails) → **pure brand text card** (no photo; large topic icon + headline + brand footer).
 - Creating a draft also uses Open Graph metadata to fill missing summaries/publishers.
 - DeepSeek rewrite returns `imageKicker`, `imageHeadline`, `imageServiceLine`, `threadsPrompt`, `imageTopicIcon` (one of `ai/mobile/web/cloud/ecommerce/security/data/iot/community/general`) stored in `draft.imageCopy` and editable in the Drafts UI (including the topic icon select).
-- **Generate 3 branded images** downloads the article image and runs `scripts/compose-social-image.py --platform <platform>` (Pillow; Noto Sans CJK TC/HK on Ubuntu, Hiragino/Heiti on macOS):
-  - **Instagram** — `1080×1350` (4:5): top kicker + headline; middle article image card; bottom service line + `@we2tech` + logo chip.
-  - **Threads** — `1080×1080` (square): top full-width article image; bottom kicker + headline + conversational prompt + `@we2tech` + logo chip.
-  - **LinkedIn** — `1200×627` (landscape): left logo + kicker + professional headline; right article image card; bottom `we2tech.pro` + service line.
+- **Generate 3 preview images** renders `scripts/post-image.html` with **headless Chromium** (`scripts/render-post-image.js`, CDP via `ws`) at the exact platform size, waits for image + fonts + `body[data-ready="1"]`, exports JPEG q90:
+  - **Instagram** — `1080×1350` (4:5): logo chip, yellow kicker, white headline, rounded article image card, footer `@we2tech • we2tech.pro`.
+  - **Threads** — `1080×1080` (square): top image card with logo chip overlay; kicker + headline + footer below.
+  - **LinkedIn** — `1200×627` (landscape): left logo/kicker/headline/footer; right rounded article image card.
+- **Weekday backdrop themes** (same brand family):
+  - `project` (Mon): blueprint grid pattern; kicker `PROJECT INSIGHT • 項目洞察`.
+  - `insight` (Wed): node-network dots/lines; kicker `TECH INSIGHT • 科技洞察`.
+  - `tip` (Fri): yellow checklist lines; kicker `PRACTICAL TIP • 實用貼士`.
+- Always: `#073B40` teal, `#FFC440` yellow accent bar/kicker, white logo chip (trimmed `we2Tech_logo_trim.png`), white headline (Noto Sans TC, auto-shrinks to max 3 lines), article image inside rounded card only (never full-bleed background with text), branded gradient fallback if image fails. Image focal point configurable per draft (CSS `object-position`; defaults IG 50% 50%, Threads 50% 34%, LinkedIn 42% 50%).
 - Each composed JPEG is saved locally in `.console-data/media/` as `<draftId>-<platform>.jpg`. **Generate 3 preview images** and auto-pipeline dry runs never upload to CDN.
 - Cloudinary upload happens **only inside `publishDraft`** when the post is actually published (existing local preview files are uploaded directly; missing/stale ones are composed then uploaded). Public IDs `<draftId>-<platform>` in folder `we2tech/social` (env `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER`). Each platform image records an `inputKey` hash of source image + image copy + topic icon; stale images are regenerated at publish.
 - Drafts store `platformImages.{instagram,threads,linkedin}` (`file`, `url`, dimensions, compose time). Publisher uses each platform's own image URL; the UI shows per-platform tabs/previews/links, and Queue/Drafts previews show each platform's own image + caption.
@@ -158,7 +163,9 @@ systemd user units are in `scripts/ubuntu/`:
 
 ### 6. Fully automatic content pilot (`CONSOLE_AUTO_ENABLED=true`)
 `scripts/console-auto-worker.js` → `POST /api/console/auto` → `src/lib/console/auto.js`. Each pipeline run (`runAutoPipeline`):
-1. Enforces `CONSOLE_AUTO_MIN_INTERVAL_HOURS` (default **12h**) since the most recent successful platform publish; otherwise returns `skipped: interval` with `nextEligibleAt`.
+1. Weekly slots: when `CONSOLE_AUTO_SLOTS` is set (e.g. `1,3,5@10:00` HKT = Mon/Wed/Fri 10:00), only runs during a slot grace window (`CONSOLE_AUTO_SLOT_GRACE_MINUTES`, default 120) and enforces `CONSOLE_AUTO_MAX_PER_WEEK` (default 3 rolling days limit when set). Otherwise returns `skipped: off-slot|slot-done|weekly-limit` with `nextEligibleAt`.
+   - Theme by weekday HKT: **Mon = project** (own project/case candidates preferred), **Wed = insight** (news/AI/cloud non-own sources preferred), **Fri = tip** (own services/blog/how-to candidates preferred). Theme is passed to `createDraft` and stored in `draft.imageCopy.theme`; DeepSeek rewrite preserves it.
+2. Also enforces `CONSOLE_AUTO_MIN_INTERVAL_HOURS` (default **12h**) since the most recent successful platform publish; otherwise returns `skipped: interval` with `nextEligibleAt`.
 2. Refreshes all enabled sources at most every `CONSOLE_AUTO_FETCH_MINUTES` (default 60) and dedupes.
 3. Ranks unused candidates by source priority, relevance keywords, recency, article image availability and summary length; excludes negative/off-topic keywords (movie, gift guide, celebrity, etc.).
 4. Creates a draft → DeepSeek rewrite (Threads always Traditional Chinese + image kicker/headline/service line/Threads prompt) → three per-platform branded images (IG 1080×1350, Threads 1080×1080, LinkedIn 1200×627) on the unified `#073B40` / `#FFC440` brand system compose + Cloudinary upload.
@@ -252,8 +259,10 @@ Restart `npm run dev` after changing `CONSOLE_PRIMARY_URL` in `.env.local` so `l
 - `src/pages/api/console/media.js` — local media preview
 - `src/pages/api/console/worker.js` — due-draft worker endpoint
 - `src/pages/api/console/auto.js` — auto pilot endpoint
-- `scripts/compose-social-image.py` — Pillow unified brand composer (topic icons + pure brand text card)
-- `scripts/inspect-images.py` — probe candidate image dimensions with Pillow
+- `scripts/post-image.html` — HTML/CSS branded template (3 platforms, 3 weekday themes, auto-shrink headline, branded fallback)
+- `scripts/render-post-image.js` — headless Chromium CDP renderer → exact-size JPEG q90 (`CHROME_BIN` auto-detected; Mac/Ubuntu Chrome)
+- `scripts/compose-social-image.py` — legacy Pillow composer (kept for reference; no longer used by console)
+- `scripts/inspect-images.py` — probe candidate image dimensions + dHash with Pillow
 - `scripts/console-worker.js` — worker client (`npm run console:worker`, `console:worker:loop`)
 - `scripts/console-auto-worker.js` — auto pilot client (`npm run console:auto`, `console:auto:loop`)
 - `scripts/ubuntu/*` — systemd user units for the Ubuntu worker
