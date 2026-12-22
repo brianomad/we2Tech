@@ -338,22 +338,22 @@ function scoreImageCandidate(candidate, context) {
   let score = 0;
   const reasons = [];
   if (candidate.source === 'rss' || candidate.source === 'manual') {
-    score += 22;
+    score += 45;
     reasons.push('rss');
   } else if (candidate.source === 'og') {
-    score += 20;
+    score += 42;
     reasons.push('og:image');
   } else if (candidate.source === 'twitter') {
-    score += 16;
+    score += 34;
     reasons.push('twitter');
   } else if (candidate.source === 'jsonld') {
-    score += 14;
+    score += 26;
     reasons.push('jsonld');
   } else if (candidate.source === 'image_src' || candidate.source === 'preload') {
-    score += 12;
+    score += 22;
     reasons.push('image_src');
   } else {
-    score += 6;
+    score += 4;
     reasons.push('in-article');
   }
 
