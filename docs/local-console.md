@@ -141,6 +141,7 @@ Fetching stores only **title, link, short summary, image URL and date** — neve
 - Cloudinary upload happens **only inside `publishDraft`** when the post is actually published (existing local preview files are uploaded directly; missing/stale ones are composed then uploaded). Public IDs `<draftId>-<platform>` in folder `we2tech/social` (env `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `CLOUDINARY_FOLDER`). Each platform image records an `inputKey` hash of source image + image copy + topic icon; stale images are regenerated at publish.
 - Drafts store `platformImages.{instagram,threads,linkedin}` (`file`, `url`, dimensions, compose time). Publisher uses each platform's own image URL; the UI shows per-platform tabs/previews/links, and Queue/Drafts previews show each platform's own image + caption.
 - A public image URL override replaces all three platform images (and bypasses branded images).
+- **Live verification**: after `media_publish` (Instagram/Threads), the console requires the returned media ID to resolve and appear in the account's live media/threads list before marking it published. Failed verification leaves the platform failed and the draft retryable. Drafts has **Verify published** to reconcile existing statuses (non-live posts are marked failed and unlocked, with history annotated).
 - Publishing auto-generates + uploads any missing platform images before posting. News article photos are only used as source imagery at the operator's choice.
 
 ### 4. Approval, scheduling & publishing

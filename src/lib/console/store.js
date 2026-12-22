@@ -176,6 +176,18 @@ export function updateConnection(platform, patch = {}) {
   return publicConnection(platform);
 }
 
+export function updateHistory(mutator) {
+  const store = readStore();
+  let changed = false;
+  store.history = (store.history || []).map((entry) => {
+    const next = mutator(entry);
+    if (next && next !== entry) changed = true;
+    return next || entry;
+  });
+  if (changed) writeStore(store);
+  return store.history;
+}
+
 export function addHistory(entry) {
   const store = readStore();
   const item = {

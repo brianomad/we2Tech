@@ -103,6 +103,79 @@ async function fetchPermalink(base, id, token) {
   return null;
 }
 
+async function checkInstagramLive(conn, mediaId) {
+  const base = igApiBase(conn.accessToken);
+  const tokenQ = encodeURIComponent(conn.accessToken);
+  const itemRes = await fetch(
+    `${base}/${encodeURIComponent(mediaId)}?fields=id,permalink,timestamp&access_token=${tokenQ}`
+  );
+  if (!itemRes.ok) throw await readError(itemRes, 'Instagram media verification');
+  const item = await itemRes.json();
+  if (!item || !item.id) throw new Error('Instagram media lookup returned no media');
+
+  const listRes = await fetch(
+    `${base}/me/media?fields=id,permalink,timestamp&limit=50&access_token=${tokenQ}`
+  );
+  if (!listRes.ok) throw await readError(listRes, 'Instagram media list');
+  const list = await listRes.json();
+  const items = Array.isArray(list && list.data) ? list.data : [];
+  const found = items.find((entry) => String(entry.id) === String(mediaId));
+  if (!found) throw new Error('media ID is not present in the live account media list');
+  return {
+    live: true,
+    id: String(mediaId),
+    permalink: found.permalink || item.permalink || null,
+    timestamp: found.timestamp || item.timestamp || null,
+  };
+}
+
+async function checkThreadsLive(conn, mediaId) {
+  const tokenQ = encodeURIComponent(conn.accessToken);
+  const itemRes = await fetch(
+    `${THREADS_API_BASE}/${encodeURIComponent(mediaId)}?fields=id,permalink,timestamp&access_token=${tokenQ}`
+  );
+  if (!itemRes.ok) throw await readError(itemRes, 'Threads media verification');
+  const item = await itemRes.json();
+  if (!item || !item.id) throw new Error('Threads media lookup returned no media');
+
+  const listRes = await fetch(
+    `${THREADS_API_BASE}/me/threads?fields=id,permalink,timestamp&limit=50&access_token=${tokenQ}`
+  );
+  if (!listRes.ok) throw await readError(listRes, 'Threads media list');
+  const list = await listRes.json();
+  const items = Array.isArray(list && list.data) ? list.data : [];
+  const found = items.find((entry) => String(entry.id) === String(mediaId));
+  if (!found) throw new Error('media ID is not present in the live account threads list');
+  return {
+    live: true,
+    id: String(mediaId),
+    permalink: found.permalink || item.permalink || null,
+    timestamp: found.timestamp || item.timestamp || null,
+  };
+}
+
+export async function verifyPublishedMedia(platform, conn, mediaId, options = {}) {
+  if (!mediaId) throw new Error('No media ID to verify');
+  if (!conn || !conn.accessToken) throw new Error('Platform is not connected');
+  const attempts = Math.max(1, Number(options.attempts) || 1);
+  const delayMs = Math.max(0, Number(options.delayMs) || 0);
+  const label = platform === 'instagram' ? 'Instagram' : platform === 'threads' ? 'Threads' : platform;
+  let lastError = null;
+  for (let attempt = 0; attempt < attempts; attempt += 1) {
+    try {
+      if (platform === 'instagram') return await checkInstagramLive(conn, mediaId);
+      if (platform === 'threads') return await checkThreadsLive(conn, mediaId);
+      throw new Error(`Live verification is not supported for ${label}`);
+    } catch (err) {
+      lastError = err;
+      if (attempt < attempts - 1 && delayMs) await sleep(delayMs);
+    }
+  }
+  throw new Error(
+    `${label} post ${mediaId} is not live: ${(lastError && lastError.message) || 'not found'}`
+  );
+}
+
 export async function publishInstagram({ accountId, token, imageUrl, caption }) {
   if (!accountId || !token) throw new Error('Instagram is not connected');
   if (!imageUrl) throw new Error('Instagram requires a public image URL');
@@ -140,8 +213,19 @@ export async function publishInstagram({ accountId, token, imageUrl, caption }) 
   if (!publishRes.ok) throw await readError(publishRes, 'Instagram publish');
   const published = await publishRes.json();
   if (!published || !published.id) throw new Error('Instagram did not return a media id');
-  const permalink = await fetchPermalink(base, published.id, token);
-  return { id: published.id, permalink };
+  const verified = await verifyPublishedMedia(
+    'instagram',
+    { accountId, accessToken: token },
+    published.id,
+    { attempts: 8, delayMs: 1500 }
+  );
+  // Require the returned media ID to resolve and appear in the live account list.
+  return {
+    id: published.id,
+    permalink: verified.permalink || null,
+    live: true,
+    verifiedAt: new Date().toISOString(),
+  };
 }
 
 export async function publishThreads({ accountId, token, imageUrl, text }) {
@@ -186,8 +270,18 @@ export async function publishThreads({ accountId, token, imageUrl, text }) {
   if (!publishRes.ok) throw await readError(publishRes, 'Threads publish');
   const published = await publishRes.json();
   if (!published || !published.id) throw new Error('Threads did not return a media id');
-  const permalink = await fetchPermalink(THREADS_API_BASE, published.id, token);
-  return { id: published.id, permalink };
+  const verified = await verifyPublishedMedia(
+    'threads',
+    { accountId, accessToken: token },
+    published.id,
+    { attempts: 8, delayMs: 1500 }
+  );
+  return {
+    id: published.id,
+    permalink: verified.permalink || null,
+    live: true,
+    verifiedAt: new Date().toISOString(),
+  };
 }
 
 function linkedInHeaders(token) {

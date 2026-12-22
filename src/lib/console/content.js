@@ -7,6 +7,7 @@ import {
   addHistory,
   getConnection,
   getHistory,
+  updateHistory,
 } from './store';
 import {
   MEDIA_DIR,
@@ -25,6 +26,7 @@ import {
   publishInstagram,
   publishLinkedIn,
   publishThreads,
+  verifyPublishedMedia,
 } from './social';
 
 const execFileAsync = promisify(execFile);
@@ -2137,6 +2139,8 @@ export async function publishDraft(id, { platforms, force = false, triggeredBy =
             platform,
             label,
             ok: true,
+            live: published && published.live === true ? true : null,
+            verifiedAt: (published && published.verifiedAt) || null,
             id: (published && published.id) || null,
             permalink: (published && published.permalink) || null,
             imageUrl: platformImage || null,
@@ -2212,6 +2216,159 @@ export async function publishDraft(id, { platforms, force = false, triggeredBy =
     entry: historyEntry,
     history: getHistory(),
     state: getContentState(),
+  };
+}
+
+function applyLiveVerification(result, verification, checkedAt) {
+  if (verification.live) {
+    return {
+      ...result,
+      ok: true,
+      live: true,
+      verifiedAt: checkedAt,
+      verifyError: null,
+      permalink: verification.permalink || result.permalink || null,
+      timestamp: verification.timestamp || result.timestamp || null,
+    };
+  }
+  return {
+    ...result,
+    ok: false,
+    live: false,
+    verifiedAt: checkedAt,
+    verifyError: verification.error || 'Not found on live platform',
+    error: verification.error || 'Not live on platform',
+    previousPermalink: result.permalink || null,
+    permalink: null,
+  };
+}
+
+export async function verifyPublishedDrafts({ draftId } = {}) {
+  const checkedAt = nowIso();
+  const cache = new Map();
+
+  const verifyResult = async (result) => {
+    if (!result || !result.ok) return null;
+    const platform = result.platform;
+    if (platform !== 'instagram' && platform !== 'threads') return null;
+    if (!result.id) {
+      const missingKey = `${platform}:no-id`;
+      if (!cache.has(missingKey)) {
+        cache.set(missingKey, {
+          live: false,
+          error: `${PLATFORM_LABELS[platform]} result has no media ID to verify`,
+        });
+      }
+      return cache.get(missingKey);
+    }
+    const key = `${platform}:${result.id}`;
+    if (!cache.has(key)) {
+      const conn = getConnection(platform);
+      if (!conn || !conn.accountId || !conn.accessToken) {
+        cache.set(key, { live: false, error: `${PLATFORM_LABELS[platform]} is not connected` });
+      } else {
+        try {
+          const verified = await verifyPublishedMedia(platform, conn, result.id, { attempts: 1 });
+          cache.set(key, { ...verified, live: true });
+        } catch (err) {
+          cache.set(key, {
+            live: false,
+            error: (err && err.message) || `${PLATFORM_LABELS[platform]} post is not live`,
+          });
+        }
+      }
+    }
+    return cache.get(key);
+  };
+
+  const content = readContent();
+  let draftsUpdated = 0;
+  for (const draft of content.drafts || []) {
+    if (draftId && draft.id !== draftId) continue;
+    const currentResults = draft.results || {};
+    const nextResults = { ...currentResults };
+    let changed = false;
+    for (const platform of Object.keys(currentResults)) {
+      const result = currentResults[platform];
+      const verification = await verifyResult({ ...result, platform });
+      if (!verification) continue;
+      const updated = applyLiveVerification({ ...result, platform }, verification, checkedAt);
+      if (JSON.stringify(updated) !== JSON.stringify({ ...result, platform })) {
+        nextResults[platform] = updated;
+        changed = true;
+      }
+    }
+    if (!changed) continue;
+    const enabled = PLATFORM_KEYS.filter((platform) => draft.platforms && draft.platforms[platform]);
+    const enabledResults = enabled.map((platform) => nextResults[platform]).filter(Boolean);
+    const allEnabledOk =
+      enabled.length > 0 &&
+      enabledResults.length === enabled.length &&
+      enabledResults.every((item) => item.ok);
+    const anyOk = Object.values(nextResults).some((item) => item && item.ok);
+    draft.results = nextResults;
+    draft.status = allEnabledOk ? 'published' : anyOk ? 'partial' : 'failed';
+    draft.verifiedAt = checkedAt;
+    draft.updatedAt = checkedAt;
+    if (!allEnabledOk) {
+      draft.publishedAt = null;
+      draft.scheduledAt = null;
+      if (draft.status === 'failed') {
+        draft.approved = false;
+        draft.approvedAt = null;
+      }
+    }
+    draftsUpdated += 1;
+  }
+  if (draftsUpdated) writeContent(content);
+
+  let historyUpdated = 0;
+  const historyUpdates = new Map();
+  for (const entry of getHistory()) {
+    const currentResults = Array.isArray(entry.results) ? entry.results : [];
+    const nextResults = [];
+    let changed = false;
+    for (const result of currentResults) {
+      const verification = await verifyResult(result);
+      if (!verification) {
+        nextResults.push(result);
+        continue;
+      }
+      const updated = applyLiveVerification(result, verification, checkedAt);
+      if (JSON.stringify(updated) !== JSON.stringify(result)) {
+        nextResults.push(updated);
+        changed = true;
+      } else {
+        nextResults.push(result);
+      }
+    }
+    if (changed) {
+      historyUpdates.set(entry.id, { ...entry, results: nextResults, verifiedAt: checkedAt });
+    }
+  }
+  if (historyUpdates.size) {
+    updateHistory((entry) => historyUpdates.get(entry.id) || entry);
+    historyUpdated = historyUpdates.size;
+  }
+
+  const verifications = Array.from(cache.values());
+  const liveCount = verifications.filter((item) => item.live).length;
+  const notLiveCount = verifications.length - liveCount;
+  const summary =
+    `Checked ${verifications.length} published media ID${verifications.length === 1 ? '' : 's'} ` +
+    `against Instagram/Threads: ${liveCount} live, ${notLiveCount} not live.` +
+    (notLiveCount ? ` ${draftsUpdated || historyUpdated ? 'Marked false results as not published.' : ''}`.trimEnd() : '');
+
+  return {
+    ok: true,
+    checked: verifications.length,
+    live: liveCount,
+    notLive: notLiveCount,
+    draftsUpdated,
+    historyUpdated,
+    summary,
+    state: getContentState(),
+    history: getHistory(),
   };
 }
 

@@ -530,7 +530,8 @@ export default function SocialConsole() {
         <Heading as="h2" sx={styles.h2}>Published posts & history</Heading>
         <Text as="p" sx={styles.historyIntro}>
           Grouped by draft. Each group shows the latest result per platform with direct “View on …” buttons
-          for published posts; open attempt history to see retries and errors.
+          for published posts; open attempt history to see retries and errors. Use “Verify published” in
+          Drafts to recheck status against the live platform.
         </Text>
         <Box sx={styles.card}>
           {groups.length === 0 ? (
@@ -585,7 +586,12 @@ export default function SocialConsole() {
                               sx={result.ok ? styles.historyOk : styles.historyErr}>
                               {result.ok ? <FaCheckCircle /> : <FaTimesCircle />}
                               <Text as="span" sx={{ ml: 1 }}>
-                                {result.label}: {result.ok ? 'Published' : result.error || 'Failed'}
+                                {result.label}:{' '}
+                                {result.ok
+                                  ? result.live === true
+                                    ? 'Published · verified live'
+                                    : 'Published'
+                                  : result.error || 'Failed'}
                               </Text>
                               {result.ok && result.permalink ? (
                                 <a
@@ -642,7 +648,11 @@ export default function SocialConsole() {
                                     {result.label}:{' '}
                                     {result.ok
                                       ? result.skipped
-                                        ? 'already published (skipped)'
+                                        ? result.live === true
+                                          ? 'already published (verified live)'
+                                          : 'already published (skipped)'
+                                        : result.live === true
+                                        ? 'OK · verified live'
                                         : 'OK'
                                       : result.error}
                                   </Text>

@@ -789,6 +789,16 @@ export default function ContentWorkflow({
     });
   };
 
+  const verifyPublished = async () => {
+    const data = await callContent('verify-published', {}, 'verify-published');
+    if (!data) return;
+    if (onStatusRefresh) await onStatusRefresh();
+    setNotice({
+      type: data.notLive ? 'err' : 'ok',
+      text: data.summary || 'Published status checked against Instagram/Threads.',
+    });
+  };
+
   const filteredItems = items.filter((item) => {
     if (itemSourceFilter !== 'all' && item.sourceId !== itemSourceFilter) return false;
     const query = itemSearch.trim().toLowerCase();
@@ -1051,12 +1061,21 @@ export default function ContentWorkflow({
               Select a draft to view its complete post previews for Instagram, Threads and LinkedIn.
             </Text>
           </Box>
-          <button
-            type="button"
-            sx={manualOpen ? styles.ghostBtn : styles.primaryBtn}
-            onClick={() => setManualOpen((open) => !open)}>
-            <FaPlus /> {manualOpen ? 'Close manual draft' : 'New manual draft'}
-          </button>
+          <Flex sx={{ gap: 2, flexWrap: 'wrap', alignItems: 'center' }}>
+            <button
+              type="button"
+              sx={styles.ghostBtn}
+              onClick={verifyPublished}
+              disabled={busy === 'verify-published'}>
+              <FaSyncAlt /> {busy === 'verify-published' ? 'Verifying…' : 'Verify published'}
+            </button>
+            <button
+              type="button"
+              sx={manualOpen ? styles.ghostBtn : styles.primaryBtn}
+              onClick={() => setManualOpen((open) => !open)}>
+              <FaPlus /> {manualOpen ? 'Close manual draft' : 'New manual draft'}
+            </button>
+          </Flex>
         </Flex>
 
         {manualOpen ? (

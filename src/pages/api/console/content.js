@@ -9,6 +9,7 @@ import {
   rewriteDraft,
   swapDraftImage,
   updateDraft,
+  verifyPublishedDrafts,
 } from '../../../lib/console/content';
 
 export default async function handler(req, res) {
@@ -56,6 +57,8 @@ export default async function handler(req, res) {
         force: Boolean(body.force),
         triggeredBy: 'manual',
       });
+    } else if (action === 'verify-published') {
+      result = await verifyPublishedDrafts({ draftId: body.id });
     } else {
       return res.status(400).json({ ok: false, message: 'Unknown content action' });
     }
