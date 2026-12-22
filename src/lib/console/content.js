@@ -232,10 +232,42 @@ function effectiveEnglishImageCopy(draft) {
   };
 }
 
-// Threads always uses the Traditional Chinese image copy; Instagram and
-// LinkedIn use the English image copy.
+// Per-platform override (for example a one-off Chinese Instagram headline while
+// LinkedIn keeps its English copy). Empty fields fall back to the base copy.
+function sanitizeImageCopyOverride(value) {
+  if (!value || typeof value !== 'object') return {};
+  const out = {};
+  if (value.kicker !== undefined) out.kicker = cleanOneLine(value.kicker, 60);
+  if (value.headline !== undefined) out.headline = cleanOneLine(value.headline, 140);
+  if (value.badges !== undefined) out.badges = sanitizeBadges(value.badges);
+  if (value.mockup !== undefined) out.mockup = effectiveMockup(value.mockup);
+  if (value.question !== undefined) out.question = cleanOneLine(value.question, 60);
+  if (value.theme !== undefined) {
+    const theme = cleanOneLine(value.theme, 20).toLowerCase();
+    if (IMAGE_THEMES.includes(theme)) out.theme = theme;
+  }
+  return out;
+}
+
+// Threads uses the Traditional Chinese image copy; Instagram and LinkedIn use
+// the English copy by default. A draft may override any platform's copy.
 function platformImageCopy(draft, platform) {
-  return platform === 'threads' ? effectiveImageCopy(draft) : effectiveEnglishImageCopy(draft);
+  const base = platform === 'threads' ? effectiveImageCopy(draft) : effectiveEnglishImageCopy(draft);
+  const overrides = (draft && draft.imageCopyOverrides) || {};
+  const override = sanitizeImageCopyOverride(overrides[platform]);
+  return {
+    ...base,
+    ...(override.kicker !== undefined ? { kicker: override.kicker || base.kicker } : {}),
+    ...(override.headline !== undefined
+      ? { headline: override.headline || base.headline }
+      : {}),
+    ...(override.badges !== undefined ? { badges: override.badges } : {}),
+    ...(override.mockup !== undefined ? { mockup: override.mockup } : {}),
+    ...(override.question !== undefined
+      ? { question: override.question || base.question }
+      : {}),
+    ...(override.theme !== undefined ? { theme: override.theme } : {}),
+  };
 }
 
 function normalizeImageCopyFromAi(data, source, preferredTheme) {
@@ -1078,6 +1110,7 @@ export async function createDraft({ itemId, manual, theme } = {}) {
       headline: '',
       badges: [],
     },
+    imageCopyOverrides: {},
     captions: { instagram: '', threads: '', linkedin: '' },
     languages: { instagram: 'en', threads: 'zh-Hant', linkedin: 'en' },
     platforms: { instagram: true, threads: true, linkedin: true },
@@ -1107,6 +1140,7 @@ export function updateDraft(id, patch = {}) {
   next.platforms = { ...(draft.platforms || { instagram: true, threads: true, linkedin: true }) };
   next.imageCopy = { ...DEFAULT_IMAGE_COPY, ...(draft.imageCopy || {}) };
   next.imageCopyEn = { ...(draft.imageCopyEn || {}) };
+  next.imageCopyOverrides = { ...(draft.imageCopyOverrides || {}) };
   next.platformSourceImages = { ...(draft.platformSourceImages || {}) };
 
   const contentSnapshot = (value) =>
@@ -1116,6 +1150,7 @@ export function updateDraft(id, patch = {}) {
       platforms: value.platforms || {},
       imageCopy: value.imageCopy || {},
       imageCopyEn: value.imageCopyEn || {},
+      imageCopyOverrides: value.imageCopyOverrides || {},
       articleImageUrl: value.articleImageUrl || '',
       platformSourceImages: value.platformSourceImages || {},
       imageUrl: value.imageUrl || '',
@@ -1124,6 +1159,7 @@ export function updateDraft(id, patch = {}) {
     JSON.stringify({
       imageCopy: value.imageCopy || {},
       imageCopyEn: value.imageCopyEn || {},
+      imageCopyOverrides: value.imageCopyOverrides || {},
       articleImageUrl: value.articleImageUrl || '',
       platformSourceImages: value.platformSourceImages || {},
       imageUrl: value.imageUrl || '',
@@ -1225,6 +1261,25 @@ export function updateDraft(id, patch = {}) {
     if (patch.imageCopyEn.badges !== undefined) {
       next.imageCopyEn.badges = sanitizeBadges(patch.imageCopyEn.badges);
     }
+  }
+
+  if (patch.imageCopyOverrides && typeof patch.imageCopyOverrides === 'object') {
+    PLATFORM_KEYS.forEach((platform) => {
+      if (patch.imageCopyOverrides[platform] === undefined) return;
+      if (patch.imageCopyOverrides[platform] === null) {
+        delete next.imageCopyOverrides[platform];
+        return;
+      }
+      const cleaned = sanitizeImageCopyOverride(patch.imageCopyOverrides[platform]);
+      if (!Object.keys(cleaned).length) {
+        delete next.imageCopyOverrides[platform];
+        return;
+      }
+      next.imageCopyOverrides[platform] = {
+        ...(next.imageCopyOverrides[platform] || {}),
+        ...cleaned,
+      };
+    });
   }
 
   if (patch.imageUrl !== undefined) {
@@ -1535,6 +1590,7 @@ Return JSON with exactly these string keys: instagram, threads, linkedin, imageT
   freshDraft.captions = captions;
   freshDraft.imageCopy = imageCopy;
   freshDraft.imageCopyEn = imageCopyEn;
+  freshDraft.imageCopyOverrides = {};
   freshDraft.approved = false;
   freshDraft.approvedAt = null;
   freshDraft.scheduledAt = null;
@@ -1739,7 +1795,7 @@ export async function composeDraftImage(id, { upload = false, platforms } = {}) 
 
   for (const platform of requestedPlatforms) {
     const spec = IMAGE_SPECS[platform];
-    const copy = platform === 'threads' ? zhCopy : enCopy;
+    const copy = platformImageCopy(draft, platform);
     const isMockup = effectiveMockup(copy.mockup) === 'phone';
     const sourceUrl = isMockup ? '' : getPlatformSourceImageUrl(draft, platform) || '';
     const inputKey = imageInputKey(platform, sourceUrl, copy);
